@@ -11,16 +11,55 @@
   <style>
     body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
-    .tab-active { border-bottom: 2px solid #4f46e5; color: #4338ca; font-weight: 700; }
-    .tab-idle { border-bottom: 2px solid transparent; color: #64748b; }
-    .tab-idle:hover { color: #1e293b; }
+    .step-tab {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      text-align: left;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.75rem;
+      border-width: 1.5px;
+      transition: all 150ms ease;
+    }
+    .step-tab-active {
+      background: #4f46e5;
+      border-color: #4338ca;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
+    }
+    .step-tab-active .step-num {
+      background: #ffffff;
+      color: #4338ca;
+    }
+    .step-tab-active .step-sub {
+      color: #e0e7ff;
+    }
+    .step-tab-idle {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #1e293b;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .step-tab-idle:hover {
+      border-color: #6366f1;
+      background: #eef2ff;
+      color: #312e81;
+    }
+    .step-tab-idle .step-num {
+      background: #eef2ff;
+      color: #4338ca;
+      border: 1px solid #c7d2fe;
+    }
+    .step-tab-idle .step-sub {
+      color: #64748b;
+    }
     .katex { font-size: 1.03em; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
   <!-- Sticky Top Bar -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+  <header id="site-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3">
         <a href="index.html" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
@@ -42,13 +81,45 @@
       </div>
     </div>
 
-    <!-- 4-Tab Bar -->
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex gap-1 sm:gap-4 overflow-x-auto border-t border-slate-100">
-      <button id="tab-btn-learn" onclick="switchTab('learn')" class="px-3 py-2.5 text-xs sm:text-sm whitespace-nowrap tab-active transition">1. Watch &amp; Learn</button>
-      <button id="tab-btn-guided" onclick="switchTab('guided')" class="px-3 py-2.5 text-xs sm:text-sm whitespace-nowrap tab-idle transition">2. Guided "I Do / You Do"</button>
-      <button id="tab-btn-practice" onclick="switchTab('practice')" class="px-3 py-2.5 text-xs sm:text-sm whitespace-nowrap tab-idle transition">3. Practice Bank (16) + AI</button>
-      <button id="tab-btn-checkpoint" onclick="switchTab('checkpoint')" class="px-3 py-2.5 text-xs sm:text-sm whitespace-nowrap tab-idle transition">4. Untimed Checkpoint (22m)</button>
-    </div>
+    <!-- Prominent 4-Step Study Path Navigation -->
+    <nav aria-label="Topic Study Path" class="bg-slate-100/90 border-t border-slate-200">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">4-Step Study Path &mdash; click any stage to switch</span>
+          <span class="hidden sm:inline text-[11px] font-medium text-indigo-700">Learn &rarr; Guided Examples &rarr; 16 Practice Qs + AI &rarr; Checkpoint</span>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+          <button id="tab-btn-learn" onclick="switchTab('learn', true)" class="step-tab step-tab-active">
+            <span class="step-num shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold">1</span>
+            <span class="min-w-0">
+              <span class="block text-xs sm:text-[13px] font-bold leading-tight truncate">Watch &amp; Learn</span>
+              <span id="tab-sub-learn" class="step-sub block text-[11px] leading-tight mt-0.5 truncate">0/5 skills &middot; Videos</span>
+            </span>
+          </button>
+          <button id="tab-btn-guided" onclick="switchTab('guided', true)" class="step-tab step-tab-idle">
+            <span class="step-num shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold">2</span>
+            <span class="min-w-0">
+              <span class="block text-xs sm:text-[13px] font-bold leading-tight truncate">Guided I Do / You Do</span>
+              <span id="tab-sub-guided" class="step-sub block text-[11px] leading-tight mt-0.5 truncate">5 worked + twin pairs</span>
+            </span>
+          </button>
+          <button id="tab-btn-practice" onclick="switchTab('practice', true)" class="step-tab step-tab-idle">
+            <span class="step-num shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold">3</span>
+            <span class="min-w-0">
+              <span class="block text-xs sm:text-[13px] font-bold leading-tight truncate">Practice Bank + AI</span>
+              <span id="tab-sub-practice" class="step-sub block text-[11px] leading-tight mt-0.5 truncate">0/16 nailed &middot; Rescue hints</span>
+            </span>
+          </button>
+          <button id="tab-btn-checkpoint" onclick="switchTab('checkpoint', true)" class="step-tab step-tab-idle">
+            <span class="step-num shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold">4</span>
+            <span class="min-w-0">
+              <span class="block text-xs sm:text-[13px] font-bold leading-tight truncate">Untimed Checkpoint</span>
+              <span id="tab-sub-checkpoint" class="step-sub block text-[11px] leading-tight mt-0.5 truncate">0/22 marks &middot; Self-mark</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </nav>
   </header>
 
   <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
@@ -114,13 +185,30 @@
             <p class="text-xs text-slate-600 mt-0.5">Want a fast tour of how Additional Maths builds on IGCSE quadratics &amp; polynomials before diving into sub-skills?</p>
           </div>
         </div>
-        <a href="https://www.youtube.com/results?search_query=Ginger+Mathematician+Additional+Maths+Quadratics+Polynomials" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-2 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-50 text-xs font-semibold text-indigo-700 text-center transition">
+        <a href="https://www.youtube.com/watch?v=Y8tUajuA4JI" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-2 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-50 text-xs font-semibold text-indigo-700 text-center transition">
           Watch Overview &#8599;
         </a>
       </div>
 
       <!-- 5 Collapsible Sub-Skill Learning Cards -->
       <div id="skills-learn-container" class="space-y-4"></div>
+
+      <!-- Next Step Progression Banner -->
+      <div class="bg-indigo-600 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-200">Up Next &middot; Step 2 of 4</div>
+          <h3 class="text-base sm:text-lg font-bold mt-0.5">Ready to try worked examples together?</h3>
+          <p class="text-xs sm:text-sm text-indigo-100 mt-0.5">Move on to Guided "I Do / You Do" pairs, or jump straight into the 16-question Practice Bank.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="switchTab('guided', true)" class="px-4 py-2.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-bold shadow-sm transition">
+            Go to Step 2: Guided Examples &rarr;
+          </button>
+          <button onclick="switchTab('practice', true)" class="px-3.5 py-2.5 rounded-xl bg-indigo-500/80 hover:bg-indigo-500 border border-indigo-400 text-white text-xs font-semibold transition">
+            Jump to Practice Bank (16) &rarr;
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== TAB 2: GUIDED I DO / YOU DO ==================== -->
@@ -132,13 +220,25 @@
         </p>
       </div>
       <div id="guided-container" class="space-y-5"></div>
+
+      <!-- Next Step Progression Banner -->
+      <div class="bg-indigo-600 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-200">Up Next &middot; Step 3 of 4</div>
+          <h3 class="text-base sm:text-lg font-bold mt-0.5">Ready for independent exam practice?</h3>
+          <p class="text-xs sm:text-sm text-indigo-100 mt-0.5">Try 16 tiered questions with a 4-step Rescue Ladder, Exam Shuffle, and the AI Extra Practice generator.</p>
+        </div>
+        <button onclick="switchTab('practice', true)" class="shrink-0 px-4 py-2.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-bold shadow-sm transition">
+          Go to Step 3: Practice Bank (16) &rarr;
+        </button>
+      </div>
     </section>
 
     <!-- ==================== TAB 3: PRACTICE BANK + AI PROMPT GENERATOR ==================== -->
     <section id="tab-practice" class="hidden space-y-5">
 
       <!-- Sticky Filter Bar -->
-      <div class="sticky top-[106px] z-20 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-3">
+      <div id="practice-filter-bar" class="sticky z-20 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-3" style="top: 148px;">
         <div class="flex flex-wrap items-center gap-2">
           <select id="filter-skill" onchange="renderPractice()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
             <option value="all">All Sub-Topics</option>
@@ -271,6 +371,18 @@
           <textarea id="ai-prompt-output" readonly rows="9" class="w-full text-xs font-mono bg-slate-900 text-slate-100 rounded-xl p-3.5 leading-relaxed border border-slate-700 focus:outline-none"></textarea>
         </div>
       </div>
+
+      <!-- Next Step Progression Banner -->
+      <div class="bg-emerald-600 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">Final Step &middot; Step 4 of 4</div>
+          <h3 class="text-base sm:text-lg font-bold mt-0.5">Ready to bring everything together?</h3>
+          <p class="text-xs sm:text-sm text-emerald-50 mt-0.5">Try the untimed 22-mark Mini Checkpoint on paper and self-mark using the M1 / A1 / B1 mark schemes.</p>
+        </div>
+        <button onclick="switchTab('checkpoint', true)" class="shrink-0 px-4 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 text-xs sm:text-sm font-bold shadow-sm transition">
+          Go to Step 4: Untimed Checkpoint &rarr;
+        </button>
+      </div>
     </section>
 
     <!-- ==================== TAB 4: UNTIMED MINI CHECKPOINT ==================== -->
@@ -295,6 +407,23 @@
       </div>
 
       <div id="checkpoint-container" class="space-y-4"></div>
+
+      <!-- End-of-Topic Navigation Banner -->
+      <div class="bg-slate-800 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Checkpoint Complete?</div>
+          <h3 class="text-base font-bold mt-0.5">Review tricky questions or head back to the Launchpad Hub</h3>
+          <p class="text-xs text-slate-300 mt-0.5">All ticked marks and progress save automatically and sync with your main hub page.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="jumpToAIGenerator()" class="px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold transition">
+            &#10024; Generate More Practice
+          </button>
+          <a href="index.html" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold transition">
+            &larr; Back to All Topics
+          </a>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -362,65 +491,66 @@
 
     /* ==================== SVG DIAGRAMS ==================== */
     const SVG_DISCRIMINANT = `
-      <svg viewBox="0 0 420 115" class="w-full max-w-md mx-auto bg-slate-50 rounded-xl border border-slate-200 p-2">
-        <g transform="translate(10,10)">
-          <line x1="5" y1="62" x2="115" y2="62" stroke="#94a3b8" stroke-width="1.5"/>
-          <path d="M 20 18 Q 60 105 100 18" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
-          <circle cx="38" cy="62" r="3.5" fill="#10b981"/><circle cx="82" cy="62" r="3.5" fill="#10b981"/>
-          <text x="60" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">b² − 4ac &gt; 0</text>
-          <text x="60" y="105" text-anchor="middle" font-size="9.5" fill="#475569">2 distinct roots</text>
+      <svg viewBox="0 0 420 122" class="w-full max-w-md mx-auto bg-slate-50 rounded-xl border border-slate-200 p-2">
+        <g transform="translate(10,6)">
+          <line x1="6" y1="56" x2="114" y2="56" stroke="#94a3b8" stroke-width="1.5"/>
+          <path d="M 20 12 Q 60 140 100 12" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
+          <circle cx="37.6" cy="56" r="3.8" fill="#10b981"/><circle cx="82.4" cy="56" r="3.8" fill="#10b981"/>
+          <text x="60" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">b² − 4ac &gt; 0</text>
+          <text x="60" y="109" text-anchor="middle" font-size="9.5" fill="#475569">2 distinct roots</text>
         </g>
-        <g transform="translate(150,10)">
-          <line x1="5" y1="62" x2="115" y2="62" stroke="#94a3b8" stroke-width="1.5"/>
-          <path d="M 20 12 Q 60 112 100 12" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
-          <circle cx="60" cy="62" r="3.5" fill="#f59e0b"/>
-          <text x="60" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">b² − 4ac = 0</text>
-          <text x="60" y="105" text-anchor="middle" font-size="9.5" fill="#475569">1 repeated root</text>
+        <g transform="translate(150,6)">
+          <line x1="6" y1="56" x2="114" y2="56" stroke="#94a3b8" stroke-width="1.5"/>
+          <path d="M 20 12 Q 60 100 100 12" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
+          <circle cx="60" cy="56" r="3.8" fill="#f59e0b"/>
+          <text x="60" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">b² − 4ac = 0</text>
+          <text x="60" y="109" text-anchor="middle" font-size="9.5" fill="#475569">1 repeated root</text>
         </g>
-        <g transform="translate(290,10)">
-          <line x1="5" y1="62" x2="115" y2="62" stroke="#94a3b8" stroke-width="1.5"/>
-          <path d="M 22 8 Q 60 72 98 8" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
-          <text x="60" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">b² − 4ac &lt; 0</text>
-          <text x="60" y="105" text-anchor="middle" font-size="9.5" fill="#475569">No real roots</text>
+        <g transform="translate(290,6)">
+          <line x1="6" y1="56" x2="114" y2="56" stroke="#94a3b8" stroke-width="1.5"/>
+          <path d="M 22 10 Q 60 70 98 10" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
+          <text x="60" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">b² − 4ac &lt; 0</text>
+          <text x="60" y="109" text-anchor="middle" font-size="9.5" fill="#475569">No real roots</text>
         </g>
       </svg>`;
 
     const SVG_QUAD_INEQ = `
-      <svg viewBox="0 0 360 120" class="w-full max-w-sm mx-auto bg-slate-50 rounded-xl border border-slate-200 p-2">
-        <rect x="18" y="12" width="84" height="53" fill="#ecfdf5" opacity="0.8"/>
-        <rect x="258" y="12" width="84" height="53" fill="#ecfdf5" opacity="0.8"/>
-        <rect x="102" y="65" width="156" height="40" fill="#fff1f2" opacity="0.8"/>
-        <line x1="18" y1="65" x2="342" y2="65" stroke="#64748b" stroke-width="1.5"/>
-        <path d="M 55 12 Q 180 155 305 12" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
-        <circle cx="102" cy="65" r="4" fill="#1e293b"/><circle cx="258" cy="65" r="4" fill="#1e293b"/>
-        <text x="96" y="80" font-size="10.5" font-weight="700" fill="#1e293b">α</text>
-        <text x="260" y="80" font-size="10.5" font-weight="700" fill="#1e293b">β</text>
-        <text x="58" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">y &gt; 0 (x &lt; α)</text>
-        <text x="302" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">y &gt; 0 (x &gt; β)</text>
-        <text x="180" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#be123c">y &lt; 0 (α &lt; x &lt; β)</text>
+      <svg viewBox="0 0 360 126" class="w-full max-w-sm mx-auto bg-slate-50 rounded-xl border border-slate-200 p-2">
+        <rect x="18" y="14" width="87" height="50" fill="#ecfdf5" opacity="0.85"/>
+        <rect x="255" y="14" width="87" height="50" fill="#ecfdf5" opacity="0.85"/>
+        <rect x="105" y="64" width="150" height="44" fill="#fff1f2" opacity="0.85"/>
+        <line x1="18" y1="64" x2="342" y2="64" stroke="#64748b" stroke-width="1.5"/>
+        <path d="M 60 14 Q 180 178 300 14" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
+        <circle cx="105" cy="64" r="4" fill="#1e293b"/><circle cx="255" cy="64" r="4" fill="#1e293b"/>
+        <text x="98" y="79" font-size="10.5" font-weight="700" fill="#1e293b">α</text>
+        <text x="258" y="79" font-size="10.5" font-weight="700" fill="#1e293b">β</text>
+        <text x="58" y="36" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">y &gt; 0 (x &lt; α)</text>
+        <text x="302" y="36" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">y &gt; 0 (x &gt; β)</text>
+        <text x="180" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#be123c">y &lt; 0 (α &lt; x &lt; β)</text>
       </svg>`;
 
     const SVG_CUBIC_BOUNCE = `
-      <svg viewBox="0 0 340 120" class="w-full max-w-sm mx-auto bg-slate-50 rounded-xl border border-slate-200 p-2">
-        <line x1="15" y1="70" x2="325" y2="70" stroke="#64748b" stroke-width="1.5"/>
-        <path d="M 35 112 C 62 72, 72 30, 118 28 C 165 26, 185 70, 222 70 C 258 70, 275 32, 298 12" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
-        <circle cx="71" cy="70" r="4" fill="#10b981"/>
-        <circle cx="222" cy="70" r="4.5" fill="#f59e0b"/>
-        <text x="71" y="86" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">crosses (−2)</text>
-        <text x="222" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">bounces at (1)²</text>
-        <text x="170" y="18" text-anchor="middle" font-size="10" fill="#334155">y = (x + 2)(x − 1)²</text>
+      <svg viewBox="0 0 340 126" class="w-full max-w-sm mx-auto bg-slate-50 rounded-xl border border-slate-200 p-2">
+        <line x1="15" y1="68" x2="325" y2="68" stroke="#64748b" stroke-width="1.5"/>
+        <polyline points="44.4,112.4 48.6,102.7 52.8,93.8 56.9,85.6 61.1,78.0 65.3,71.1 69.5,64.9 73.7,59.2 77.9,54.1 82.1,49.6 86.2,45.6 90.4,42.1 94.6,39.1 98.8,36.6 103.0,34.5 107.2,32.9 111.4,31.6 115.6,30.7 119.8,30.2 123.9,30.0 128.1,30.1 132.3,30.5 136.5,31.2 140.7,32.1 144.9,33.2 149.1,34.6 153.2,36.1 157.4,37.7 161.6,39.5 165.8,41.4 170.0,43.4 174.2,45.4 178.4,47.5 182.6,49.6 186.8,51.7 190.9,53.7 195.1,55.7 199.3,57.7 203.5,59.5 207.7,61.2 211.9,62.8 216.1,64.2 220.2,65.4 224.4,66.4 228.6,67.2 232.8,67.7 237.0,68.0 241.2,67.9 245.4,67.6 249.6,66.8 253.8,65.8 257.9,64.3 262.1,62.4 266.3,60.1 270.5,57.3 274.7,54.0 278.9,50.3 283.1,46.0 287.2,41.1 291.4,35.7 295.6,29.7 299.8,23.1 304.0,15.9" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="67.4" cy="68" r="4" fill="#10b981"/>
+        <circle cx="238.4" cy="68" r="4.5" fill="#f59e0b"/>
+        <text x="67.4" y="86" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">crosses (−2)</text>
+        <text x="238.4" y="86" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">bounces at (1)²</text>
+        <text x="170" y="18" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">y = (x + 2)(x − 1)²</text>
       </svg>`;
 
     const SVG_TANGENCY = `
-      <svg viewBox="0 0 340 115" class="w-full max-w-sm mx-auto bg-slate-50 rounded-xl border border-slate-200 p-2">
-        <path d="M 70 15 Q 170 140 270 15" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
-        <line x1="65" y1="45" x2="275" y2="45" stroke="#10b981" stroke-width="2" stroke-dasharray="4 3"/>
-        <line x1="85" y1="88" x2="265" y2="62" stroke="#f59e0b" stroke-width="2.2"/>
-        <circle cx="194" cy="72" r="4" fill="#f59e0b"/>
-        <line x1="80" y1="104" x2="260" y2="104" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="2 3"/>
-        <text x="280" y="48" font-size="9.5" font-weight="700" fill="#047857">Δ &gt; 0 (2 pts)</text>
-        <text x="268" y="65" font-size="9.5" font-weight="700" fill="#b45309">Δ = 0 (tangent)</text>
-        <text x="264" y="106" font-size="9.5" font-weight="700" fill="#be123c">Δ &lt; 0 (miss)</text>
+      <svg viewBox="0 0 360 124" class="w-full max-w-sm mx-auto bg-slate-50 rounded-xl border border-slate-200 p-2">
+        <path d="M 58 12 Q 150 148 242 12" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
+        <line x1="56" y1="40" x2="252" y2="40" stroke="#10b981" stroke-width="2" stroke-dasharray="4 3"/>
+        <circle cx="79.4" cy="40" r="3.5" fill="#10b981"/><circle cx="220.6" cy="40" r="3.5" fill="#10b981"/>
+        <line x1="75" y1="116.8" x2="250" y2="43.7" stroke="#f59e0b" stroke-width="2.2"/>
+        <circle cx="176" cy="74.6" r="4" fill="#f59e0b"/>
+        <line x1="65" y1="106" x2="252" y2="106" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="2 3"/>
+        <text x="260" y="43" font-size="9.5" font-weight="700" fill="#047857">Δ &gt; 0 (2 pts)</text>
+        <text x="258" y="64" font-size="9.5" font-weight="700" fill="#b45309">Δ = 0 (tangent)</text>
+        <text x="260" y="109" font-size="9.5" font-weight="700" fill="#be123c">Δ &lt; 0 (miss)</text>
       </svg>`;
 
     /* ==================== DATA: 5 LEARNING SKILLS ==================== */
@@ -433,9 +563,9 @@
         trap: 'Always rearrange into $ax^2 + bx + c = 0$ FIRST! Watch out if the $x^2$ coefficient contains $k$ (e.g. $kx^2 + \\dots = 0$): check whether $k = 0$ turns it into a linear equation.',
         svg: SVG_DISCRIMINANT,
         videos: [
-          { id: 'vid-q1', channel: 'TLMaths', title: 'Introduction to the Discriminant (Link from Quadratic Formula)', url: 'https://www.youtube.com/results?search_query=TLMaths+discriminant+introduction' },
-          { id: 'vid-q2', channel: 'ExamSolutions', title: 'Discriminant: Finding Range of Values of k', url: 'https://www.youtube.com/results?search_query=ExamSolutions+discriminant+find+range+of+values+of+k' },
-          { id: 'vid-q3', channel: 'Ginger Mathematician', title: 'Additional Maths: Discriminant Exam Questions', url: 'https://www.youtube.com/results?search_query=Ginger+Mathematician+discriminant+additional+maths' }
+          { id: 'vid-q1', channel: 'TLMaths', title: 'Using the Discriminant to Find How Many Roots a Quadratic Has (B3-17)', url: 'https://www.youtube.com/watch?v=PUo0zoEdHl8' },
+          { id: 'vid-q2', channel: 'ExamSolutions', title: 'Nature of Roots for a Quadratic Equation (Discriminant)', url: 'https://www.youtube.com/watch?v=HhXtu6JRQc4' },
+          { id: 'vid-q3', channel: 'TLMaths', title: 'Introducing Discriminant Inequalities — Finding Ranges of k (B5-15)', url: 'https://www.youtube.com/watch?v=AdJXKMqsRzI' }
         ]
       },
       {
@@ -446,9 +576,9 @@
         trap: 'A single region is written together ($-1 < x < 4$). Two outer regions MUST be written separately with "or" ($x < -1$ or $x > 4$).',
         svg: SVG_QUAD_INEQ,
         videos: [
-          { id: 'vid-q4', channel: 'TLMaths', title: 'Solving Quadratic Inequalities Using a Sketch', url: 'https://www.youtube.com/results?search_query=TLMaths+solving+quadratic+inequalities' },
-          { id: 'vid-q5', channel: 'ExamSolutions', title: 'Quadratic Inequalities & Combined Regions', url: 'https://www.youtube.com/results?search_query=ExamSolutions+quadratic+inequalities' },
-          { id: 'vid-q6', channel: 'Ginger Mathematician', title: 'Additional Maths: Quadratic Inequalities', url: 'https://www.youtube.com/results?search_query=Ginger+Mathematician+quadratic+inequalities' }
+          { id: 'vid-q4', channel: 'TLMaths', title: 'Quadratic Inequalities — Sketching Method Example 1 (B5-09)', url: 'https://www.youtube.com/watch?v=QPHSpDcYN-k' },
+          { id: 'vid-q5', channel: 'ExamSolutions', title: 'Quadratic Inequalities — Tutorial 1', url: 'https://www.youtube.com/watch?v=FsX_7epmmrs' },
+          { id: 'vid-q6', channel: 'Maths Genie', title: 'Solving Quadratic Inequalities (A-Level Transition)', url: 'https://www.youtube.com/watch?v=V2SSgCZQNRU' }
         ]
       },
       {
@@ -459,9 +589,9 @@
         trap: 'Remember the sign flip: dividing by $(x + 2)$ means substituting $x = -2$, and dividing by $(2x - 1)$ means $x = \\frac{1}{2}$. Use Casio ClassWiz Table Mode to spot your first integer root fast!',
         svg: '',
         videos: [
-          { id: 'vid-q7', channel: 'TLMaths', title: 'The Factor Theorem & Solving Cubics', url: 'https://www.youtube.com/results?search_query=TLMaths+factor+theorem' },
-          { id: 'vid-q8', channel: 'ExamSolutions', title: 'Polynomial Long Division & Comparing Coefficients', url: 'https://www.youtube.com/results?search_query=ExamSolutions+polynomial+division' },
-          { id: 'vid-q9', channel: 'Ginger Mathematician', title: 'Remainder & Factor Theorem (Finding Unknowns a and b)', url: 'https://www.youtube.com/results?search_query=Ginger+Mathematician+factor+remainder+theorem' }
+          { id: 'vid-q7', channel: 'TLMaths', title: 'Introducing the Factor Theorem (B6-11)', url: 'https://www.youtube.com/watch?v=lyMwX8_QZIc' },
+          { id: 'vid-q8', channel: 'ExamSolutions', title: 'Algebraic Long Division', url: 'https://www.youtube.com/watch?v=BLulJ_D1Rco' },
+          { id: 'vid-q9', channel: 'ExamSolutions', title: 'The Remainder Theorem', url: 'https://www.youtube.com/watch?v=xtDuCGdxIMg' }
         ]
       },
       {
@@ -472,9 +602,9 @@
         trap: 'Watch strict ($>, <$) vs. inclusive ($\\ge, \\le$) at a bounce point! For $(x+2)(x-1)^2 > 0$, $x = 1$ must be EXCLUDED ($x > -2, x \\ne 1$). For $(x+3)(x-2)^2 \\le 0$, $x = 2$ must be INCLUDED ($x \\le -3$ or $x = 2$)!',
         svg: SVG_CUBIC_BOUNCE,
         videos: [
-          { id: 'vid-q10', channel: 'TLMaths', title: 'Sketching Cubics with Single and Repeated Roots', url: 'https://www.youtube.com/results?search_query=TLMaths+sketching+cubics' },
-          { id: 'vid-q11', channel: 'ExamSolutions', title: 'Solving Cubic Inequalities Graphically', url: 'https://www.youtube.com/results?search_query=ExamSolutions+cubic+inequalities' },
-          { id: 'vid-q12', channel: 'Ginger Mathematician', title: 'Additional Maths: Cubic Graphs & Inequalities', url: 'https://www.youtube.com/results?search_query=Ginger+Mathematician+cubic+inequalities+additional+maths' }
+          { id: 'vid-q10', channel: 'TLMaths', title: 'Sketching Cubics from Factorised Form (B7-03)', url: 'https://www.youtube.com/watch?v=WtKn8LHoKt8' },
+          { id: 'vid-q11', channel: 'ExamSolutions', title: 'How to Sketch Cubic Graphs (Linear & Repeated Factors)', url: 'https://www.youtube.com/watch?v=7DtbMGBO-vk' },
+          { id: 'vid-q12', channel: 'TLMaths', title: 'Polynomial Inequalities: Introducing Cubic Inequalities (D8-01)', url: 'https://www.youtube.com/watch?v=ypEHwSjuvmI' }
         ]
       },
       {
@@ -485,9 +615,9 @@
         trap: 'Never forget to pair each $x$-value with its matching $y$-value from the linear equation (not the squared equation, which can create false signs).',
         svg: SVG_TANGENCY,
         videos: [
-          { id: 'vid-q13', channel: 'TLMaths', title: 'Linear & Quadratic Simultaneous Equations', url: 'https://www.youtube.com/results?search_query=TLMaths+simultaneous+equations+quadratic' },
-          { id: 'vid-q14', channel: 'ExamSolutions', title: 'Line and Curve Tangency Using the Discriminant', url: 'https://www.youtube.com/results?search_query=ExamSolutions+line+tangent+to+curve+discriminant' },
-          { id: 'vid-q15', channel: 'Ginger Mathematician', title: 'Simultaneous Equations & Discriminant Exam Practice', url: 'https://www.youtube.com/results?search_query=Ginger+Mathematician+simultaneous+equations+additional+maths' }
+          { id: 'vid-q13', channel: 'TLMaths', title: 'Simultaneous Equations: One Linear and One Quadratic (B4-03)', url: 'https://www.youtube.com/watch?v=aSId_Kgjzfg' },
+          { id: 'vid-q14', channel: 'ExamSolutions', title: 'Coordinate Geometry: Tangent to a Parabola', url: 'https://www.youtube.com/watch?v=9bRYMsa5Pdw' },
+          { id: 'vid-q15', channel: 'TheCompleteGuide1', title: 'How to Prove a Line is a Tangent to a Parabola (Discriminant)', url: 'https://www.youtube.com/watch?v=r9kMEn9Mov4' }
         ]
       }
     ];
@@ -916,6 +1046,7 @@
     function toggleSkill(id) {
       state.skills[id] = !state.skills[id];
       saveState();
+      updateHeaderCounts();
       renderLearn();
     }
 
@@ -1293,26 +1424,48 @@
       if (!state.checkpoint.marks) state.checkpoint.marks = {};
       state.checkpoint.marks[mid] = !state.checkpoint.marks[mid];
       saveState();
+      updateHeaderCounts();
       renderCheckpoint();
     }
 
     /* ==================== TABS, SUMMARY & MODALS ==================== */
-    function switchTab(tab) {
+    function syncStickyOffset() {
+      const hdr = document.getElementById('site-header');
+      const bar = document.getElementById('practice-filter-bar');
+      if (hdr && bar) {
+        bar.style.top = (hdr.offsetHeight + 8) + 'px';
+      }
+    }
+
+    function switchTab(tab, scrollTop = false) {
       currentTab = tab;
       ['learn', 'guided', 'practice', 'checkpoint'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-        document.getElementById('tab-btn-' + t).className = 'px-3 py-2.5 text-xs sm:text-sm whitespace-nowrap transition ' + (t === tab ? 'tab-active' : 'tab-idle');
+        document.getElementById('tab-btn-' + t).className = 'step-tab ' + (t === tab ? 'step-tab-active' : 'step-tab-idle');
       });
       if (tab === 'learn') renderLearn();
       if (tab === 'guided') renderGuided();
-      if (tab === 'practice') { renderPractice(); updateAIPrompt(); }
+      if (tab === 'practice') { renderPractice(); updateAIPrompt(); syncStickyOffset(); }
       if (tab === 'checkpoint') renderCheckpoint();
+      updateHeaderCounts();
+      if (scrollTop) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
 
     function updateHeaderCounts() {
       let nailed = 0;
       QUESTIONS.forEach(q => { if (state.questions[q.id] === 'nailed') nailed++; });
+      const skillsTicked = LEARN_SKILLS.filter(s => !!state.skills[s.id]).length;
+      const cpMarks = Object.values((state.checkpoint && state.checkpoint.marks) || {}).filter(Boolean).length;
+
       document.getElementById('header-nailed-pill').textContent = `${nailed}/16 Nailed`;
+      const subLearn = document.getElementById('tab-sub-learn');
+      const subPrac = document.getElementById('tab-sub-practice');
+      const subCp = document.getElementById('tab-sub-checkpoint');
+      if (subLearn) subLearn.textContent = `${skillsTicked}/5 skills · Videos`;
+      if (subPrac) subPrac.textContent = `${nailed}/16 nailed · Rescue hints`;
+      if (subCp) subCp.textContent = `${cpMarks}/22 marks · Self-mark`;
     }
 
     function copyTopicSummary() {
@@ -1348,7 +1501,9 @@
       window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
     }
 
+    window.addEventListener('resize', syncStickyOffset);
     document.addEventListener('DOMContentLoaded', () => {
+      syncStickyOffset();
       updateHeaderCounts();
       setViewMode('expanded');
       updateAIPrompt();
