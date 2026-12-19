@@ -392,9 +392,9 @@
         <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 space-y-2">
           <div class="text-xs font-bold uppercase tracking-wide text-amber-800">Must Memorise (Functions &amp; Inverses)</div>
           <p><strong>Restricted Range Rule:</strong> Never plug in only the endpoints! Always sketch and check whether a turning point (vertex) lies <em>inside</em> the restricted domain.</p>
-          <p><strong>Composite Existence:</strong> $fg(x) = f(g(x))$ exists if and only if $\text{Range}(g) \subseteq \text{Domain}(f)$.</p>
+          <p><strong>Composite Existence:</strong> $fg(x) = f(g(x))$ is defined for all $x \in \text{Domain}(g)$ if and only if $\text{Range}(g) \subseteq \text{Domain}(f)$. Otherwise, its domain is the subset of $\text{Domain}(g)$ satisfying $g(x) \in \text{Domain}(f)$.</p>
           <p><strong>Inverse Existence &amp; Swap:</strong> $f^{-1}$ exists $\iff f$ is <strong>one-to-one</strong> (passes Horizontal Line Test). Always swap: $\text{Domain}(f^{-1}) = \text{Range}(f)$ and $\text{Range}(f^{-1}) = \text{Domain}(f)$.</p>
-          <p><strong>Reflection in $y = x$:</strong> The graph of $y = f^{-1}(x)$ is the reflection of $y = f(x)$ in $y = x$. For an increasing function, $f(x) = f^{-1}(x)$ meets on the line $f(x) = x$.</p>
+          <p><strong>Reflection in $y = x$:</strong> The graph of $y = f^{-1}(x)$ is the reflection of $y = f(x)$ in $y = x$. For a strictly increasing function, any solution of $f(x) = f^{-1}(x)$ lies on $y = x$, so solve $f(x) = x$.</p>
         </div>
         <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-4 space-y-2">
           <div class="text-xs font-bold uppercase tracking-wide text-indigo-800">Must Memorise (Modulus &amp; Sketch First)</div>
@@ -882,8 +882,9 @@
         newStep: 'An inverse $f^{-1}$ exists <strong>if and only if $f$ is one-to-one</strong>. To invert a quadratic, restrict its domain at or beyond the vertex ($x \\ge h$ or $x \\le h$) and use that restriction to pick $+\\sqrt{\\dots}$ or $-\\sqrt{\\dots}$! Always swap: $\\text{Dom}(f^{-1}) = \\text{Range}(f)$ and $\\text{Range}(f^{-1}) = \\text{Dom}(f)$. Graphically, $y = f^{-1}(x)$ reflects $y = f(x)$ in $y = x$.',
         svg: SVG_INVERSE_REFLECT,
         videos: [
-          { id: 'vid-f7', core: true, duration: '7:00', channel: 'TLMaths', title: 'Introducing Inverse Functions, y = x Reflection & Restricting Domains (B8-11)', url: 'https://www.youtube.com/watch?v=PFyN9_DI95U' },
-          { id: 'vid-f8', core: false, duration: '7:29', channel: 'TLMaths', title: 'Worked Examples of Finding Inverse Functions (B8-13)', url: 'https://www.youtube.com/watch?v=EoRTSJ0qJjQ' },
+          { id: 'vid-f16', core: true, duration: '13:11', channel: 'ExamSolutions', title: 'Inverse Functions — Graphical Relationship: Reflection in y = x & Domain/Range Swap', url: 'https://www.youtube.com/watch?v=sPkH0-7y9s4' },
+          { id: 'vid-f7', core: false, duration: '7:00', channel: 'TLMaths', title: 'Introducing Inverse Functions and Restricting the Domain (B8-11)', url: 'https://www.youtube.com/watch?v=PFyN9_DI95U' },
+          { id: 'vid-f8', core: false, duration: '7:29', channel: 'TLMaths', title: 'Examples of Finding Inverse Functions (B8-13)', url: 'https://www.youtube.com/watch?v=EoRTSJ0qJjQ' },
           { id: 'vid-f9', core: false, duration: '9:02', channel: 'TLMaths', title: 'Domain and Range of an Inverse Function (B8-15)', url: 'https://www.youtube.com/watch?v=5R1nu8rLees' }
         ],
         trap: {
