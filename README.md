@@ -6,8 +6,9 @@ Static revision site for Additional Maths Foundations, following the same plain-
 
 - `index.html` — Additional Maths Foundations dashboard with topic groups, per-lesson progress stats & direct mini-lesson links, formula sheet, and teacher report.
 - `topic-quadratics.html` — Topic 1: Quadratics, Inequalities & Polynomials, broken down into 5 bite-sized sub-topic mini-lessons (each with IGCSE bridge notes, 1 short core video + optional extras with durations, an interactive "Spot the Trap" check, a Guided I Do / You Do pair, and 4 progressive practice questions with model SVG sketches), followed by a Mixed Review stage (Exam Shuffle, AI prompt generator, and untimed 22-mark Mini Checkpoint).
+- `topic-functions.html` — Topic 2: Functions & Modulus (Domain, Range & One-to-One; Composite Functions; Inverse Functions; Modulus Graphs; Modulus Equations & Inequalities), using the same 5 mini-lesson structure and Mixed Review stage as Topic 1.
 
-The remaining topics are listed on the dashboard as “Coming Soon”.
+Two topics are live; the remaining topics are listed on the dashboard as “Coming Soon”.
 
 ## Development notes
 

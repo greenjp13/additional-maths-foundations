@@ -97,14 +97,14 @@
         <div class="text-xs font-medium text-slate-500">Mini-Lessons Done</div>
         <div class="mt-1 flex items-baseline gap-1.5">
           <span id="stat-skills" class="text-2xl font-bold text-slate-900">0</span>
-          <span class="text-xs text-slate-500">/ 5 lessons</span>
+          <span id="stat-skills-sub" class="text-xs text-slate-500">/ 5 lessons</span>
         </div>
       </div>
       <div class="bg-white border border-slate-200 rounded-xl p-4">
         <div class="text-xs font-medium text-slate-500">Practice Nailed</div>
         <div class="mt-1 flex items-baseline gap-1.5">
           <span id="stat-nailed" class="text-2xl font-bold text-emerald-600">0</span>
-          <span class="text-xs text-slate-500">/ 20 questions</span>
+          <span id="stat-nailed-sub" class="text-xs text-slate-500">/ 20 questions</span>
         </div>
       </div>
       <div class="bg-white border border-slate-200 rounded-xl p-4">
@@ -201,11 +201,22 @@
             <li><strong>Sketch-First Rule:</strong> Always sketch the quadratic/cubic curve (shape + roots + repeated-root bounce) before reading off inequality regions.</li>
           </ul>
         </div>
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4">
+          <div class="text-xs font-bold uppercase tracking-wide text-emerald-800 mb-2">Must Memorise (Functions &amp; Modulus)</div>
+          <ul class="space-y-2 text-slate-700 text-xs sm:text-sm">
+            <li><strong>Domain &amp; Range:</strong> Domain = allowed inputs $x$ (denominators $\ne 0$, square roots $\ge 0$); Range = possible outputs. A function is <em>one-to-one</em> if every $y$-value comes from one $x$-value (passes the horizontal line test).</li>
+            <li><strong>Composite Functions:</strong> $fg(x) = f(g(x))$ (apply $g$ first). Domain of $fg$: $x$ must be in the domain of $g$ <em>and</em> $g(x)$ must be in the domain of $f$.</li>
+            <li><strong>Inverse Functions:</strong> Only one-to-one functions have an inverse. Let $y = f(x)$, rearrange to $x = f^{-1}(y)$, then swap to $f^{-1}(x)$. Graph is the reflection in $y = x$; domain$(f^{-1})$ = range$(f)$ and range$(f^{-1})$ = domain$(f)$.</li>
+            <li><strong>Modulus:</strong> $|x|$ is the distance from $0$. To sketch $y = |f(x)|$, keep the part above the $x$-axis and reflect any part below it up. Solve $|x - a| = b \Rightarrow x = a \pm b$; inequalities: $|x - a| < b \Leftrightarrow a - b < x < a + b$ and $|x - a| > b \Leftrightarrow x < a - b$ or $x > a + b$.</li>
+            <li><strong>Sketch-First Rule:</strong> Always sketch the modulus (or line/curve intersection) before reading off the number of solutions or inequality regions.</li>
+          </ul>
+        </div>
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
           <div class="text-xs font-bold uppercase tracking-wide text-slate-800 mb-2">🧮 Casio ClassWiz Quick-Tips (Checking Only!)</div>
           <ul class="space-y-1.5 text-slate-600 text-xs sm:text-sm">
             <li><strong>Polynomial Solver (Menu &rarr; Equation/Func &rarr; Polynomial):</strong> Great for checking your factorised roots of quadratics/cubics&mdash;but always show algebraic division or Factor Theorem steps on paper!</li>
-            <li><strong>Table Mode (Menu &rarr; Table):</strong> Plug in $f(x)$ to find an integer root quickly when starting Factor Theorem, or to sanity-check signs for an inequality.</li>
+            <li><strong>Table Mode (Menu &rarr; Table):</strong> Plug in $f(x)$ to find an integer root quickly when starting Factor Theorem, or to sanity-check signs for an inequality. Also handy for checking a composite/inverse value like $f^{-1}(3)$.</li>
+            <li><strong>No Modulus Solver:</strong> ClassWiz cannot solve modulus equations or inequalities for you&mdash;sketch the graph and show the algebra.</li>
             <li><strong>Exact Form First:</strong> Leave answers as fractions or surds (e.g. $4\sqrt{5}$) unless told otherwise.</li>
           </ul>
         </div>
@@ -253,10 +264,19 @@
       {
         id: 'functions',
         group: 1,
-        status: 'soon',
+        status: 'live',
+        href: 'topic-functions.html',
         title: 'Functions & Modulus',
-        bridgeTag: 'Builds on: Composite & Inverse Functions from IGCSE Extended',
-        preview: ['Domain & range, restricting domains for one-to-one inverses', 'Graphical reflection between f(x) and f⁻¹(x)', 'Modulus graphs y = |f(x)| and Sketch-First modulus equations/inequalities']
+        bridgeTag: '5 Bite-Sized Lessons (~20–25m each) · Builds on Composite & Inverse Functions from IGCSE Extended',
+        totalQuestions: 20,
+        totalCoreVideos: 5,
+        skills: [
+          { id: 'f-s1', num: 1, hash: '#lesson-1', time: '~20m', coreVid: 'vid-f1', qIds: ['FQ1', 'FQ2', 'FQ3', 'FQ4'], label: 'Domain, range & one-to-one functions' },
+          { id: 'f-s2', num: 2, hash: '#lesson-2', time: '~25m', coreVid: 'vid-f4', qIds: ['FQ5', 'FQ6', 'FQ7', 'FQ8'], label: 'Composite functions fg(x) & domain validity' },
+          { id: 'f-s3', num: 3, hash: '#lesson-3', time: '~25m', coreVid: 'vid-f7', qIds: ['FQ9', 'FQ10', 'FQ11', 'FQ12'], label: 'Inverse functions f⁻¹(x) & y = x reflection' },
+          { id: 'f-s4', num: 4, hash: '#lesson-4', time: '~20m', coreVid: 'vid-f10', qIds: ['FQ13', 'FQ14', 'FQ15', 'FQ16'], label: 'Modulus graphs y = |f(x)| & root counting' },
+          { id: 'f-s5', num: 5, hash: '#lesson-5', time: '~25m', coreVid: 'vid-f13', qIds: ['FQ17', 'FQ18', 'FQ19', 'FQ20'], label: 'Modulus equations & inequalities (Sketch First)' }
+        ]
       },
       {
         id: 'logs',
@@ -315,6 +335,7 @@
         questions: {},
         videosWatched: {},
         checkpoint: { marks: {} },
+        checkpointFunctions: { marks: {} },
         dismissedQuickStart: false
       };
     }
@@ -324,7 +345,12 @@
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
-        return Object.assign(defaultState(), parsed);
+        const st = Object.assign(defaultState(), parsed);
+        st.checkpoint = st.checkpoint || { marks: {} };
+        st.checkpoint.marks = st.checkpoint.marks || {};
+        st.checkpointFunctions = st.checkpointFunctions || { marks: {} };
+        st.checkpointFunctions.marks = st.checkpointFunctions.marks || {};
+        return st;
       } catch (e) {
         return defaultState();
       }
@@ -370,18 +396,23 @@
       chev.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
     }
 
-    function getQuadraticsStats() {
-      const qTopic = TOPICS[0];
+    function topicCheckpointMarks(topicId) {
+      if (topicId === 'functions') return (state.checkpointFunctions && state.checkpointFunctions.marks) || {};
+      return (state.checkpoint && state.checkpoint.marks) || {};
+    }
+
+    function getTopicStats(topic) {
+      const shortTitle = topic.title.split(',')[0];
       let nailed = 0, hint = 0, stuck = 0;
       const stuckIds = [];
-      const lessonProgress = qTopic.skills.map(s => {
+      const lessonProgress = topic.skills.map(s => {
         let lNailed = 0;
         s.qIds.forEach((qid, idx) => {
           const st = state.questions[qid];
           const label = `Q${s.num}.${idx + 1}`;
           if (st === 'nailed') { nailed++; lNailed++; }
           else if (st === 'hint') hint++;
-          else if (st === 'stuck') { stuck++; stuckIds.push(`${label} (${qid})`); }
+          else if (st === 'stuck') { stuck++; stuckIds.push(`${shortTitle} ${label} (${qid})`); }
         });
         const ticked = !!state.skills[s.id];
         const done = ticked || lNailed === s.qIds.length;
@@ -389,59 +420,107 @@
       });
       const lessonsDone = lessonProgress.filter(l => l.done).length;
       const skillsTicked = lessonProgress.filter(l => l.ticked).length;
-      const coreSet = new Set(qTopic.skills.map(s => s.coreVid));
-      const allWatched = Object.keys(state.videosWatched || {}).filter(k => k.startsWith('vid-q') && state.videosWatched[k]);
+      const coreSet = new Set(topic.skills.map(s => s.coreVid));
+      const videoPrefix = topic.skills[0].coreVid.replace(/\d+$/, '');
+      const allWatched = Object.keys(state.videosWatched || {}).filter(k => k.startsWith(videoPrefix) && state.videosWatched[k]);
       const coreVideosCount = allWatched.filter(k => coreSet.has(k)).length;
       const extraVideosCount = allWatched.filter(k => !coreSet.has(k)).length;
-      const cpMarks = Object.values((state.checkpoint && state.checkpoint.marks) || {}).filter(Boolean).length;
-      return { nailed, hint, stuck, stuckIds, skillsTicked, lessonsDone, lessonProgress, coreVideosCount, extraVideosCount, cpMarks };
+      const cpMarks = Object.values(topicCheckpointMarks(topic.id)).filter(Boolean).length;
+      return {
+        topic, shortTitle, nailed, hint, stuck, stuckIds, skillsTicked, lessonsDone,
+        totalLessons: topic.skills.length, totalQuestions: topic.totalQuestions,
+        totalCoreVideos: topic.totalCoreVideos, lessonProgress,
+        coreVideosCount, extraVideosCount, cpMarks
+      };
+    }
+
+    function getGlobalStats() {
+      const liveTopics = TOPICS.filter(t => t.status === 'live');
+      const perTopic = {};
+      const totals = {
+        nailed: 0, hint: 0, stuck: 0, stuckIds: [], skillsTicked: 0,
+        lessonsDone: 0, totalLessons: 0, totalQuestions: 0,
+        coreVideosCount: 0, extraVideosCount: 0, totalCoreVideos: 0,
+        cpMarks: 0, totalCpMarks: 0, liveTopics: liveTopics.length
+      };
+      liveTopics.forEach(t => {
+        const s = getTopicStats(t);
+        perTopic[t.id] = s;
+        totals.nailed += s.nailed;
+        totals.hint += s.hint;
+        totals.stuck += s.stuck;
+        totals.stuckIds.push(...s.stuckIds);
+        totals.skillsTicked += s.skillsTicked;
+        totals.lessonsDone += s.lessonsDone;
+        totals.totalLessons += s.totalLessons;
+        totals.totalQuestions += s.totalQuestions;
+        totals.coreVideosCount += s.coreVideosCount;
+        totals.extraVideosCount += s.extraVideosCount;
+        totals.totalCoreVideos += s.totalCoreVideos;
+        totals.cpMarks += s.cpMarks;
+        totals.totalCpMarks += 22;
+      });
+      totals.perTopic = perTopic;
+      totals.liveTopics_list = liveTopics;
+      return totals;
     }
 
     function renderSmartBanner(stats) {
       const banner = document.getElementById('smart-banner');
-      const nextLesson = stats.lessonProgress.find(l => !l.done);
-      if (stats.stuck > 0) {
+      const topics = stats.liveTopics_list;
+      const firstTopic = topics[0];
+      const stuckTopic = topics.find(t => stats.perTopic[t.id].stuck > 0);
+      let nextPick = null;
+      for (const t of topics) {
+        const l = stats.perTopic[t.id].lessonProgress.find(x => !x.done);
+        if (l) { nextPick = { topic: t, lesson: l }; break; }
+      }
+      if (stats.stuck > 0 && stuckTopic) {
+        const shown = stats.stuckIds.slice(0, 6).join(', ');
+        const more = stats.stuckIds.length > 6 ? ` +${stats.stuckIds.length - 6} more` : '';
         banner.className = 'rounded-2xl border border-rose-200 bg-rose-50/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm';
         banner.innerHTML = `
           <div>
             <div class="text-xs font-bold uppercase tracking-wide text-rose-700">Suggested Next Step</div>
-            <p class="text-sm font-semibold text-slate-900 mt-0.5">You have ${stats.stuck} question${stats.stuck > 1 ? 's' : ''} flagged as Stuck (${stats.stuckIds.join(', ')}).</p>
+            <p class="text-sm font-semibold text-slate-900 mt-0.5">You have ${stats.stuck} question${stats.stuck > 1 ? 's' : ''} flagged as Stuck (${shown}${more}).</p>
             <p class="text-xs text-slate-600 mt-0.5">Revisit those with the 4-step Rescue Ladder &amp; model sketches, or copy your progress summary to ask your teacher.</p>
           </div>
-          <a href="topic-quadratics.html#practice-stuck" class="shrink-0 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold text-center transition">
+          <a href="${stuckTopic.href}#practice-stuck" class="shrink-0 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold text-center transition">
             Review Stuck Questions &rarr;
           </a>`;
       } else if (stats.coreVideosCount === 0 && stats.nailed === 0 && stats.lessonsDone === 0) {
+        const startLesson = firstTopic.skills[0];
         banner.className = 'rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm';
         banner.innerHTML = `
           <div>
             <div class="text-xs font-bold uppercase tracking-wide text-indigo-700">Ready When You Are &middot; ~20 Mins</div>
-            <p class="text-sm font-semibold text-slate-900 mt-0.5">Start Mini-Lesson 1: The Discriminant &amp; Nature of Roots</p>
-            <p class="text-xs text-slate-600 mt-0.5">One manageable skill at a time: IGCSE bridge notes, a 7-minute core video, 1 worked example pair, and 4 practice questions.</p>
+            <p class="text-sm font-semibold text-slate-900 mt-0.5">Start ${firstTopic.title} &mdash; Mini-Lesson 1: ${startLesson.label}</p>
+            <p class="text-xs text-slate-600 mt-0.5">One manageable skill at a time: IGCSE bridge notes, 1 core video, a worked example pair, and 4 practice questions. Two topics are now live.</p>
           </div>
-          <a href="topic-quadratics.html#lesson-1" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold text-center transition">
+          <a href="${firstTopic.href}${startLesson.hash}" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold text-center transition">
             Start Lesson 1 &rarr;
           </a>`;
-      } else if (nextLesson) {
+      } else if (nextPick) {
+        const { topic, lesson } = nextPick;
         banner.className = 'rounded-2xl border border-amber-200 bg-amber-50/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm';
         banner.innerHTML = `
           <div>
-            <div class="text-xs font-bold uppercase tracking-wide text-amber-800">Nice Momentum &middot; ${stats.lessonsDone}/5 Lessons Done</div>
-            <p class="text-sm font-semibold text-slate-900 mt-0.5">Up next: Lesson ${nextLesson.num} &mdash; ${nextLesson.label} (${nextLesson.time})</p>
-            <p class="text-xs text-slate-600 mt-0.5">You've nailed ${stats.nailed} of 20 practice questions so far. Pick up right in Lesson ${nextLesson.num} whenever you're ready.</p>
+            <div class="text-xs font-bold uppercase tracking-wide text-amber-800">Nice Momentum &middot; ${stats.lessonsDone}/${stats.totalLessons} Lessons Done</div>
+            <p class="text-sm font-semibold text-slate-900 mt-0.5">Up next in ${topic.title}: Lesson ${lesson.num} &mdash; ${lesson.label} (${lesson.time})</p>
+            <p class="text-xs text-slate-600 mt-0.5">You've nailed ${stats.nailed} of ${stats.totalQuestions} practice questions across ${topics.length} live topics so far. Pick up right in Lesson ${lesson.num} whenever you're ready.</p>
           </div>
-          <a href="topic-quadratics.html${nextLesson.hash}" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold text-center transition">
-            Open Lesson ${nextLesson.num} &rarr;
+          <a href="${topic.href}${lesson.hash}" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold text-center transition">
+            Open Lesson ${lesson.num} &rarr;
           </a>`;
       } else {
         banner.className = 'rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm';
         banner.innerHTML = `
           <div>
-            <div class="text-xs font-bold uppercase tracking-wide text-emerald-700">All 5 Mini-Lessons Complete!</div>
-            <p class="text-sm font-semibold text-slate-900 mt-0.5">Ready for Mixed Exam Shuffle or the 22-Mark Mini Checkpoint?</p>
+            <div class="text-xs font-bold uppercase tracking-wide text-emerald-700">All ${stats.totalLessons} Mini-Lessons Complete!</div>
+            <p class="text-sm font-semibold text-slate-900 mt-0.5">Ready for Mixed Exam Shuffle or the 22-Mark Mini Checkpoints?</p>
             <p class="text-xs text-slate-600 mt-0.5">Test choosing the right method across mixed sub-topics, or generate custom Stretch questions with AI.</p>
           </div>
-          <a href="topic-quadratics.html#checkpoint" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold text-center transition">
+          <a href="${firstTopic.href}#checkpoint" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold text-center transition">
             Open Final Review &amp; Checkpoint &rarr;
           </a>`;
       }
@@ -514,20 +593,20 @@
                 <div class="w-full max-w-xs h-2 bg-slate-100 rounded-full overflow-hidden">
                   <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:${pct}%"></div>
                 </div>
-                <span class="font-semibold text-slate-700 whitespace-nowrap">${stats.lessonsDone}/5 Lessons</span>
+                <span class="font-semibold text-slate-700 whitespace-nowrap">${stats.lessonsDone}/${stats.totalLessons} Lessons</span>
                 <span class="text-slate-400">&middot;</span>
                 <span class="whitespace-nowrap">${stats.nailed}/${topic.totalQuestions} Qs Nailed</span>
                 <span class="text-slate-400 hidden sm:inline">&middot;</span>
-                <span class="hidden sm:inline whitespace-nowrap">${stats.coreVideosCount}/5 Core videos</span>
+                <span class="hidden sm:inline whitespace-nowrap">${stats.coreVideosCount}/${topic.totalCoreVideos} Core videos</span>
               </div>
-              <span class="text-indigo-600 font-medium">${isOpen ? 'Hide 5 mini-lessons ▲' : 'Show 5 mini-lessons ▼'}</span>
+              <span class="text-indigo-600 font-medium">${isOpen ? `Hide ${stats.totalLessons} mini-lessons ▲` : `Show ${stats.totalLessons} mini-lessons ▼`}</span>
             </div>
           </div>
 
           ${isOpen ? `
             <div class="border-t border-slate-100 px-4 sm:px-5 py-4 bg-slate-50/50 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">5 Bite-Sized Mini-Lessons (click any lesson to jump straight in)</div>
+                <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">${stats.totalLessons} Bite-Sized Mini-Lessons (click any lesson to jump straight in)</div>
                 <div class="flex items-center gap-2 text-xs font-semibold">
                   <a href="${topic.href}#review" class="text-indigo-600 hover:underline">&#127922; Mixed Shuffle</a>
                   <span class="text-slate-300">&middot;</span>
@@ -566,12 +645,16 @@
     }
 
     function render() {
-      const stats = getQuadraticsStats();
+      const stats = getGlobalStats();
       document.getElementById('quickstart-strip').classList.toggle('hidden', !!state.dismissedQuickStart);
       document.getElementById('stat-skills').textContent = stats.lessonsDone;
+      document.getElementById('stat-skills-sub').textContent = `/ ${stats.totalLessons} lessons`;
       document.getElementById('stat-nailed').textContent = stats.nailed;
+      document.getElementById('stat-nailed-sub').textContent = `/ ${stats.totalQuestions} questions`;
       document.getElementById('stat-videos').textContent = stats.coreVideosCount;
-      document.getElementById('stat-videos-sub').textContent = stats.extraVideosCount > 0 ? `/ 5 core (+${stats.extraVideosCount} extra)` : '/ 5 core';
+      document.getElementById('stat-videos-sub').textContent = stats.extraVideosCount > 0
+        ? `/ ${stats.totalCoreVideos} core (+${stats.extraVideosCount} extra)`
+        : `/ ${stats.totalCoreVideos} core`;
       const stuckEl = document.getElementById('stat-stuck');
       stuckEl.textContent = stats.stuck;
       stuckEl.className = 'text-2xl font-bold ' + (stats.stuck > 0 ? 'text-rose-600' : 'text-slate-900');
@@ -579,7 +662,7 @@
       renderSmartBanner(stats);
 
       document.getElementById('group1-list').innerHTML = TOPICS.filter(t => t.group === 1)
-        .map(t => t.status === 'live' ? renderLiveTopicCard(t, stats) : renderSoonCard(t)).join('');
+        .map(t => t.status === 'live' ? renderLiveTopicCard(t, stats.perTopic[t.id]) : renderSoonCard(t)).join('');
       document.getElementById('group2-list').innerHTML = TOPICS.filter(t => t.group === 2)
         .map(renderSoonCard).join('');
       document.getElementById('stretch-content').innerHTML = TOPICS.filter(t => t.group === 3)
@@ -587,23 +670,28 @@
     }
 
     function copyTeacherReport() {
-      const stats = getQuadraticsStats();
+      const stats = getGlobalStats();
       const confMap = { red: 'Need Help', amber: 'Getting There', green: 'Confident' };
-      const lessonLines = stats.lessonProgress.map(s =>
-        `  - Lesson ${s.num} (${s.label}): ${s.lNailed}/${s.total} Qs nailed${s.ticked ? ' [Skill ticked]' : ''}`
-      );
       const lines = [
         'Additional Maths Foundations — Progress Summary',
         '========================================',
-        'Topic 1: Quadratics, Inequalities & Polynomials',
-        'Confidence: ' + (confMap[state.confidence.quadratics] || 'Not rated yet'),
-        `Mini-Lessons completed: ${stats.lessonsDone}/5`,
-        ...lessonLines,
-        `Videos watched: ${stats.coreVideosCount}/5 core${stats.extraVideosCount ? ` (+${stats.extraVideosCount} optional extras)` : ''}`,
-        `Practice Bank Total: ${stats.nailed}/20 Nailed | ${stats.hint} Needed a hint | ${stats.stuck} Stuck`,
-        `Untimed Mini Checkpoint: ${stats.cpMarks}/22 marks ticked`,
-        stats.stuckIds.length ? ('Flagged Stuck Questions: ' + stats.stuckIds.join(', ')) : 'Flagged Stuck Questions: None'
+        `Overall: ${stats.lessonsDone}/${stats.totalLessons} mini-lessons · ${stats.nailed}/${stats.totalQuestions} questions nailed · ${stats.coreVideosCount}/${stats.totalCoreVideos} core videos`
       ];
+      stats.liveTopics_list.forEach((topic, idx) => {
+        const ts = stats.perTopic[topic.id];
+        lines.push('');
+        lines.push(`Topic ${idx + 1}: ${topic.title}`);
+        lines.push('Confidence: ' + (confMap[state.confidence[topic.id]] || 'Not rated yet'));
+        lines.push(`Mini-Lessons completed: ${ts.lessonsDone}/${ts.totalLessons}`);
+        ts.lessonProgress.forEach(s => {
+          lines.push(`  - Lesson ${s.num} (${s.label}): ${s.lNailed}/${s.total} Qs nailed${s.ticked ? ' [Skill ticked]' : ''}`);
+        });
+        lines.push(`Videos watched: ${ts.coreVideosCount}/${ts.totalCoreVideos} core${ts.extraVideosCount ? ` (+${ts.extraVideosCount} optional extras)` : ''}`);
+        lines.push(`Practice Bank Total: ${ts.nailed}/${ts.totalQuestions} Nailed | ${ts.hint} Needed a hint | ${ts.stuck} Stuck`);
+        lines.push(`Untimed Mini Checkpoint: ${ts.cpMarks}/22 marks ticked`);
+      });
+      lines.push('');
+      lines.push(stats.stuckIds.length ? ('Flagged Stuck Questions: ' + stats.stuckIds.join(', ')) : 'Flagged Stuck Questions: None');
       navigator.clipboard.writeText(lines.join('\n')).then(() => {
         showToast('Progress summary copied! Ready to paste into email or Google Classroom.');
       }).catch(() => {

@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Functions &amp; Modulus — Additional Maths Foundations</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
+    .lesson-tab {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-align: left;
+      padding: 0.5rem 0.65rem;
+      border-radius: 0.75rem;
+      border-width: 1.5px;
+      transition: all 150ms ease;
+    }
+    .lesson-tab-active {
+      background: #4f46e5;
+      border-color: #4338ca;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.26);
+    }
+    .lesson-tab-active .tab-num {
+      background: #ffffff;
+      color: #4338ca;
+    }
+    .lesson-tab-active .tab-sub {
+      color: #e0e7ff;
+    }
+    .lesson-tab-done {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #064e3b;
+    }
+    .lesson-tab-done:hover {
+      border-color: #10b981;
+      background: #d1fae5;
+    }
+    .lesson-tab-done .tab-num {
+      background: #10b981;
+      color: #ffffff;
+    }
+    .lesson-tab-done .tab-sub {
+      color: #047857;
+    }
+    .lesson-tab-idle {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #1e293b;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .lesson-tab-idle:hover {
+      border-color: #6366f1;
+      background: #eef2ff;
+      color: #312e81;
+    }
+    .lesson-tab-idle .tab-num {
+      background: #eef2ff;
+      color: #4338ca;
+      border: 1px solid #c7d2fe;
+    }
+    .lesson-tab-idle .tab-sub {
+      color: #64748b;
+    }
+    .katex { font-size: 1.03em; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Sticky Top Bar -->
+  <header id="site-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+          &larr; All Topics
+        </a>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Functions &amp; Modulus</h1>
+          <p class="text-[11px] text-slate-500">5 Bite-Sized Mini-Lessons + Mixed Review &middot; Self-Paced Bridge to IB AA HL</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="header-lessons-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">0/5 Lessons</span>
+        <span id="header-nailed-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">0/20 Nailed</span>
+        <button onclick="openModal('bridge-modal')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition" title="View IGCSE to Additional Maths overview">
+          &#128506; Bridge Map
+        </button>
+        <button onclick="jumpToAIGenerator()" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+          &#10024; AI Practice
+        </button>
+        <button onclick="openModal('formula-modal')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+          &#128208; Formulas
+        </button>
+      </div>
+    </div>
+
+    <!-- 5 Bite-Sized Lesson Tabs + 6th Final Mixed Review & Checkpoint Tab -->
+    <nav aria-label="Sub-Topic Mini-Lessons" class="bg-slate-100/90 border-t border-slate-200">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">Choose a Mini-Lesson &mdash; learn, watch &amp; practise one skill at a time</span>
+          <span class="hidden md:inline text-[11px] font-medium text-indigo-700">Each lesson: Notes &rarr; Short Video &rarr; I Do / You Do &rarr; 4 Practice Qs</span>
+        </div>
+        <div id="lesson-tabs-bar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5"></div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
+
+    <!-- ==================== ACTIVE MINI-LESSON VIEW (LESSONS 1 TO 5) ==================== -->
+    <section id="view-lesson" class="space-y-6"></section>
+
+    <!-- ==================== STAGE 6: MIXED REVIEW, AI & CHECKPOINT ==================== -->
+    <section id="view-review" class="hidden space-y-6">
+
+      <!-- Mixed Review Intro & Sub-Nav -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+            Stage 6 &middot; Synoptic Review &amp; Self-Check
+          </span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Mixed Exam Practice, AI Generator &amp; Mini Checkpoint</h2>
+          <p class="text-xs sm:text-sm text-slate-600 max-w-2xl">
+            Once you've worked through individual lessons, use <strong>Exam Shuffle</strong> below to practise choosing the right method across domain/range, composites, inverses, and modulus sketches, generate custom AI questions, or try the untimed 22-mark Mini Checkpoint.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0 text-xs font-semibold">
+          <button onclick="document.getElementById('mixed-bank-anchor').scrollIntoView({behavior:'smooth'})" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700">
+            &#127922; Mixed Bank (20)
+          </button>
+          <button onclick="document.getElementById('ai-generator-card').scrollIntoView({behavior:'smooth'})" class="px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700">
+            &#10024; AI Generator
+          </button>
+          <button onclick="document.getElementById('checkpoint-anchor').scrollIntoView({behavior:'smooth'})" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+            &#9989; 22-Mark Checkpoint
+          </button>
+        </div>
+      </div>
+
+      <!-- Mixed Practice Bank Filter Bar -->
+      <div id="mixed-bank-anchor" class="space-y-4">
+        <div id="practice-filter-bar" class="sticky z-20 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2.5" style="top: 148px;">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-skill" onchange="renderMixedPractice()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+              <option value="all">All 5 Lessons</option>
+              <option value="f-s1">Lesson 1: Domain &amp; Range</option>
+              <option value="f-s2">Lesson 2: Composites fg(x)</option>
+              <option value="f-s3">Lesson 3: Inverses f⁻¹(x)</option>
+              <option value="f-s4">Lesson 4: Modulus Graphs</option>
+              <option value="f-s5">Lesson 5: Modulus Eqns &amp; Ineqs</option>
+            </select>
+            <select id="filter-tier" onchange="renderMixedPractice()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+              <option value="all">All Tiers</option>
+              <option value="Bridge">Bridge (Warm-Up)</option>
+              <option value="Exam">Exam Standard</option>
+              <option value="Stretch">Stretch (Synoptic)</option>
+            </select>
+            <select id="filter-calc" onchange="renderMixedPractice()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+              <option value="all">Any Calc Rule</option>
+              <option value="No Calc">No Calc (Exact)</option>
+              <option value="ClassWiz">ClassWiz Check Allowed</option>
+            </select>
+            <select id="filter-status" onchange="renderMixedPractice()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+              <option value="all">All Statuses</option>
+              <option value="not-nailed">Not Nailed Yet</option>
+              <option value="stuck">Flagged Stuck</option>
+            </select>
+            <button id="btn-exam-mode" onclick="toggleExamMode()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+              &#127922; Exam Shuffle: OFF
+            </button>
+            <div class="ml-auto flex items-center bg-slate-100 p-0.5 rounded-lg text-xs">
+              <button id="view-mode-focus" onclick="setViewMode('focus')" class="px-2.5 py-1 rounded-md font-semibold">Focus</button>
+              <button id="view-mode-expanded" onclick="setViewMode('expanded')" class="px-2.5 py-1 rounded-md font-semibold">Expanded</button>
+              <button id="view-mode-compact" onclick="setViewMode('compact')" class="px-2.5 py-1 rounded-md font-semibold">Compact</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span id="practice-count-label">Showing 20 of 20 questions</span>
+            <span>Tip: Turn on <strong>Exam Shuffle</strong> to hide lesson labels and test picking the right method!</span>
+          </div>
+        </div>
+
+        <div id="mixed-practice-container" class="space-y-4"></div>
+      </div>
+
+      <!-- AI Extra Practice Prompt Generator -->
+      <div id="ai-generator-card" class="bg-white border-2 border-indigo-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">&#10024; Unlimited Custom Practice</span>
+            <h3 class="text-lg font-bold text-slate-900 mt-1">Need More Practice? AI Extra Practice Prompt Generator</h3>
+            <p class="text-xs sm:text-sm text-slate-600">Build a tailored prompt you can paste into Gemini, ChatGPT, or Claude for fresh Additional Maths questions on any Functions &amp; Modulus sub-topic.</p>
+          </div>
+          <button onclick="autoFillWeakTopics()" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold transition">
+            &#127919; Auto-Fill My Weak / Stuck Lessons
+          </button>
+        </div>
+
+        <!-- 4-Point Student AI Guidance Callout -->
+        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wide text-amber-900">&#9888;&#65039; How to Use AI Safely &amp; Effectively for Maths</div>
+          <ol class="list-decimal list-inside text-xs text-slate-700 space-y-1.5 leading-relaxed">
+            <li><strong>Turn on Reasoning / Thinking Mode first</strong> (e.g., <em>Gemini Thinking / Pro</em>, <em>ChatGPT Thinking</em>, or <em>Claude Extended Thinking</em>). Fast default chat modes frequently miss turning points inside restricted domains or keep extraneous modulus roots.</li>
+            <li><strong>Do the working &amp; sketch on paper first.</strong> Type your steps or upload a photo of your handwritten working and ask <em>where</em> a slip happened&mdash;don't just read solutions passively.</li>
+            <li><strong>Always sanity-check AI answers.</strong> Substitute roots back into the original modulus equation (checking $cx + d \ge 0$), verify turning points on restricted domains, or check values in ClassWiz Table Mode.</li>
+            <li><strong>Ask for one hint at a time</strong> rather than full spoilers so your brain does the heavy lifting.</li>
+          </ol>
+        </div>
+
+        <!-- Customizer Controls -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-800">1. Choose Mini-Lessons</span>
+              <button type="button" onclick="selectAllAILessons()" class="text-[11px] text-indigo-600 hover:underline font-semibold">Select all 5</button>
+            </div>
+            <div id="ai-skill-checks" class="space-y-1.5">
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Domain, range on restricted domains (checking interior turning points), and one-to-one functions" data-sid="f-s1" checked onchange="updateAIPrompt()" class="rounded text-indigo-600" /> Lesson 1: Domain, range &amp; one-to-one functions</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Composite functions fg(x), existence condition Range(g) subset of Domain(f), and range of composites" data-sid="f-s2" checked onchange="updateAIPrompt()" class="rounded text-indigo-600" /> Lesson 2: Composite functions &amp; domain validity</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Inverse functions f⁻¹(x), restricting quadratic domains, y = x reflection, and solving f(x) = f⁻¹(x)" data-sid="f-s3" checked onchange="updateAIPrompt()" class="rounded text-indigo-600" /> Lesson 3: Inverses $f^{-1}(x)$ &amp; $y = x$ reflection</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Sketching modulus graphs y = |ax + b| and y = |f(x)|, reflected vertices, range, and root counting" data-sid="f-s4" checked onchange="updateAIPrompt()" class="rounded text-indigo-600" /> Lesson 4: Sketching modulus graphs $y = |f(x)|$</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Solving modulus equations and inequalities using Sketch First (checking extraneous roots)" data-sid="f-s5" checked onchange="updateAIPrompt()" class="rounded text-indigo-600" /> Lesson 5: Modulus equations &amp; inequalities (Sketch First)</label>
+            </div>
+          </div>
+
+          <div class="space-y-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <div class="font-bold text-slate-800">2. Style &amp; Difficulty</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Difficulty Tier</label>
+                <select id="ai-tier" onchange="updateAIPrompt()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
+                  <option value="Mixed (Bridge ramping up to Exam standard)">Mixed (Ramp Up)</option>
+                  <option value="Bridge (gentle step up from IGCSE Extended)">Bridge Warm-Up</option>
+                  <option value="Exam standard (multi-part Additional Maths)">Exam Standard</option>
+                  <option value="Stretch (synoptic multi-topic challenge)">Stretch Challenge</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Calculator Rule</label>
+                <select id="ai-calc" onchange="updateAIPrompt()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
+                  <option value="Mix of Non-Calculator (exact values) and Casio ClassWiz scientific checking">Mixed (Clearly Labelled)</option>
+                  <option value="Strictly Non-Calculator (exact fractions and surds only)">Strictly No Calc</option>
+                  <option value="Casio ClassWiz scientific allowed for checking, full algebra & sketches still required">ClassWiz Allowed</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Number of Questions</label>
+                <select id="ai-count" onchange="updateAIPrompt()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
+                  <option value="3">3 questions</option>
+                  <option value="5" selected>5 questions</option>
+                  <option value="8">8 questions</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Study Mode</label>
+                <select id="ai-mode" onchange="updateAIPrompt()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
+                  <option value="tutor">Interactive Tutor (1 at a time + hints)</option>
+                  <option value="worksheet">Mini Worksheet (answers hidden until asked)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">3. Copy &amp; Paste into a Reasoning AI Model</span>
+            <button onclick="copyAIPrompt()" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+              &#128203; Copy Prompt
+            </button>
+          </div>
+          <textarea id="ai-prompt-output" readonly rows="9" class="w-full text-xs font-mono bg-slate-900 text-slate-100 rounded-xl p-3.5 leading-relaxed border border-slate-700 focus:outline-none"></textarea>
+        </div>
+      </div>
+
+      <!-- Untimed 22-Mark Mini Checkpoint -->
+      <div id="checkpoint-anchor" class="space-y-4">
+        <div class="bg-white border-2 border-emerald-200 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wide text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Untimed &middot; Zero Pressure</span>
+            <h2 class="text-lg font-bold text-slate-900 mt-1">Mini Checkpoint: Functions &amp; Modulus (22 Marks)</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Work through these 4 synoptic exam questions on paper at your own pace (sketching first on all domain/range and modulus parts; Casio ClassWiz scientific for checking only). Then reveal each mark scheme and tick your own <strong>M1 / A1 / B1</strong> marks.
+            </p>
+          </div>
+          <div class="shrink-0 flex items-center gap-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-center">
+              <div class="text-[11px] text-slate-500 font-medium">Self-Marked Score</div>
+              <div class="text-xl font-bold text-indigo-700"><span id="cp-score">0</span> / 22</div>
+            </div>
+            <button onclick="copyTopicSummary()" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+              &#128203; Copy Summary
+            </button>
+          </div>
+        </div>
+
+        <div id="checkpoint-container" class="space-y-4"></div>
+
+        <!-- End-of-Topic Navigation Banner -->
+        <div class="bg-slate-800 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Topic Complete?</div>
+            <h3 class="text-base font-bold mt-0.5">Revisit any mini-lesson above or head back to the Topics Hub</h3>
+            <p class="text-xs text-slate-300 mt-0.5">All ticked marks, lessons, and practice progress save automatically in your browser.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="switchLesson('f-s1', true)" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition">
+              &larr; Lesson 1
+            </button>
+            <a href="index.html" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold transition">
+              Back to All Topics Hub &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- IGCSE -> Additional Maths Bridge Overview Modal -->
+  <div id="bridge-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target.id==='bridge-modal')closeModal('bridge-modal')">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] overflow-y-auto shadow-xl border border-slate-200">
+      <div class="sticky top-0 bg-white border-b border-slate-200 px-5 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wide text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">5-Lesson Roadmap</span>
+          <h3 class="font-bold text-slate-900 mt-0.5">IGCSE Extended &rarr; Additional Maths Bridge Map</h3>
+        </div>
+        <button onclick="closeModal('bridge-modal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 text-lg">&times;</button>
+      </div>
+      <div class="p-5 overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500 text-xs">
+              <th class="py-2 pr-3 font-semibold">Mini-Lesson</th>
+              <th class="py-2 px-3 font-semibold">What You Know (IGCSE)</th>
+              <th class="py-2 pl-3 font-semibold text-indigo-700">The New Step (Additional Maths)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr class="hover:bg-slate-50 cursor-pointer" onclick="closeModal('bridge-modal'); switchLesson('f-s1', true)">
+              <td class="py-2.5 pr-3 font-semibold text-indigo-700">Lesson 1 (~20m)<br><span class="text-slate-900">Domain &amp; Range</span></td>
+              <td class="py-2.5 px-3 text-slate-600">Evaluating $f(x)$ &amp; completing the square $a(x-h)^2+k$</td>
+              <td class="py-2.5 pl-3 text-slate-800">Find domain &amp; range on restricted domains (checking interior vertices!) &amp; test for one-to-one functions.</td>
+            </tr>
+            <tr class="hover:bg-slate-50 cursor-pointer" onclick="closeModal('bridge-modal'); switchLesson('f-s2', true)">
+              <td class="py-2.5 pr-3 font-semibold text-indigo-700">Lesson 2 (~25m)<br><span class="text-slate-900">Composites $fg(x)$</span></td>
+              <td class="py-2.5 px-3 text-slate-600">Substituting $g(x)$ into $f(x)$ to form $fg(x)$</td>
+              <td class="py-2.5 pl-3 text-slate-800">Check existence ($\text{Range}(g) \subseteq \text{Domain}(f)$), restrict domains so $fg$ exists, &amp; find composite ranges.</td>
+            </tr>
+            <tr class="hover:bg-slate-50 cursor-pointer" onclick="closeModal('bridge-modal'); switchLesson('f-s3', true)">
+              <td class="py-2.5 pr-3 font-semibold text-indigo-700">Lesson 3 (~25m)<br><span class="text-slate-900">Inverses $f^{-1}(x)$</span></td>
+              <td class="py-2.5 px-3 text-slate-600">Rearranging linear $y = f(x)$ to find $f^{-1}(x)$</td>
+              <td class="py-2.5 pl-3 text-slate-800">Invert restricted quadratics (choosing $+$ or $-$ root), swap domain/range, &amp; reflect in $y = x$.</td>
+            </tr>
+            <tr class="hover:bg-slate-50 cursor-pointer" onclick="closeModal('bridge-modal'); switchLesson('f-s4', true)">
+              <td class="py-2.5 pr-3 font-semibold text-indigo-700">Lesson 4 (~20m)<br><span class="text-slate-900">Modulus Graphs</span></td>
+              <td class="py-2.5 px-3 text-slate-600">Plotting lines &amp; quadratics with intercepts &amp; vertices</td>
+              <td class="py-2.5 pl-3 text-slate-800">Sketch V-graphs &amp; $y = |f(x)|$ by reflecting negative parts above the $x$-axis (flipping $(h,-k)\to(h,k)$).</td>
+            </tr>
+            <tr class="hover:bg-slate-50 cursor-pointer" onclick="closeModal('bridge-modal'); switchLesson('f-s5', true)">
+              <td class="py-2.5 pr-3 font-semibold text-indigo-700">Lesson 5 (~25m)<br><span class="text-slate-900">Modulus Eqns &amp; Ineqs</span></td>
+              <td class="py-2.5 px-3 text-slate-600">Linear equations, intersections &amp; quadratic inequalities</td>
+              <td class="py-2.5 pl-3 text-slate-800"><strong>Sketch First!</strong> Identify valid branch intersections, reject extraneous roots, &amp; read inequality intervals.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="text-[11px] text-slate-500 mt-3">Click any row above to jump straight to that mini-lesson.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formula Sheet Modal -->
+  <div id="formula-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target.id==='formula-modal')closeModal('formula-modal')">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-xl border border-slate-200">
+      <div class="sticky top-0 bg-white border-b border-slate-200 px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-slate-900">Functions &amp; Modulus Key Rules + ClassWiz Tips</h3>
+          <p class="text-xs text-slate-500">Must-Memorise Facts (None of these are on the formula sheet!)</p>
+        </div>
+        <button onclick="closeModal('formula-modal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 text-lg">&times;</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs sm:text-sm">
+        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wide text-amber-800">Must Memorise (Functions &amp; Inverses)</div>
+          <p><strong>Restricted Range Rule:</strong> Never plug in only the endpoints! Always sketch and check whether a turning point (vertex) lies <em>inside</em> the restricted domain.</p>
+          <p><strong>Composite Existence:</strong> $fg(x) = f(g(x))$ exists if and only if $\text{Range}(g) \subseteq \text{Domain}(f)$.</p>
+          <p><strong>Inverse Existence &amp; Swap:</strong> $f^{-1}$ exists $\iff f$ is <strong>one-to-one</strong> (passes Horizontal Line Test). Always swap: $\text{Domain}(f^{-1}) = \text{Range}(f)$ and $\text{Range}(f^{-1}) = \text{Domain}(f)$.</p>
+          <p><strong>Reflection in $y = x$:</strong> The graph of $y = f^{-1}(x)$ is the reflection of $y = f(x)$ in $y = x$. For an increasing function, $f(x) = f^{-1}(x)$ meets on the line $f(x) = x$.</p>
+        </div>
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-4 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wide text-indigo-800">Must Memorise (Modulus &amp; Sketch First)</div>
+          <p><strong>Piecewise Definition:</strong> $|u| = u$ if $u \ge 0$, and $|u| = -u$ if $u < 0$. Note $|u| \ge 0$ always!</p>
+          <p><strong>Graph of $y = |f(x)|$:</strong> Keep everything on or above the $x$-axis unchanged; reflect everything below the $x$-axis upwards ($y \mapsto -y$).</p>
+          <p><strong>Modulus Equations &amp; Inequalities:</strong> <strong>Sketch First!</strong> Label the $+$ branch and $-$ branch, check that any solution to $|A| = B$ satisfies $B \ge 0$, and note $|A| = |B| \iff A^2 = B^2$ (valid only when both sides are non-negative).</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+          <div class="text-xs font-bold uppercase tracking-wide text-slate-800">&#129518; Casio ClassWiz Quick-Tips (Checking Only!)</div>
+          <p><strong>Abs Key (<code>SHIFT</code> + <code>(</code> &rarr; <code>Abs(</code>):</strong> Use inside <strong>Table Mode</strong> with $f(x) = |2x - 3|$ and $g(x) = x + 3$ to sanity-check intersections and verify which side is larger across intervals.</p>
+          <p><strong>Checking Extraneous Roots:</strong> Plug each candidate $x$ directly into both sides of the original modulus equation on your ClassWiz to catch false negative-RHS roots in 5 seconds.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY = 'hub_add_maths_foundations_v1';
+    const LEGACY_STORAGE_KEY = 'hub_ib_aa_launchpad_v1';
+
+    function defaultState() {
+      return {
+        confidence: {},
+        skills: {},
+        questions: {},
+        videosWatched: {},
+        trapsChecked: {},
+        youdoDone: {},
+        checkpoint: { marks: {} },
+        checkpointFunctions: { marks: {} },
+        dismissedQuickStart: false
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const st = Object.assign(defaultState(), parsed);
+        st.trapsChecked = st.trapsChecked || {};
+        st.youdoDone = st.youdoDone || {};
+        st.videosWatched = st.videosWatched || {};
+        st.questions = st.questions || {};
+        st.skills = st.skills || {};
+        st.checkpointFunctions = st.checkpointFunctions || { marks: {} };
+        st.checkpointFunctions.marks = st.checkpointFunctions.marks || {};
+        return st;
+      } catch (e) { return defaultState(); }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    let state = loadState();
+    let activeStage = 'f-s1'; // 'f-s1'..'f-s5' or 'review'
+    let viewMode = 'compact';
+    let focusIndex = 0;
+    let examMode = false;
+    let shuffledOrder = [];
+    const openExtras = {};
+    const guidedSteps = {};
+    const rescueLevel = {};
+    const cpRevealed = {};
+
+    /* ==================== LESSON CONCEPT & MARK-SCHEME SVG GENERATORS ==================== */
+    // Lesson 1 Concept SVG: Restricted quadratic range (interior vertex!) + Horizontal Line Test
+    const SVG_DOMAIN_RANGE = (() => {
+      // Left panel: f(x) = (x - 2)^2 - 1 on [0, 5], x in [-0.4, 5.4], y in [-1.8, 8.8]
+      const mapX1 = x => 26 + ((x + 0.4) / 5.8) * 164;
+      const mapY1 = y => 94 - ((y + 1.8) / 10.6) * 80;
+      const pts = [];
+      for (let i = 0; i <= 40; i++) {
+        const x = (i / 40) * 5;
+        const y = (x - 2) * (x - 2) - 1;
+        pts.push(`${mapX1(x).toFixed(1)},${mapY1(y).toFixed(1)}`);
+      }
+      const x0 = mapX1(0).toFixed(1), y0 = mapY1(3).toFixed(1);
+      const xv = mapX1(2).toFixed(1), yv = mapY1(-1).toFixed(1);
+      const x5 = mapX1(5).toFixed(1), y5 = mapY1(8).toFixed(1);
+      const yAxisX = mapX1(0).toFixed(1), xAxisY = mapY1(0).toFixed(1);
+
+      return `
+      <svg viewBox="0 0 430 128" class="w-full max-w-lg mx-auto bg-slate-50 rounded-xl border border-slate-200 p-2">
+        <!-- Left: Restricted Range -->
+        <line x1="18" y1="${xAxisY}" x2="196" y2="${xAxisY}" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="${yAxisX}" y1="12" x2="${yAxisX}" y2="100" stroke="#94a3b8" stroke-width="1.2"/>
+        <!-- Vertical Range Highlight [-1, 8] -->
+        <line x1="22" y1="${y5}" x2="22" y2="${yv}" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+        <line x1="22" y1="${yv}" x2="${xv}" y2="${yv}" stroke="#10b981" stroke-width="1.1" stroke-dasharray="3 2"/>
+        <line x1="22" y1="${y5}" x2="${x5}" y2="${y5}" stroke="#10b981" stroke-width="1.1" stroke-dasharray="3 2"/>
+        <polyline points="${pts.join(' ')}" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="${x0}" cy="${y0}" r="3.5" fill="#4f46e5"/>
+        <circle cx="${xv}" cy="${yv}" r="4" fill="#f59e0b"/>
+        <circle cx="${x5}" cy="${y5}" r="3.5" fill="#4f46e5"/>
+        <text x="${Number(x0) + 5}" y="${Number(y0) - 4}" font-size="8.8" font-weight="700" fill="#334155">(0, 3)</text>
+        <text x="${Number(xv) + 5}" y="${Number(yv) + 10}" font-size="9" font-weight="700" fill="#b45309">vertex (2, −1)</text>
+        <text x="${Number(x5) - 4}" y="${Number(y5) - 4}" text-anchor="end" font-size="8.8" font-weight="700" fill="#334155">(5, 8)</text>
+        <text x="108" y="118" text-anchor="middle" font-size="9.5" font-weight="700" fill="#047857">Range: −1 ≤ f(x) ≤ 8 (check vertex!)</text>
+
+        <!-- Divider -->
+        <line x1="214" y1="12" x2="214" y2="116" stroke="#cbd5e1" stroke-width="1"/>
+
+        <!-- Right: Horizontal Line Test & Restricting at Vertex -->
+        <g transform="translate(224, 0)">
+          <line x1="14" y1="84" x2="188" y2="84" stroke="#94a3b8" stroke-width="1.2"/>
+          <!-- Left dashed arm (excluded to make 1-to-1) -->
+          <path d="M 38 22 Q 68 84 98 84" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3"/>
+          <!-- Right solid arm x >= h (one-to-one) -->
+          <path d="M 98 84 Q 128 84 158 22" fill="none" stroke="#4f46e5" stroke-width="2.6"/>
+          <!-- Horizontal test line -->
+          <line x1="24" y1="48" x2="174" y2="48" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="3 2"/>
+          <circle cx="56" cy="48" r="3.2" fill="#fff" stroke="#e11d48" stroke-width="1.6"/>
+          <circle cx="140" cy="48" r="3.6" fill="#10b981"/>
+          <circle cx="98" cy="84" r="3.8" fill="#4f46e5"/>
+          <text x="98" y="97" text-anchor="middle" font-size="9" font-weight="700" fill="#1e293b">x = h (vertex)</text>
+          <text x="98" y="118" text-anchor="middle" font-size="9.5" font-weight="700" fill="#312e81">Restrict x ≥ h → One-to-One ✓</text>
+        </g>
+      </svg>`;
+    })();
+
+    // Lesson 2 Concept SVG: Composite pipeline x -> g(x) -> f(g(x))
+    const SVG_COMPOSITE_FLOW = `
+      <svg viewBox="0 0 420 110" class="w-full max-w-lg mx-auto bg-slate-50 rounded-xl border border-slate-200 p-2">
+        <rect x="14" y="26" width="84" height="44" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="56" y="45" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Input x</text>
+        <text x="56" y="59" text-anchor="middle" font-size="9" fill="#64748b">in Dom(g)</text>
+
+        <line x1="100" y1="48" x2="148" y2="48" stroke="#4f46e5" stroke-width="2"/>
+        <polygon points="148,44 156,48 148,52" fill="#4f46e5"/>
+        <text x="126" y="39" text-anchor="middle" font-size="10" font-weight="700" fill="#4338ca">apply g</text>
+
+        <rect x="158" y="18" width="112" height="60" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/>
+        <text x="214" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">Bridge Output g(x)</text>
+        <text x="214" y="53" text-anchor="middle" font-size="9.2" font-weight="700" fill="#047857">Range(g) ⊆ Dom(f)</text>
+        <text x="214" y="67" text-anchor="middle" font-size="8.5" fill="#065f46">Must fit inside f!</text>
+
+        <line x1="272" y1="48" x2="320" y2="48" stroke="#4f46e5" stroke-width="2"/>
+        <polygon points="320,44 328,48 320,52" fill="#4f46e5"/>
+        <text x="298" y="39" text-anchor="middle" font-size="10" font-weight="700" fill="#4338ca">apply f</text>
+
+        <rect x="330" y="26" width="78" height="44" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+        <text x="369" y="46" text-anchor="middle" font-size="10.5" font-weight="700" fill="#312e81">fg(x)</text>
+        <text x="369" y="60" text-anchor="middle" font-size="9" fill="#4338ca">= f(g(x))</text>
+
+        <text x="210" y="99" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">Read right-to-left: fg(x) applies g FIRST, then feeds g(x) into f</text>
+      </svg>`;
+
+    // Lesson 3 Concept SVG: Reflection of f(x) = (x-1)^2 + 2 (x >= 1) and f^-1(x) = 1 + sqrt(x-2) across y = x
+    const SVG_INVERSE_REFLECT = (() => {
+      // Square coordinate scale so y = x is a true 45-degree mirror!
+      // Plot box: x in [0, 6.8], y in [0, 6.8], size = 112px square centered in viewBox
+      const ox = 104, oy = 118, sc = 15.2;
+      const mx = x => (ox + x * sc).toFixed(1);
+      const my = y => (oy - y * sc).toFixed(1);
+      const fPts = [], invPts = [];
+      for (let i = 0; i <= 35; i++) {
+        const t = 1 + (i / 35) * 2.15; // x from 1 to 3.15 -> y up to 6.62
+        const y = (t - 1) * (t - 1) + 2;
+        fPts.push(`${mx(t)},${my(y)}`);
+        invPts.push(`${mx(y)},${my(t)}`);
+      }
+      return `
+      <svg viewBox="0 0 340 136" class="w-full max-w-sm mx-auto bg-slate-50 rounded-xl border border-slate-200 p-2">
+        <line x1="${mx(0)}" y1="${my(0)}" x2="${mx(6.8)}" y2="${my(0)}" stroke="#94a3b8" stroke-width="1.3"/>
+        <line x1="${mx(0)}" y1="${my(6.8)}" x2="${mx(0)}" y2="${my(0)}" stroke="#94a3b8" stroke-width="1.3"/>
+        <!-- Mirror line y = x -->
+        <line x1="${mx(0)}" y1="${my(0)}" x2="${mx(6.6)}" y2="${my(6.6)}" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <text x="${mx(6.5)}" y="${my(6.1)}" font-size="9" font-weight="700" fill="#475569">y = x</text>
+        <!-- f(x) and f^-1(x) -->
+        <polyline points="${fPts.join(' ')}" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"/>
+        <polyline points="${invPts.join(' ')}" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Symmetric endpoint pair (1, 2) <-> (2, 1) -->
+        <line x1="${mx(1)}" y1="${my(2)}" x2="${mx(2)}" y2="${my(1)}" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="2 2"/>
+        <circle cx="${mx(1)}" cy="${my(2)}" r="3.6" fill="#4f46e5"/>
+        <circle cx="${mx(2)}" cy="${my(1)}" r="3.6" fill="#10b981"/>
+        <text x="${Number(mx(1)) - 5}" y="${Number(my(2)) + 3}" text-anchor="end" font-size="9" font-weight="700" fill="#4338ca">(1, 2)</text>
+        <text x="${Number(mx(2)) + 4}" y="${Number(my(1)) + 10}" font-size="9" font-weight="700" fill="#047857">(2, 1)</text>
+        <text x="${mx(2.4)}" y="${my(6.1)}" text-anchor="end" font-size="9.5" font-weight="700" fill="#4338ca">y = f(x)</text>
+        <text x="${mx(5.7)}" y="${my(3.3)}" font-size="9.5" font-weight="700" fill="#047857">y = f⁻¹(x)</text>
+      </svg>`;
+    })();
+
+    // Lesson 4 Concept SVG: V-graph y = |2x - 4| + Reflected quadratic y = |x^2 - 2x - 3|
+    const SVG_MODULUS_GRAPHS = (() => {
+      // Right panel: y = x^2 - 2x - 3, roots -1 and 3, vertex (1, -4) -> (1, 4)
+      const mapX = x => 232 + ((x + 1.9) / 5.8) * 176;
+      const mapY = y => 76 - (y / 6.2) * 58;
+      const leftArm = [], rightArm = [], origDip = [], reflArch = [];
+      for (let i = 0; i <= 15; i++) {
+        const xl = -1.75 + (i / 15) * 0.75;
+        leftArm.push(`${mapX(xl).toFixed(1)},${mapY(xl * xl - 2 * xl - 3).toFixed(1)}`);
+        const xr = 3 + (i / 15) * 0.75;
+        rightArm.push(`${mapX(xr).toFixed(1)},${mapY(xr * xr - 2 * xr - 3).toFixed(1)}`);
+      }
+      for (let i = 0; i <= 26; i++) {
+        const xm = -1 + (i / 26) * 4;
+        const ym = xm * xm - 2 * xm - 3; // <= 0
+        origDip.push(`${mapX(xm).toFixed(1)},${mapY(ym).toFixed(1)}`);
+        reflArch.push(`${mapX(xm).toFixed(1)},${mapY(-ym).toFixed(1)}`);
+      }
+      return `
+      <svg viewBox="0 0 430 128" class="w-full max-w-lg mx-auto bg-slate-50 rounded-xl border border-slate-200 p-2">
+        <!-- Left: Linear V-graph y = |2x - 4| -->
+        <line x1="16" y1="84" x2="196" y2="84" stroke="#94a3b8" stroke-width="1.3"/>
+        <line x1="48" y1="14" x2="48" y2="104" stroke="#94a3b8" stroke-width="1.2"/>
+        <!-- Dotted negative tail -->
+        <line x1="112" y1="84" x2="140" y2="110" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <!-- Solid V branches -->
+        <polyline points="32,10 112,84 188,14" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="112" cy="84" r="3.8" fill="#10b981"/>
+        <circle cx="48" cy="25" r="3.2" fill="#4f46e5"/>
+        <text x="112" y="98" text-anchor="middle" font-size="9" font-weight="700" fill="#047857">vertex (2, 0)</text>
+        <text x="30" y="54" font-size="8.8" font-weight="700" fill="#4338ca">−(2x−4)</text>
+        <text x="150" y="54" font-size="8.8" font-weight="700" fill="#4338ca">+(2x−4)</text>
+        <text x="106" y="119" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e293b">y = |2x − 4| (V-bounce)</text>
+
+        <line x1="212" y1="12" x2="212" y2="118" stroke="#cbd5e1" stroke-width="1"/>
+
+        <!-- Right: Reflected quadratic y = |x^2 - 2x - 3| -->
+        <line x1="224" y1="76" x2="414" y2="76" stroke="#94a3b8" stroke-width="1.3"/>
+        <polyline points="${origDip.join(' ')}" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-dasharray="3 3"/>
+        <polyline points="${leftArm.join(' ')}" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
+        <polyline points="${reflArch.join(' ')}" fill="none" stroke="#10b981" stroke-width="2.5"/>
+        <polyline points="${rightArm.join(' ')}" fill="none" stroke="#4f46e5" stroke-width="2.5"/>
+        <circle cx="${mapX(-1).toFixed(1)}" cy="76" r="3.3" fill="#1e293b"/>
+        <circle cx="${mapX(3).toFixed(1)}" cy="76" r="3.3" fill="#1e293b"/>
+        <circle cx="${mapX(1).toFixed(1)}" cy="${mapY(4).toFixed(1)}" r="3.8" fill="#10b981"/>
+        <text x="${mapX(1).toFixed(1)}" y="${(mapY(4) - 6).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#047857">peak (1, 4)</text>
+        <text x="${mapX(-1).toFixed(1)}" y="89" text-anchor="middle" font-size="8.8" font-weight="700" fill="#334155">−1</text>
+        <text x="${mapX(3).toFixed(1)}" y="89" text-anchor="middle" font-size="8.8" font-weight="700" fill="#334155">3</text>
+        <text x="320" y="119" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e293b">y = |x² − 2x − 3| (flip dip up)</text>
+      </svg>`;
+    })();
+
+    // Lesson 5 Concept SVG: Sketch First on |x - 4| = 2x + 1 showing valid root x = 1 and extraneous root x = -5
+    const SVG_MODULUS_SOLVE = (() => {
+      // x in [-6.2, 7.2], y in [-10.5, 9.5]
+      const mx = x => 20 + ((x + 6.2) / 13.4) * 320;
+      const my = y => 14 + ((9.5 - y) / 20.0) * 100;
+      return `
+      <svg viewBox="0 0 360 128" class="w-full max-w-md mx-auto bg-slate-50 rounded-xl border border-slate-200 p-2">
+        <line x1="16" y1="${my(0).toFixed(1)}" x2="344" y2="${my(0).toFixed(1)}" stroke="#94a3b8" stroke-width="1.3"/>
+        <line x1="${mx(0).toFixed(1)}" y1="10" x2="${mx(0).toFixed(1)}" y2="116" stroke="#94a3b8" stroke-width="1.2"/>
+        <!-- Dotted false extension of +(x - 4) below y = 0 -->
+        <line x1="${mx(-5.8).toFixed(1)}" y1="${my(-9.8).toFixed(1)}" x2="${mx(4).toFixed(1)}" y2="${my(0).toFixed(1)}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <!-- Solid V-graph y = |x - 4| -->
+        <polyline points="${mx(-5.5).toFixed(1)},${my(9.5).toFixed(1)} ${mx(4).toFixed(1)},${my(0).toFixed(1)} ${mx(7).toFixed(1)},${my(3).toFixed(1)}" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- Straight line y = 2x + 1 -->
+        <line x1="${mx(-5.6).toFixed(1)}" y1="${my(-10.2).toFixed(1)}" x2="${mx(4.2).toFixed(1)}" y2="${my(9.4).toFixed(1)}" stroke="#d97706" stroke-width="2.2"/>
+        <!-- Valid intersection (1, 3) -->
+        <circle cx="${mx(1).toFixed(1)}" cy="${my(3).toFixed(1)}" r="4.2" fill="#10b981"/>
+        <text x="${(mx(1) + 7).toFixed(1)}" y="${(my(3) + 2).toFixed(1)}" font-size="9.5" font-weight="700" fill="#047857">True root (1, 3) ✓</text>
+        <!-- Extraneous ghost intersection (-5, -9) -->
+        <circle cx="${mx(-5).toFixed(1)}" cy="${my(-9).toFixed(1)}" r="4" fill="#fff" stroke="#e11d48" stroke-width="2"/>
+        <text x="${(mx(-5) + 7).toFixed(1)}" y="${(my(-9) + 3).toFixed(1)}" font-size="9.2" font-weight="700" fill="#be123c">x = −5 false (y = −9 &lt; 0!)</text>
+        <text x="${mx(-3.2).toFixed(1)}" y="24" font-size="9.5" font-weight="700" fill="#4338ca">y = |x − 4|</text>
+        <text x="${mx(3.9).toFixed(1)}" y="24" font-size="9.5" font-weight="700" fill="#b45309">y = 2x + 1</text>
+      </svg>`;
+    })();
+
+    // Mark-scheme SVG helper: Quadratic inequality (shared for composite domain inequalities)
+    function makeQuadSketchSvg(r1Label, r2Label, region, inclusive, axisVar, caption) {
+      const x1 = 91.1, x2 = 208.9, y0 = 54;
+      const shade = region === 'outer'
+        ? `<rect x="16" y="10" width="${x1 - 16}" height="44" fill="#d1fae5" opacity="0.75"/>
+           <rect x="${x2}" y="10" width="${284 - x2}" height="44" fill="#d1fae5" opacity="0.75"/>
+           <line x1="16" y1="${y0}" x2="${x1}" y2="${y0}" stroke="#059669" stroke-width="3.2"/>
+           <line x1="${x2}" y1="${y0}" x2="284" y2="${y0}" stroke="#059669" stroke-width="3.2"/>`
+        : `<rect x="${x1}" y="${y0}" width="${x2 - x1}" height="38" fill="#d1fae5" opacity="0.75"/>
+           <line x1="${x1}" y1="${y0}" x2="${x2}" y2="${y0}" stroke="#059669" stroke-width="3.2"/>`;
+      const dotFill = inclusive ? '#059669' : '#ffffff';
+      return `
+        <div class="mt-2">
+          <svg viewBox="0 0 300 106" class="w-full max-w-xs bg-white rounded-xl border border-emerald-200 p-1.5">
+            ${shade}
+            <line x1="14" y1="${y0}" x2="286" y2="${y0}" stroke="#64748b" stroke-width="1.4"/>
+            <text x="290" y="${y0 + 3}" font-size="9.5" font-weight="700" fill="#475569">${axisVar}</text>
+            <path d="M 48 10 Q 150 142 252 10" fill="none" stroke="#4f46e5" stroke-width="2.3"/>
+            <circle cx="${x1}" cy="${y0}" r="4" fill="${dotFill}" stroke="#059669" stroke-width="2"/>
+            <circle cx="${x2}" cy="${y0}" r="4" fill="${dotFill}" stroke="#059669" stroke-width="2"/>
+            <text x="${x1 - 4}" y="${y0 + 15}" text-anchor="end" font-size="10" font-weight="700" fill="#0f172a">${r1Label}</text>
+            <text x="${x2 + 4}" y="${y0 + 15}" text-anchor="start" font-size="10" font-weight="700" fill="#0f172a">${r2Label}</text>
+            <text x="150" y="99" text-anchor="middle" font-size="9.5" font-weight="700" fill="#047857">Model Sketch: ${caption}</text>
+          </svg>
+        </div>`;
+    }
+
+    // Mark-scheme SVG helper: Restricted-domain curve with highlighted range bar
+    function makeRestrictedRangeSvg(opts) {
+      const { fn, xDomMin, xDomMax, xViewMin, xViewMax, yViewMin, yViewMax, points, rangeMin, rangeMax, caption } = opts;
+      const WL = 34, WR = 278, WT = 12, WB = 88;
+      const mx = x => WL + ((x - xViewMin) / (xViewMax - xViewMin)) * (WR - WL);
+      const my = y => WB - ((y - yViewMin) / (yViewMax - yViewMin)) * (WB - WT);
+      const pts = [];
+      for (let i = 0; i <= 60; i++) {
+        const x = xDomMin + (i / 60) * (xDomMax - xDomMin);
+        pts.push(`${mx(x).toFixed(1)},${my(fn(x)).toFixed(1)}`);
+      }
+      const xAxisY = my(0).toFixed(1);
+      const yAxisX = mx(0).toFixed(1);
+      const ptsHtml = points.map(p => `
+        <circle cx="${mx(p.x).toFixed(1)}" cy="${my(p.y).toFixed(1)}" r="3.6" fill="${p.color || '#4f46e5'}"/>
+        <text x="${(mx(p.x) + (p.dx || 0)).toFixed(1)}" y="${(my(p.y) + (p.dy || -6)).toFixed(1)}" text-anchor="${p.anchor || 'middle'}" font-size="8.8" font-weight="700" fill="#0f172a">${p.label}</text>
+      `).join('');
+      return `
+        <div class="mt-2">
+          <svg viewBox="0 0 300 110" class="w-full max-w-xs bg-white rounded-xl border border-emerald-200 p-1.5">
+            <line x1="26" y1="${xAxisY}" x2="284" y2="${xAxisY}" stroke="#94a3b8" stroke-width="1.2"/>
+            <line x1="${yAxisX}" y1="10" x2="${yAxisX}" y2="90" stroke="#94a3b8" stroke-width="1.2"/>
+            <line x1="22" y1="${my(rangeMax).toFixed(1)}" x2="22" y2="${my(rangeMin).toFixed(1)}" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+            <polyline points="${pts.join(' ')}" fill="none" stroke="#4f46e5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            ${ptsHtml}
+            <text x="152" y="103" text-anchor="middle" font-size="9.2" font-weight="700" fill="#047857">Model Sketch: ${caption}</text>
+          </svg>
+        </div>`;
+    }
+
+    // Mark-scheme SVG helper: Inverse reflection pair across y = x
+    function makeInverseSketchSvg(opts) {
+      const { fn, tMin, tMax, vMin, vMax, startLabelF, startLabelInv, meetPt, caption } = opts;
+      const ox = 82, oy = 90, size = 80;
+      const mx = v => ox + ((v - vMin) / (vMax - vMin)) * size;
+      const my = v => oy - ((v - vMin) / (vMax - vMin)) * size;
+      const fPts = [], invPts = [];
+      for (let i = 0; i <= 40; i++) {
+        const t = tMin + (i / 40) * (tMax - tMin);
+        const y = fn(t);
+        fPts.push(`${mx(t).toFixed(1)},${my(y).toFixed(1)}`);
+        invPts.push(`${mx(y).toFixed(1)},${my(t).toFixed(1)}`);
+      }
+      const x0 = mx(tMin).toFixed(1), y0 = my(fn(tMin)).toFixed(1);
+      const xi0 = mx(fn(tMin)).toFixed(1), yi0 = my(tMin).toFixed(1);
+      return `
+        <div class="mt-2">
+          <svg viewBox="0 0 250 112" class="w-full max-w-xs bg-white rounded-xl border border-emerald-200 p-1.5">
+            <line x1="${mx(vMin).toFixed(1)}" y1="${my(0).toFixed(1)}" x2="${mx(vMax).toFixed(1)}" y2="${my(0).toFixed(1)}" stroke="#cbd5e1" stroke-width="1.1"/>
+            <line x1="${mx(0).toFixed(1)}" y1="${my(vMax).toFixed(1)}" x2="${mx(0).toFixed(1)}" y2="${my(vMin).toFixed(1)}" stroke="#cbd5e1" stroke-width="1.1"/>
+            <line x1="${mx(vMin).toFixed(1)}" y1="${my(vMin).toFixed(1)}" x2="${mx(vMax).toFixed(1)}" y2="${my(vMax).toFixed(1)}" stroke="#64748b" stroke-width="1.3" stroke-dasharray="3 3"/>
+            <polyline points="${fPts.join(' ')}" fill="none" stroke="#4f46e5" stroke-width="2.3"/>
+            <polyline points="${invPts.join(' ')}" fill="none" stroke="#059669" stroke-width="2.3"/>
+            <circle cx="${x0}" cy="${y0}" r="3.3" fill="#4f46e5"/>
+            <circle cx="${xi0}" cy="${yi0}" r="3.3" fill="#059669"/>
+            ${meetPt ? `<circle cx="${mx(meetPt).toFixed(1)}" cy="${my(meetPt).toFixed(1)}" r="3.8" fill="#d97706"/>
+                        <text x="${(mx(meetPt) + 5).toFixed(1)}" y="${(my(meetPt) + 3).toFixed(1)}" font-size="8.8" font-weight="700" fill="#b45309">(${meetPt}, ${meetPt})</text>` : ''}
+            <text x="${Number(x0) - 4}" y="${Number(y0) + 10}" text-anchor="end" font-size="8.5" font-weight="700" fill="#4338ca">${startLabelF}</text>
+            <text x="${Number(xi0) + 4}" y="${Number(yi0) - 4}" font-size="8.5" font-weight="700" fill="#047857">${startLabelInv}</text>
+            <text x="125" y="105" text-anchor="middle" font-size="9" font-weight="700" fill="#047857">Model Sketch: ${caption}</text>
+          </svg>
+        </div>`;
+    }
+
+    // Mark-scheme SVG helper: Two-graph modulus equation/inequality comparison
+    function makeModComparisonSvg(opts) {
+      const { fn1, fn2, xMin, xMax, yMin, yMax, hits, bands, caption } = opts;
+      const WL = 20, WR = 280, WT = 12, WB = 88;
+      const mx = x => WL + ((x - xMin) / (xMax - xMin)) * (WR - WL);
+      const my = y => Math.max(8, Math.min(92, WB - ((y - yMin) / (yMax - yMin)) * (WB - WT)));
+      const pts1 = [], pts2 = [];
+      for (let i = 0; i <= 80; i++) {
+        const x = xMin + (i / 80) * (xMax - xMin);
+        pts1.push(`${mx(x).toFixed(1)},${my(fn1(x)).toFixed(1)}`);
+        pts2.push(`${mx(x).toFixed(1)},${my(fn2(x)).toFixed(1)}`);
+      }
+      const y0 = my(0).toFixed(1);
+      const bandHtml = (bands || []).map(([a, b]) => {
+        const xa = mx(Math.max(xMin, a)), xb = mx(Math.min(xMax, b));
+        return `<rect x="${xa.toFixed(1)}" y="10" width="${Math.max(0, xb - xa).toFixed(1)}" height="78" fill="#d1fae5" opacity="0.55"/>
+                <line x1="${xa.toFixed(1)}" y1="${y0}" x2="${xb.toFixed(1)}" y2="${y0}" stroke="#059669" stroke-width="3"/>`;
+      }).join('');
+      const hitsHtml = (hits || []).map(h => `
+        <circle cx="${mx(h.x).toFixed(1)}" cy="${my(h.y).toFixed(1)}" r="3.6" fill="${h.inclusive ? '#059669' : '#ffffff'}" stroke="#059669" stroke-width="2"/>
+        <text x="${mx(h.x).toFixed(1)}" y="${Number(y0) + 12}" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f172a">${h.label}</text>
+      `).join('');
+      return `
+        <div class="mt-2">
+          <svg viewBox="0 0 300 110" class="w-full max-w-xs bg-white rounded-xl border border-emerald-200 p-1.5">
+            ${bandHtml}
+            <line x1="16" y1="${y0}" x2="284" y2="${y0}" stroke="#94a3b8" stroke-width="1.2"/>
+            <polyline points="${pts1.join(' ')}" fill="none" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
+            <polyline points="${pts2.join(' ')}" fill="none" stroke="#d97706" stroke-width="2.1" stroke-linejoin="round"/>
+            ${hitsHtml}
+            <text x="150" y="104" text-anchor="middle" font-size="9" font-weight="700" fill="#047857">Model Sketch: ${caption}</text>
+          </svg>
+        </div>`;
+    }
+
+    /* ==================== DATA: 5 MINI-LESSONS ==================== */
+    const LESSONS = [
+      {
+        id: 'f-s1',
+        num: 1,
+        shortTitle: 'Domain & Range',
+        title: 'Lesson 1: Domain, Range & One-to-One Functions',
+        estTime: '~20 mins',
+        igcse: 'You already evaluate $f(x)$ at given inputs and complete the square $a(x - h)^2 + k$ to locate the turning point $(h, k)$ of a parabola.',
+        newStep: 'The <strong>domain</strong> is the set of allowed inputs ($x$); the <strong>range</strong> is the set of resulting outputs ($f(x)$). On a restricted domain $a \\le x \\le b$, <strong>always sketch first</strong> to check whether a turning point lies <em>inside</em> the interval! A function is <strong>one-to-one</strong> if no horizontal line cuts its graph more than once.',
+        svg: SVG_DOMAIN_RANGE,
+        videos: [
+          { id: 'vid-f1', core: true, duration: '5:52', channel: 'TLMaths', title: 'Restricting the Domain & Finding the Resulting Range (B8-05)', url: 'https://www.youtube.com/watch?v=856Jmr6OixI' },
+          { id: 'vid-f2', core: false, duration: '8:41', channel: 'TLMaths', title: 'One-to-One, Many-to-One & Function Mappings (B8-04)', url: 'https://www.youtube.com/watch?v=abB9rWbOdUw' },
+          { id: 'vid-f3', core: false, duration: '14:34', channel: 'TLMaths', title: 'Worked Examples of Finding the Domain and Range (B8-03)', url: 'https://www.youtube.com/watch?v=Ty4P3mJ5h8g' }
+        ],
+        trap: {
+          warning: 'Never find the range on a restricted domain $a \\le x \\le b$ by plugging in ONLY the endpoints $f(a)$ and $f(b)$! If the curve turns around inside the interval, the true minimum or maximum happens at the vertex.',
+          question: 'Consider $f(x) = (x - 2)^2 + 1$ on the restricted domain $0 \\le x \\le 5$. Notice $f(0) = 5$ and $f(5) = 10$. What is the true range of $f$?',
+          options: [
+            { label: '5 ≤ f(x) ≤ 10  (between the two endpoint values)', correct: false },
+            { label: '1 ≤ f(x) ≤ 10  (the vertex at x = 2 lies inside [0, 5] and dips down to 1!)', correct: true }
+          ],
+          explanation: 'Because $x = 2$ sits inside $0 \\le x \\le 5$, the parabola dips down to its vertex minimum $f(2) = 1$ before rising to $f(5) = 10$. Sketching first guarantees you never miss an interior turning point!'
+        },
+        guided: {
+          id: 'fg1',
+          idoQ: 'Let $f(x) = x^2 - 6x + 11$ for $-1 \\le x \\le 4$. Find the range of $f$ and state whether $f$ is one-to-one on this domain.',
+          idoSteps: [
+            { math: '$f(x) = (x - 3)^2 + 2 \\implies$ vertex at $(3, 2)$.', why: 'Complete the square to locate the turning point of the U-shaped parabola.' },
+            { math: '$x = 3$ lies inside $-1 \\le x \\le 4 \\implies \\text{minimum output} = f(3) = 2$.', why: 'Check whether the vertex x-coordinate belongs to the restricted domain.' },
+            { math: 'Endpoints: $f(-1) = (-4)^2 + 2 = 18$ and $f(4) = 1^2 + 2 = 3 \\implies \\text{max} = 18$.', why: 'Test both endpoints to find the highest point reached on the domain.' },
+            { math: 'Range: $2 \\le f(x) \\le 18$. Not one-to-one (many-to-one, e.g. $f(2) = f(4) = 3$).', why: 'Since the parabola turns around inside $[-1, 4]$, horizontal lines cut it twice.' }
+          ],
+          youdoQ: 'Find the range of $f(x) = (x - 2)^2 - 3$ on the restricted domain $0 \\le x \\le 5$. *(Type e.g. -3 <= f(x) <= 6 or -3 <= y <= 6)*',
+          youdoHint: 'Check the vertex at $x = 2$ (is $2$ between $0$ and $5$?) as well as both endpoints $f(0)$ and $f(5)$.',
+          youdoType: 'interval',
+          youdoAns: ['-3<=y<=6'],
+          youdoDisplay: '$-3 \\le f(x) \\le 6$'
+        }
+      },
+      {
+        id: 'f-s2',
+        num: 2,
+        shortTitle: 'Composites fg(x)',
+        title: 'Lesson 2: Composite Functions & Domain Validity',
+        estTime: '~25 mins',
+        igcse: 'You already form $fg(x) = f(g(x))$ by substituting the entire expression for $g(x)$ in place of $x$ inside $f(x)$.',
+        newStep: 'Read $fg(x)$ from <strong>right to left</strong>: $g$ acts first, then $f$ acts on $g(x)$. For $fg$ to exist across $g$\'s domain, every output of $g$ must be a legal input for $f$: $\\text{Range}(g) \\subseteq \\text{Domain}(f)$. To find the range of $fg(x)$, feed $\\text{Range}(g)$ into $f$!',
+        svg: SVG_COMPOSITE_FLOW,
+        videos: [
+          { id: 'vid-f4', core: true, duration: '5:51', channel: 'TLMaths', title: 'The Domain & Existence of a Composite Function (B8-10)', url: 'https://www.youtube.com/watch?v=O_vTJGFGWd4' },
+          { id: 'vid-f5', core: false, duration: '3:52', channel: 'TLMaths', title: 'Introducing Composite Functions fg(x) (B8-08)', url: 'https://www.youtube.com/watch?v=6IWs2zwBIEc' },
+          { id: 'vid-f6', core: false, duration: '7:23', channel: 'TLMaths', title: 'Worked Examples of Composite Functions (B8-09)', url: 'https://www.youtube.com/watch?v=zzXcnOBzbxg' }
+        ],
+        trap: {
+          warning: 'Do not confuse $f^2(x)$ with $[f(x)]^2$: in function notation, $f^2(x)$ ALWAYS means the self-composite $f(f(x))$! Also check $\\text{Range}(g) \\subseteq \\text{Domain}(f)$ before assuming $fg(x)$ exists.',
+          question: 'Let $f(x) = \\sqrt{x}$ (domain $x \\ge 0$) and $g(x) = 4 - x^2$ (domain $x \\in \\mathbb{R}$). For which restricted domain of $g$ can the composite function $fg(x)$ be formed?',
+          options: [
+            { label: '−2 ≤ x ≤ 2  (where g(x) = 4 − x² ≥ 0 fits inside Dom(f))', correct: true },
+            { label: 'x ≥ 0  (simply copying the domain of f directly onto x)', correct: false }
+          ],
+          explanation: 'Even at $x = 3 \\ge 0$, $g(3) = 4 - 9 = -5$, which crashes $f(u) = \\sqrt{u}$! Requiring $g(x) \\in \\text{Dom}(f)$ means $4 - x^2 \\ge 0 \\implies x^2 - 4 \\le 0 \\implies -2 \\le x \\le 2$.'
+        },
+        guided: {
+          id: 'fg2',
+          idoQ: 'Given $f(x) = \\sqrt{x - 1}$ ($x \\ge 1$) and $g(x) = 10 - x^2$ ($x \\in \\mathbb{R}$), explain why $fg$ does not exist for all $x \\in \\mathbb{R}$, and find the largest subset of $\\mathbb{R}$ for the domain of $g$ so that $fg$ exists.',
+          idoSteps: [
+            { math: '$\\text{Range}(g) = (-\\infty, 10]$, whereas $\\text{Domain}(f) = [1, \\infty)$.', why: 'Compare the outputs of the inner function $g$ against the allowed inputs of $f$.' },
+            { math: 'Since $(-\\infty, 10] \\not\\subseteq [1, \\infty)$ (e.g. $g(4) = -6 < 1$), $fg$ fails for $\|x\| > 3$.', why: 'Give a clear reason or counterexample showing outputs of $g$ fall outside $\\text{Dom}(f)$.' },
+            { math: 'Require $g(x) \\ge 1 \\implies 10 - x^2 \\ge 1 \\implies x^2 - 9 \\le 0$.', why: 'Force $g(x)$ to land inside $\\text{Dom}(f)$.' },
+            { math: '$(x - 3)(x + 3) \\le 0 \\implies -3 \\le x \\le 3$.', why: 'Sketch the U-shaped parabola for $x^2 - 9$ and read the inner region $\\le 0$.' }
+          ],
+          youdoQ: 'Let $f(x) = 2x - 5$ ($x \\in \\mathbb{R}$) and $g(x) = x^2 + 1$ ($x \\in \\mathbb{R}$). Find the two solutions to $fg(x) = 15$. *(Separate with a comma, e.g. -3, 3)*',
+          youdoHint: 'Form $fg(x) = 2(x^2 + 1) - 5$, set equal to $15$, and remember $\\pm$ when square-rooting!',
+          youdoType: 'set',
+          youdoAns: ['-3', '3'],
+          youdoDisplay: '$x = -3,\\; x = 3$'
+        }
+      },
+      {
+        id: 'f-s3',
+        num: 3,
+        shortTitle: 'Inverses f⁻¹(x)',
+        title: 'Lesson 3: Inverse Functions, Restricted Quadratics & y = x Reflection',
+        estTime: '~25 mins',
+        igcse: 'You already find $f^{-1}(x)$ for one-to-one linear functions by writing $y = f(x)$ and rearranging to make $x$ the subject.',
+        newStep: 'An inverse $f^{-1}$ exists <strong>if and only if $f$ is one-to-one</strong>. To invert a quadratic, restrict its domain at or beyond the vertex ($x \\ge h$ or $x \\le h$) and use that restriction to pick $+\\sqrt{\\dots}$ or $-\\sqrt{\\dots}$! Always swap: $\\text{Dom}(f^{-1}) = \\text{Range}(f)$ and $\\text{Range}(f^{-1}) = \\text{Dom}(f)$. Graphically, $y = f^{-1}(x)$ reflects $y = f(x)$ in $y = x$.',
+        svg: SVG_INVERSE_REFLECT,
+        videos: [
+          { id: 'vid-f7', core: true, duration: '7:00', channel: 'TLMaths', title: 'Introducing Inverse Functions, y = x Reflection & Restricting Domains (B8-11)', url: 'https://www.youtube.com/watch?v=PFyN9_DI95U' },
+          { id: 'vid-f8', core: false, duration: '7:29', channel: 'TLMaths', title: 'Worked Examples of Finding Inverse Functions (B8-13)', url: 'https://www.youtube.com/watch?v=EoRTSJ0qJjQ' },
+          { id: 'vid-f9', core: false, duration: '9:02', channel: 'TLMaths', title: 'Domain and Range of an Inverse Function (B8-15)', url: 'https://www.youtube.com/watch?v=5R1nu8rLees' }
+        ],
+        trap: {
+          warning: 'When taking a square root to invert a restricted quadratic, NEVER leave $\\pm\\sqrt{\\dots}$ and NEVER guess $+$ automatically! Check $\\text{Range}(f^{-1}) = \\text{Dom}(f)$ to choose the right sign.',
+          question: 'The function $f(x) = (x - 3)^2 + 1$ is defined on the left branch $x \\le 3$. Which expression gives $f^{-1}(x)$ for $x \\ge 1$?',
+          options: [
+            { label: 'f⁻¹(x) = 3 + √(x − 1)', correct: false },
+            { label: 'f⁻¹(x) = 3 − √(x − 1)  (needed so outputs satisfy f⁻¹(x) ≤ 3!)', correct: true }
+          ],
+          explanation: 'Since $\\text{Range}(f^{-1}) = \\text{Dom}(f)$, every output of $f^{-1}(x)$ must be $\\le 3$. Adding $\\sqrt{x - 1}$ would give outputs $\\ge 3$ (the wrong half of the parabola!), so we must subtract: $3 - \\sqrt{x - 1}$.'
+        },
+        guided: {
+          id: 'fg3',
+          idoQ: 'Let $f(x) = x^2 - 4x + 7$ for $x \\le 2$. Find the range of $f$, find an expression for $f^{-1}(x)$, and state the domain and range of $f^{-1}$.',
+          idoSteps: [
+            { math: '$f(x) = (x - 2)^2 + 3$. Since $x \\le 2$, $\\text{Range}(f)$ is $f(x) \\ge 3$.', why: 'Completing the square makes both the range and the rearrangement effortless.' },
+            { math: '$y = (x - 2)^2 + 3 \\implies (x - 2)^2 = y - 3 \\implies x - 2 = \\pm\\sqrt{y - 3}$.', why: 'Isolate the squared bracket first before taking the square root.' },
+            { math: 'Domain of $f$ is $x \\le 2 \\implies x - 2 \\le 0 \\implies x = 2 - \\sqrt{y - 3}$.', why: 'Choose the negative square root so outputs match $x \\le 2$.' },
+            { math: '$f^{-1}(x) = 2 - \\sqrt{x - 3}$, with Domain $x \\ge 3$ and Range $f^{-1}(x) \\le 2$.', why: 'Domain and range swap places between $f$ and $f^{-1}$!' }
+          ],
+          youdoQ: 'Given $f(x) = (x - 3)^2 + 5$ for $x \\ge 3$, find the value of $f^{-1}(14)$.',
+          youdoHint: 'Either find $f^{-1}(x) = 3 + \\sqrt{x - 5}$ and plug in $14$, or solve $f(x) = 14$ with $x \\ge 3$!',
+          youdoType: 'num',
+          youdoAns: [6],
+          youdoDisplay: '$6$'
+        }
+      },
+      {
+        id: 'f-s4',
+        num: 4,
+        shortTitle: 'Modulus Graphs',
+        title: 'Lesson 4: Modulus Functions & Sketching y = |f(x)|',
+        estTime: '~20 mins',
+        igcse: 'You already sketch straight lines and quadratics, marking intercepts and turning points.',
+        newStep: 'The modulus $|u|$ keeps non-negative values unchanged and flips negative values positive. To sketch $y = |f(x)|$: (1) lightly sketch $y = f(x)$, (2) keep everything with $y \\ge 0$ unchanged, and (3) <strong>reflect any portion below the $x$-axis upwards</strong> across the $x$-axis (turning a minimum $(h, -k)$ into a reflected local peak $(h, +k)$!).',
+        svg: SVG_MODULUS_GRAPHS,
+        videos: [
+          { id: 'vid-f10', core: true, duration: '5:28', channel: 'TLMaths', title: 'Sketching the Modulus of Functions y = |f(x)| (B7-16)', url: 'https://www.youtube.com/watch?v=B2mui1CLUAU' },
+          { id: 'vid-f11', core: false, duration: '7:23', channel: 'TLMaths', title: 'Finding the Range of Modulus Functions (B8-06)', url: 'https://www.youtube.com/watch?v=ZDgaoO6IoPw' },
+          { id: 'vid-f12', core: false, duration: '10:24', channel: 'TLMaths', title: 'Sketching the Modulus of a Linear Function (B7-06)', url: 'https://www.youtube.com/watch?v=OWWtZ1vT0Ik' }
+        ],
+        trap: {
+          warning: 'When counting how many roots $|f(x)| = k$ has, draw a horizontal ruler $y = k$ across your sketch of $y = |f(x)|$ and pay special attention to the reflected peak height!',
+          question: 'In the right-hand diagram above, $y = |x^2 - 2x - 3|$ has $x$-intercepts at $-1$ and $3$ and a reflected local maximum at $(1, 4)$. How many distinct real solutions does $|x^2 - 2x - 3| = 4$ have?',
+          options: [
+            { label: '3 solutions — y = 4 touches the peak (1, 4) once and cuts the two outer arms!', correct: true },
+            { label: '4 solutions — every positive k cuts all four branches.', correct: false },
+            { label: '2 solutions — just like a normal quadratic.', correct: false }
+          ],
+          explanation: 'Slide a horizontal line $y = k$ upwards: for $k < 0$ (0 roots), $k = 0$ (2 roots), $0 < k < 4$ (4 roots), $k = 4$ (<strong>3 roots</strong> — tangent to the reflected peak plus 2 outer intersections), and $k > 4$ (2 roots)!'
+        },
+        guided: {
+          id: 'fg4',
+          idoQ: 'Sketch $y = |x^2 - 2x - 8|$, labelling all axis intercepts and the local maximum, and state the set of values of $k$ for which $|x^2 - 2x - 8| = k$ has 4 distinct solutions.',
+          idoSteps: [
+            { math: '$x^2 - 2x - 8 = (x - 4)(x + 2) \\implies$ $x$-intercepts $(-2, 0)$ and $(4, 0)$; $y$-intercept $(0, |-8|) = (0, 8)$.', why: 'Find all axis intercepts of $y = f(x)$ first, remembering $y \\ge 0$ after taking the modulus.' },
+            { math: '$x^2 - 2x - 8 = (x - 1)^2 - 9 \\implies$ original minimum $(1, -9)$ flips up to local max $(1, 9)$.', why: 'Reflecting $y < 0$ across the $x$-axis negates the $y$-coordinate of the vertex.' },
+            { math: '4 distinct solutions when $0 < k < 9$.', why: 'Horizontal line $y = k$ must lie strictly above the $x$-axis ($k > 0$) and strictly below the peak ($k < 9$).' }
+          ],
+          youdoQ: 'Let $f(x) = |2x - 6|$ on the restricted domain $-1 \\le x \\le 5$. Sketch the V-graph first and find the range of $f$. *(Type e.g. 0 <= f(x) <= 8)*',
+          youdoHint: 'Where is the V-vertex ($2x - 6 = 0$), and does it lie inside $-1 \\le x \\le 5$? Then check $f(-1)$ and $f(5)$.',
+          youdoType: 'interval',
+          youdoAns: ['0<=y<=8'],
+          youdoDisplay: '$0 \\le f(x) \\le 8$'
+        }
+      },
+      {
+        id: 'f-s5',
+        num: 5,
+        shortTitle: 'Modulus Eqns & Ineqs',
+        title: 'Lesson 5: Solving Modulus Equations & Inequalities (Sketch First!)',
+        estTime: '~25 mins',
+        igcse: 'You already solve linear simultaneous equations and (from Topic 1) solve quadratic inequalities by sketching first.',
+        newStep: '<strong>Always Sketch First!</strong> Draw both sides on the same axes so you can see <em>how many</em> intersections exist and <em>which signed branch</em> ($+u$ or $-u$) each intersection lies on. For $|A| = B$, any valid solution must satisfy $B \\ge 0$ (reject extraneous negative-RHS roots!). For $|A| \\le |B|$, both sides are $\\ge 0$, so finding critical values via signed branches or $A^2 = B^2$ and reading the region from your sketch works every time.',
+        svg: SVG_MODULUS_SOLVE,
+        videos: [
+          { id: 'vid-f13', core: true, duration: '8:50', channel: 'TLMaths', title: 'Solving Modulus Inequalities Using a Sketch (B7-10)', url: 'https://www.youtube.com/watch?v=kajCu-FeNvQ' },
+          { id: 'vid-f14', core: false, duration: '9:38', channel: 'TLMaths', title: 'Introducing Solving Modulus Equations & Checking Branches (B7-08)', url: 'https://www.youtube.com/watch?v=5q0dkBShi7Y' },
+          { id: 'vid-f15', core: false, duration: '11:20', channel: 'ExamSolutions', title: 'Modulus Inequalities — Tutorial & Graphical Method', url: 'https://www.youtube.com/watch?v=ShwfKY0gIX0' }
+        ],
+        trap: {
+          warning: 'Never solve $|ax + b| = cx + d$ by writing $ax + b = \\pm(cx + d)$ and walking away! When $cx + d$ can be negative, squaring or $\\pm$ creates extraneous roots where the dotted negative tail meets the line below $y = 0$.',
+          question: 'Look at the diagram above for $|x - 4| = 2x + 1$. Solving $x - 4 = 2x + 1$ gives $x = -5$, and solving $-(x - 4) = 2x + 1$ gives $x = 1$. Which solution(s) are valid?',
+          options: [
+            { label: 'Only x = 1  (at x = −5, the RHS is 2(−5) + 1 = −9 < 0, which a modulus can never equal!)', correct: true },
+            { label: 'Both x = 1 and x = −5', correct: false }
+          ],
+          explanation: 'At $x = -5$, $|{-5} - 4| = 9$ while $2(-5) + 1 = -9$. Because $|u| \\ge 0$ always, the line $y = 2x + 1$ only meets the V-graph once, at $(1, 3)$!'
+        },
+        guided: {
+          id: 'fg5',
+          idoQ: 'Using a sketch first, solve the inequality $|2x - 3| < x + 3$.',
+          idoSteps: [
+            { math: 'Sketch $y = |2x - 3|$ (V-vertex $(\\frac{3}{2}, 0)$, $y$-int $(0, 3)$, slopes $\\pm 2$) and $y = x + 3$ (slope $1 < 2$, $y$-int $(0, 3)$).', why: 'Because slope $1 < 2$ and the line passes above the vertex, it cuts BOTH branches of the V-graph.' },
+            { math: 'Left ($-$) branch: $-(2x - 3) = x + 3 \\implies 3 - 2x = x + 3 \\implies x = 0$.', why: 'To the left of $x = \\frac{3}{2}$, $|2x - 3| = -(2x - 3)$.' },
+            { math: 'Right ($+$) branch: $2x - 3 = x + 3 \\implies x = 6$.', why: 'To the right of $x = \\frac{3}{2}$, $|2x - 3| = +(2x - 3)$.' },
+            { math: 'V-graph lies strictly below the line between intersections $\\implies 0 < x < 6$.', why: 'Read the inequality region directly off your sketch.' }
+          ],
+          youdoQ: 'Using a sketch first, solve the inequality $|x - 4| \\ge 2x - 2$. *(Careful: compare the slopes $1$ and $2$ to see how many times they actually intersect! Type e.g. x <= 2)*',
+          youdoHint: 'Sketch $y = |x - 4|$ (vertex at $4$, slopes $\\pm 1$) and $y = 2x - 2$ ($x$-int at $1$, steeper slope $2$). They meet only ONCE on the left branch $-(x - 4) = 2x - 2$!',
+          youdoType: 'interval',
+          youdoAns: ['x<=2', '2>=x'],
+          youdoDisplay: '$x \\le 2$'
+        }
+      }
+    ];
+
+    /* ==================== DATA: 20 PRACTICE QUESTIONS (4 PER LESSON) ==================== */
+    const QUESTIONS = [
+      /* --- Lesson 1: Domain, Range & One-to-One (FQ1..FQ4) --- */
+      {
+        id: 'FQ1', lessonNum: 1, lessonPos: 1, label: 'Q1.1', skill: 'f-s1', skillName: 'Lesson 1 · Domain & Range',
+        tier: 'Bridge', calc: 'No Calc', marks: 2, mode: 'auto', ansType: 'interval', ans: ['x<=4', '4>=x'],
+        prompt: 'Find the largest possible real domain of the function $f(x) = \\sqrt{12 - 3x}$. *(Type e.g. x <= 4)*',
+        rescue: [
+          'A real square root $\\sqrt{u}$ is defined if and only if the expression inside satisfies $u \\ge 0$.',
+          'Set up the inequality $12 - 3x \\ge 0$.',
+          'Rearrange carefully: $12 \\ge 3x \\implies x \\le 4$ (remember to flip the inequality sign if dividing by $-3$!).',
+          '<strong>M1:</strong> Setting $12 - 3x \\ge 0$<br><strong>A1:</strong> $x \\le 4$.'
+        ]
+      },
+      {
+        id: 'FQ2', lessonNum: 1, lessonPos: 2, label: 'Q1.2', skill: 'f-s1', skillName: 'Lesson 1 · Domain & Range',
+        tier: 'Exam', calc: 'No Calc', marks: 4, mode: 'auto', ansType: 'interval', ans: ['-3<=y<=6'],
+        prompt: 'Find the range of $f(x) = x^2 - 4x + 1$ on the restricted domain $-1 \\le x \\le 4$. *(Sketch first to check the vertex! Type e.g. -3 <= f(x) <= 6)*',
+        rescue: [
+          'Complete the square: $x^2 - 4x + 1 = (x - 2)^2 - 3$, so the vertex is at $(2, -3)$.',
+          'Does $x = 2$ lie inside $-1 \\le x \\le 4$? Yes! So the minimum output is $f(2) = -3$ (do NOT just use $f(-1)$ and $f(4)$!).',
+          'Now evaluate both endpoints: $f(-1) = 1 + 4 + 1 = 6$ and $f(4) = 16 - 16 + 1 = 1$, giving maximum $6$.',
+          '<strong>M1:</strong> $(x - 2)^2 - 3$ (locates vertex at $x = 2$ inside $[-1, 4]$)<br><strong>A1:</strong> Minimum value $-3$<br><strong>M1:</strong> Checks endpoints $f(-1) = 6,\\; f(4) = 1$<br><strong>A1:</strong> Range $-3 \\le f(x) \\le 6$.' +
+          makeRestrictedRangeSvg({
+            fn: x => x * x - 4 * x + 1,
+            xDomMin: -1, xDomMax: 4, xViewMin: -1.8, xViewMax: 4.8, yViewMin: -4.2, yViewMax: 7.4,
+            points: [
+              { x: -1, y: 6, label: '(−1, 6)', dx: 18, dy: 2 },
+              { x: 2, y: -3, label: '(2, −3)', dx: 0, dy: 12, color: '#d97706' },
+              { x: 4, y: 1, label: '(4, 1)', dx: 14, dy: -4 }
+            ],
+            rangeMin: -3, rangeMax: 6, caption: '−3 ≤ f(x) ≤ 6'
+          })
+        ]
+      },
+      {
+        id: 'FQ3', lessonNum: 1, lessonPos: 3, label: 'Q1.3', skill: 'f-s1', skillName: 'Lesson 1 · Domain & Range',
+        tier: 'Exam', calc: 'No Calc', marks: 3, mode: 'auto', ansType: 'num', ans: [3],
+        prompt: 'The function $g(x) = 2x^2 - 12x + 7$ is defined on the domain $x \\ge k$. Find the <strong>least</strong> possible value of $k$ for which $g$ is a one-to-one function.',
+        rescue: [
+          'A quadratic is one-to-one on $x \\ge k$ if and only if $k$ lies at or to the right of its vertex ($x$-coordinate of the turning point).',
+          'Complete the square (or use $x = -\\frac{b}{2a}$): $g(x) = 2(x^2 - 6x) + 7 = 2(x - 3)^2 - 11$.',
+          'The vertex is at $x = 3$, so $g$ is strictly increasing for $x \\ge 3$. Thus we need $k \\ge 3$.',
+          '<strong>M1:</strong> $2(x - 3)^2 - 11$ or $x_{\\text{vertex}} = \\frac{12}{4} = 3$<br><strong>M1:</strong> Recognises one-to-one requires $k \\ge 3$<br><strong>A1:</strong> Least value $k = 3$.'
+        ]
+      },
+      {
+        id: 'FQ4', lessonNum: 1, lessonPos: 4, label: 'Q1.4', skill: 'f-s1', skillName: 'Lesson 1 · Domain & Range',
+        tier: 'Stretch', calc: 'No Calc', marks: 5, mode: 'self',
+        prompt: 'The function $h$ is defined by $h(x) = 5 - 2x - x^2$ for $-4 \\le x \\le 2$.<br>(a) Express $h(x)$ in the form $a - (x + b)^2$. [2]<br>(b) Sketch $y = h(x)$ on its restricted domain and hence find the range of $h$. [3]',
+        rescue: [
+          'Factor out the minus sign from the $x^2$ and $x$ terms carefully: $5 - (x^2 + 2x)$.',
+          'Complete the square inside: $x^2 + 2x = (x + 1)^2 - 1$, so $h(x) = 5 - [(x + 1)^2 - 1] = 6 - (x + 1)^2$.',
+          'Inverted ($\\cap$) parabola with maximum vertex $(-1, 6)$ inside $[-4, 2]$! Now check both endpoints $h(-4)$ and $h(2)$.',
+          '<strong>B1 B1 (a):</strong> $6 - (x + 1)^2$ ($a = 6,\\; b = 1$)<br><strong>B1 (b):</strong> Inverted parabola sketch on $[-4, 2]$ with peak at $(-1, 6)$<br><strong>M1 (b):</strong> Endpoints $h(-4) = -3$ and $h(2) = -3$<br><strong>A1 (b):</strong> Range $-3 \\le h(x) \\le 6$.' +
+          makeRestrictedRangeSvg({
+            fn: x => 6 - (x + 1) * (x + 1),
+            xDomMin: -4, xDomMax: 2, xViewMin: -4.8, xViewMax: 3.0, yViewMin: -4.5, yViewMax: 7.4,
+            points: [
+              { x: -4, y: -3, label: '(−4, −3)', dx: 18, dy: 11 },
+              { x: -1, y: 6, label: '(−1, 6)', dx: 0, dy: -6, color: '#d97706' },
+              { x: 2, y: -3, label: '(2, −3)', dx: 4, dy: 11 }
+            ],
+            rangeMin: -3, rangeMax: 6, caption: '−3 ≤ h(x) ≤ 6'
+          })
+        ]
+      },
+
+      /* --- Lesson 2: Composite Functions & Domain Validity (FQ5..FQ8) --- */
+      {
+        id: 'FQ5', lessonNum: 2, lessonPos: 1, label: 'Q2.1', skill: 'f-s2', skillName: 'Lesson 2 · Composites fg(x)',
+        tier: 'Bridge', calc: 'No Calc', marks: 3, mode: 'auto', ansType: 'set', ans: ['-1', '2'],
+        prompt: 'The functions $f$ and $g$ are defined for all real $x$ by $f(x) = 3x - 2$ and $g(x) = x^2 - x$. Find the two solutions to $fg(x) = 4$. *(Separate with a comma, e.g. -1, 2)*',
+        rescue: [
+          'Substitute $g(x)$ into $f$: $fg(x) = 3(x^2 - x) - 2$.',
+          'Set $3(x^2 - x) - 2 = 4 \\implies 3(x^2 - x) = 6 \\implies x^2 - x - 2 = 0$.',
+          'Factorise $(x - 2)(x + 1) = 0$.',
+          '<strong>M1:</strong> $fg(x) = 3(x^2 - x) - 2$<br><strong>M1:</strong> Rearranges to $x^2 - x - 2 = 0 \\implies (x - 2)(x + 1) = 0$<br><strong>A1:</strong> $x = -1$ and $x = 2$.'
+        ]
+      },
+      {
+        id: 'FQ6', lessonNum: 2, lessonPos: 2, label: 'Q2.2', skill: 'f-s2', skillName: 'Lesson 2 · Composites fg(x)',
+        tier: 'Exam', calc: 'No Calc', marks: 4, mode: 'auto', ansType: 'num', ans: [7],
+        prompt: 'Let $f(x) = \\dfrac{x + 3}{x - 1}$ for $x \\ne 1$. Simplify $f^2(x) = f(f(x))$ algebraically on paper, and hence find the exact value of $f^2(5) + f^3(5)$.',
+        rescue: [
+          'Remember $f^2(x)$ means $f(f(x))$ (NOT $[f(x)]^2$!). Substitute $\\frac{x+3}{x-1}$ in place of $x$ inside $f$.',
+          'Multiply numerator and denominator of $\\dfrac{\\frac{x+3}{x-1} + 3}{\\frac{x+3}{x-1} - 1}$ by $(x - 1)$: $\\dfrac{(x + 3) + 3(x - 1)}{(x + 3) - (x - 1)} = \\dfrac{4x}{4} = x$!',
+          'Since $f^2(x) = x$ (self-inverse!), $f^2(5) = 5$ and $f^3(5) = f(f^2(5)) = f(5) = \\frac{5 + 3}{5 - 1} = 2$.',
+          '<strong>M1:</strong> Substitutes $f(x)$ into itself: $\\dfrac{\\frac{x+3}{x-1}+3}{\\frac{x+3}{x-1}-1}$<br><strong>A1:</strong> Simplifies cleanly to $f^2(x) = x$<br><strong>M1:</strong> Evaluates $f^2(5) = 5$ and $f^3(5) = f(5) = 2$<br><strong>A1:</strong> $5 + 2 = 7$.'
+        ]
+      },
+      {
+        id: 'FQ7', lessonNum: 2, lessonPos: 3, label: 'Q2.3', skill: 'f-s2', skillName: 'Lesson 2 · Composites fg(x)',
+        tier: 'Exam', calc: 'No Calc', marks: 4, mode: 'auto', ansType: 'interval', ans: ['x<=-2orx>=2', 'x>=2orx<=-2'],
+        prompt: 'Let $f(x) = \\sqrt{x - 3}$ for $x \\ge 3$, and $g(x) = 2x^2 - 5$ for $x \\in \\mathbb{R}$. Find the largest possible domain of the composite function $fg(x)$. *(Type e.g. x <= -2 or x >= 2)*',
+        rescue: [
+          'For $fg(x) = f(g(x))$ to be defined, the output of $g(x)$ must satisfy the domain of $f$: $g(x) \\ge 3$.',
+          'Set up the quadratic inequality: $2x^2 - 5 \\ge 3 \\implies 2x^2 - 8 \\ge 0 \\implies x^2 - 4 \\ge 0$.',
+          'Factorise $(x - 2)(x + 2) \\ge 0$ and Sketch First (U-shaped parabola, outer regions)!',
+          '<strong>M1:</strong> Requires $g(x) \\ge 3 \\implies 2x^2 - 5 \\ge 3$<br><strong>M1:</strong> Simplifies to $(x - 2)(x + 2) \\ge 0$<br><strong>M1:</strong> U-parabola sketch showing outer tails<br><strong>A1:</strong> $x \\le -2 \\text{ or } x \\ge 2$.' +
+          makeQuadSketchSvg('−2', '2', 'outer', true, 'x', 'x ≤ −2  or  x ≥ 2')
+        ]
+      },
+      {
+        id: 'FQ8', lessonNum: 2, lessonPos: 4, label: 'Q2.4', skill: 'f-s2', skillName: 'Lesson 2 · Composites fg(x)',
+        tier: 'Stretch', calc: 'No Calc', marks: 5, mode: 'self',
+        prompt: 'The functions $f$ and $g$ are defined by:<br>$$f(x) = (x - 2)^2 + 1 \\text{ for } x \\in \\mathbb{R} \\qquad \\text{and} \\qquad g(x) = \\frac{12}{x + 1} \\text{ for } x > -1$$<br>(a) Explain why the composite function $gf(x)$ exists for all $x \\in \\mathbb{R}$. [2]<br>(b) Find the <strong>range</strong> of $gf(x)$. [3]',
+        rescue: [
+          'Part (a): Find $\\text{Range}(f)$ first — since $(x - 2)^2 \\ge 0$, $\\text{Range}(f)$ is $f(x) \\ge 1$. Compare this with $\\text{Dom}(g)$ ($x > -1$).',
+          'Part (b): Let $u = f(x)$, so $u \\ge 1$. Feed $u \\ge 1$ into $g(u) = \\frac{12}{u + 1}$.',
+          'When $u = 1$, $g(1) = \\frac{12}{2} = 6$. As $u \\to \\infty$, $\\frac{12}{u + 1}$ decreases towards $0$ (always staying strictly positive!).',
+          '<strong>B1 (a):</strong> States $\\text{Range}(f) = [1, \\infty)$ (i.e. $f(x) \\ge 1$)<br><strong>B1 (a):</strong> Since $[1, \\infty) \\subseteq (-1, \\infty) = \\text{Dom}(g)$, $gf(x)$ exists for all $x \\in \\mathbb{R}$<br><strong>M1 (b):</strong> Feeds $u \\ge 1$ into $g(u) = \\frac{12}{u + 1}$ (or forms $\\frac{12}{(x-2)^2 + 2}$)<br><strong>A1 (b):</strong> Upper bound $\\le 6$ (attained at $x = 2$)<br><strong>A1 (b):</strong> Strict lower bound $> 0 \\implies 0 < gf(x) \\le 6$.'
+        ]
+      },
+
+      /* --- Lesson 3: Inverse Functions & Reflection (FQ9..FQ12) --- */
+      {
+        id: 'FQ9', lessonNum: 3, lessonPos: 1, label: 'Q3.1', skill: 'f-s3', skillName: 'Lesson 3 · Inverses f⁻¹(x)',
+        tier: 'Bridge', calc: 'No Calc', marks: 3, mode: 'auto', ansType: 'num', ans: [4.5],
+        prompt: 'Let $f(x) = \\dfrac{4x - 5}{x + 2}$ for $x \\in \\mathbb{R},\\; x \\ne -2$. Find $f^{-1}(x)$ and its domain on paper, and hence find the exact value of $f^{-1}(2)$. *(Enter a fraction like 9/2 or decimal)*',
+        rescue: [
+          'Write $y = \\frac{4x - 5}{x + 2}$ and multiply up: $y(x + 2) = 4x - 5 \\implies xy + 2y = 4x - 5$.',
+          'Collect all $x$-terms on one side and factorise $x$: $2y + 5 = x(4 - y) \\implies x = \\frac{2y + 5}{4 - y}$.',
+          'So $f^{-1}(x) = \\frac{2x + 5}{4 - x}$ for $x \\ne 4$. Now substitute $x = 2$ (or solve $f(x) = 2$ directly!).',
+          '<strong>M1:</strong> $xy + 2y = 4x - 5 \\implies x(4 - y) = 2y + 5$<br><strong>A1:</strong> $f^{-1}(x) = \\dfrac{2x + 5}{4 - x}$ ($x \\ne 4$)<br><strong>A1:</strong> $f^{-1}(2) = \\dfrac{9}{2}$ (or $4.5$).'
+        ]
+      },
+      {
+        id: 'FQ10', lessonNum: 3, lessonPos: 2, label: 'Q3.2', skill: 'f-s3', skillName: 'Lesson 3 · Inverses f⁻¹(x)',
+        tier: 'Exam', calc: 'No Calc', marks: 5, mode: 'self',
+        prompt: 'The function $f$ is defined by $f(x) = x^2 - 6x + 13$ for $x \\le 3$.<br>(a) Find the range of $f$. [2]<br>(b) Find an expression for $f^{-1}(x)$, and state the domain and range of $f^{-1}$. [3]',
+        rescue: [
+          'Complete the square: $f(x) = (x - 3)^2 + 4$. For $x \\le 3$, what values does $f(x)$ take?',
+          'Set $y = (x - 3)^2 + 4 \\implies (x - 3)^2 = y - 4 \\implies x - 3 = \\pm\\sqrt{y - 4}$.',
+          'Because $x \\le 3$, $x - 3 \\le 0$, so choose the NEGATIVE root: $x = 3 - \\sqrt{y - 4}$. Then swap domain and range!',
+          '<strong>M1 A1 (a):</strong> $f(x) = (x - 3)^2 + 4 \\implies$ Range is $f(x) \\ge 4$<br><strong>M1 (b):</strong> Rearranges to $x = 3 \\pm \\sqrt{y - 4}$<br><strong>A1 (b):</strong> Selects negative root: $f^{-1}(x) = 3 - \\sqrt{x - 4}$<br><strong>B1 (b):</strong> Domain $x \\ge 4$, Range $f^{-1}(x) \\le 3$.' +
+          makeInverseSketchSvg({
+            fn: x => (x - 3) * (x - 3) + 4,
+            tMin: 0.4, tMax: 3, vMin: -0.5, vMax: 11,
+            startLabelF: '(3, 4)', startLabelInv: '(4, 3)',
+            caption: 'f(x) on x ≤ 3 & reflection f⁻¹(x) on x ≥ 4'
+          })
+        ]
+      },
+      {
+        id: 'FQ11', lessonNum: 3, lessonPos: 3, label: 'Q3.3', skill: 'f-s3', skillName: 'Lesson 3 · Inverses f⁻¹(x)',
+        tier: 'Exam', calc: 'No Calc', marks: 4, mode: 'auto', ansType: 'num', ans: [9],
+        prompt: 'The functions $f$ and $g$ are defined by $f(x) = 2x + 1$ ($x \\in \\mathbb{R}$) and $g(x) = \\dfrac{12}{x - 1}$ ($x > 1$). Solve the equation $(fg)^{-1}(x) = 4$.',
+        rescue: [
+          'Use the fundamental inverse equivalence: $h^{-1}(x) = 4 \\iff x = h(4)$!',
+          'Here $h = fg$, so $(fg)^{-1}(x) = 4 \\iff x = fg(4)$ (provided $4$ is in the domain of $fg$).',
+          'Evaluate inside-out: $g(4) = \\frac{12}{4 - 1} = 4$, then $f(4) = 2(4) + 1 = 9$. (Or use $(fg)^{-1} = g^{-1}f^{-1}$!).',
+          '<strong>M1:</strong> Uses $(fg)^{-1}(x) = 4 \\iff x = fg(4)$ (or forms $g^{-1}f^{-1}(x) = 4$)<br><strong>M1:</strong> Evaluates $g(4) = 4$<br><strong>M1:</strong> Substitutes into $f$: $f(4) = 2(4) + 1$<br><strong>A1:</strong> $x = 9$.'
+        ]
+      },
+      {
+        id: 'FQ12', lessonNum: 3, lessonPos: 4, label: 'Q3.4', skill: 'f-s3', skillName: 'Lesson 3 · Inverses f⁻¹(x)',
+        tier: 'Stretch', calc: 'No Calc', marks: 5, mode: 'auto', ansType: 'num', ans: [4],
+        prompt: 'The function $f$ is defined by $f(x) = x^2 - 2x - 4$ for $x \\ge 1$. Sketch $y = f(x)$, $y = f^{-1}(x)$, and $y = x$ on paper, and hence solve the equation $f(x) = f^{-1}(x)$.',
+        rescue: [
+          'Complete the square: $f(x) = (x - 1)^2 - 5$, so $f$ is strictly increasing on $x \\ge 1$ with vertex $(1, -5)$.',
+          'Because $y = f^{-1}(x)$ is the reflection of the increasing curve $y = f(x)$ in $y = x$, they intersect ON the mirror line $y = x$! Set $f(x) = x$.',
+          'Solve $x^2 - 2x - 4 = x \\implies x^2 - 3x - 4 = 0 \\implies (x - 4)(x + 1) = 0$. Check both roots against the restricted domain $x \\ge 1$!',
+          '<strong>M1:</strong> Recognises intersection lies on $y = x \\implies f(x) = x$<br><strong>M1:</strong> $x^2 - 3x - 4 = 0 \\implies (x - 4)(x + 1) = 0$<br><strong>A1:</strong> Obtains critical values $x = 4$ and $x = -1$<br><strong>B1 A1:</strong> Rejects $x = -1$ since domain of $f$ is $x \\ge 1$, concluding $x = 4$ only.' +
+          makeInverseSketchSvg({
+            fn: x => (x - 1) * (x - 1) - 5,
+            tMin: 1, tMax: 4.3, vMin: -5.5, vMax: 6.2,
+            startLabelF: '(1, −5)', startLabelInv: '(−5, 1)', meetPt: 4,
+            caption: 'f(x), f⁻¹(x) & y = x meet at (4, 4)'
+          })
+        ]
+      },
+
+      /* --- Lesson 4: Modulus Functions & Sketching y = |f(x)| (FQ13..FQ16) --- */
+      {
+        id: 'FQ13', lessonNum: 4, lessonPos: 1, label: 'Q4.1', skill: 'f-s4', skillName: 'Lesson 4 · Modulus Graphs',
+        tier: 'Bridge', calc: 'No Calc', marks: 3, mode: 'self',
+        prompt: 'Sketch the graph of $y = |2x + 6|$, clearly labelling the coordinates of the vertex and the $y$-intercept.',
+        rescue: [
+          'Find the V-vertex on the $x$-axis by solving $2x + 6 = 0 \\implies x = -3$.',
+          'Find the $y$-intercept by substituting $x = 0$: $y = |2(0) + 6| = 6$.',
+          'Draw a sharp V-shaped graph with straight arms (gradients $-2$ and $+2$) bouncing at $(-3, 0)$ and passing through $(0, 6)$.',
+          '<strong>B1:</strong> Sharp V-shaped graph entirely on or above the $x$-axis ($y \\ge 0$)<br><strong>B1:</strong> Vertex labelled at $(-3, 0)$<br><strong>B1:</strong> $y$-intercept labelled at $(0, 6)$.' +
+          makeRestrictedRangeSvg({
+            fn: x => Math.abs(2 * x + 6),
+            xDomMin: -6, xDomMax: 1, xViewMin: -6.5, xViewMax: 1.6, yViewMin: -1.0, yViewMax: 8.5,
+            points: [
+              { x: -3, y: 0, label: '(−3, 0)', dx: 0, dy: 12, color: '#059669' },
+              { x: 0, y: 6, label: '(0, 6)', dx: 15, dy: 3 }
+            ],
+            rangeMin: 0, rangeMax: 8, caption: 'y = |2x + 6| bouncing at (−3, 0)'
+          })
+        ]
+      },
+      {
+        id: 'FQ14', lessonNum: 4, lessonPos: 2, label: 'Q4.2', skill: 'f-s4', skillName: 'Lesson 4 · Modulus Graphs',
+        tier: 'Exam', calc: 'No Calc', marks: 4, mode: 'auto', ansType: 'interval', ans: ['-5<=y<=5'],
+        prompt: 'The function $f$ is defined by $f(x) = 5 - 2|x - 1|$ on the restricted domain $-2 \\le x \\le 6$. Sketch $y = f(x)$ and hence find the range of $f$. *(Type e.g. -5 <= f(x) <= 5)*',
+        rescue: [
+          'Because $-2|x - 1| \\le 0$, $y = 5 - 2|x - 1|$ is an <strong>inverted</strong> V-graph ($\\wedge$) with its highest point at the vertex $x = 1$.',
+          'Since $x = 1$ lies inside $-2 \\le x \\le 6$, the maximum output is $f(1) = 5 - 0 = 5$.',
+          'Evaluate both endpoints: $f(-2) = 5 - 2|-3| = -1$ and $f(6) = 5 - 2|5| = -5$, giving minimum $-5$.',
+          '<strong>M1:</strong> Identifies inverted V-vertex at $(1, 5)$ inside $[-2, 6]$<br><strong>A1:</strong> Maximum value $5$<br><strong>M1:</strong> Evaluates endpoints $f(-2) = -1$ and $f(6) = -5$<br><strong>A1:</strong> Range $-5 \\le f(x) \\le 5$.' +
+          makeRestrictedRangeSvg({
+            fn: x => 5 - 2 * Math.abs(x - 1),
+            xDomMin: -2, xDomMax: 6, xViewMin: -2.8, xViewMax: 6.8, yViewMin: -6.2, yViewMax: 6.5,
+            points: [
+              { x: -2, y: -1, label: '(−2, −1)', dx: 12, dy: 12 },
+              { x: 1, y: 5, label: '(1, 5)', dx: 6, dy: -6, color: '#d97706' },
+              { x: 6, y: -5, label: '(6, −5)', dx: -10, dy: -6 }
+            ],
+            rangeMin: -5, rangeMax: 5, caption: '−5 ≤ f(x) ≤ 5'
+          })
+        ]
+      },
+      {
+        id: 'FQ15', lessonNum: 4, lessonPos: 3, label: 'Q4.3', skill: 'f-s4', skillName: 'Lesson 4 · Modulus Graphs',
+        tier: 'Exam', calc: 'No Calc', marks: 4, mode: 'auto', ansType: 'interval', ans: ['0<k<9'],
+        prompt: 'Sketch $y = |x^2 - 4x - 5|$ on paper, showing all axis intercepts and the local maximum, and hence state the set of values of $k$ for which $|x^2 - 4x - 5| = k$ has <strong>4 distinct real solutions</strong>. *(Type e.g. 0 < k < 9)*',
+        rescue: [
+          'Factorise inside: $x^2 - 4x - 5 = (x - 5)(x + 1)$, giving $x$-intercepts $(-1, 0)$ and $(5, 0)$.',
+          'Complete the square: $(x - 2)^2 - 9$, so the original vertex $(2, -9)$ reflects above the $x$-axis to become a local peak at $(2, 9)$.',
+          'Slide a horizontal line $y = k$: it cuts all 4 branches strictly between the $x$-axis ($y = 0$) and the reflected peak ($y = 9$).',
+          '<strong>M1:</strong> Intercepts at $x = -1,\\; 5$ and $y = 5$<br><strong>M1 A1:</strong> Reflected local maximum at $(2, 9)$<br><strong>A1:</strong> $0 < k < 9$.' +
+          makeRestrictedRangeSvg({
+            fn: x => Math.abs(x * x - 4 * x - 5),
+            xDomMin: -2.2, xDomMax: 6.2, xViewMin: -2.8, xViewMax: 6.8, yViewMin: -1.5, yViewMax: 12.5,
+            points: [
+              { x: -1, y: 0, label: '−1', dx: -4, dy: 11 },
+              { x: 2, y: 9, label: 'peak (2, 9)', dx: 0, dy: -6, color: '#059669' },
+              { x: 5, y: 0, label: '5', dx: 4, dy: 11 }
+            ],
+            rangeMin: 0, rangeMax: 9, caption: '4 roots when 0 < k < 9'
+          })
+        ]
+      },
+      {
+        id: 'FQ16', lessonNum: 4, lessonPos: 4, label: 'Q4.4', skill: 'f-s4', skillName: 'Lesson 4 · Modulus Graphs',
+        tier: 'Stretch', calc: 'No Calc', marks: 5, mode: 'self',
+        prompt: 'Let $f(x) = |x^2 - 6x + 5|$ on the restricted domain $0 \\le x \\le 6$.<br>(a) Sketch $y = f(x)$ for $0 \\le x \\le 6$, labelling the endpoints, $x$-intercepts, and local maximum. [3]<br>(b) State the range of $f$ on $0 \\le x \\le 6$, and state the number of solutions to $f(x) = 4$ on this domain. [2]',
+        rescue: [
+          'Factorise & complete the square: $x^2 - 6x + 5 = (x - 1)(x - 5) = (x - 3)^2 - 4$. Both roots $1$ and $5$ lie inside $[0, 6]$, so $\\min = 0$!',
+          'The reflected peak is $(3, 4)$ — NOW check the endpoints $f(0) = |5| = 5$ and $f(6) = |5| = 5$! Which is higher: the peak or the endpoints?',
+          'The endpoints reach $y = 5 > 4$, so the range is $0 \\le f(x) \\le 5$! And the line $y = 4$ cuts both outer arms (since they rise to $5$) AND touches $(3, 4)$.',
+          '<strong>B1 (a):</strong> Reflected W-shape on $[0, 6]$ with cusps at $(1, 0)$ and $(5, 0)$<br><strong>B1 (a):</strong> Local maximum labelled at $(3, 4)$<br><strong>B1 (a):</strong> Both endpoints labelled higher than the peak at $(0, 5)$ and $(6, 5)$<br><strong>B1 (b):</strong> Range $0 \\le f(x) \\le 5$<br><strong>B1 (b):</strong> <strong>3 solutions</strong> to $f(x) = 4$ on $0 \\le x \\le 6$.' +
+          makeModComparisonSvg({
+            fn1: x => Math.abs(x * x - 6 * x + 5),
+            fn2: () => 4,
+            xMin: 0, xMax: 6, yMin: -0.6, yMax: 5.8,
+            hits: [
+              { x: 3 - Math.sqrt(8), y: 4, label: '', inclusive: true },
+              { x: 3, y: 4, label: '3 (peak)', inclusive: true },
+              { x: 3 + Math.sqrt(8), y: 4, label: '', inclusive: true }
+            ],
+            bands: [],
+            caption: 'Endpoints reach 5 > peak 4 → Range [0, 5], 3 hits at y = 4'
+          })
+        ]
+      },
+
+      /* --- Lesson 5: Modulus Equations & Inequalities (FQ17..FQ20) --- */
+      {
+        id: 'FQ17', lessonNum: 5, lessonPos: 1, label: 'Q5.1', skill: 'f-s5', skillName: 'Lesson 5 · Modulus Eqns & Ineqs',
+        tier: 'Bridge', calc: 'No Calc', marks: 3, mode: 'auto', ansType: 'set', ans: ['2'],
+        prompt: 'Using a sketch first, solve the equation $|x - 5| = 2x - 1$. *(Watch out for extraneous roots where $2x - 1 < 0$!)*',
+        rescue: [
+          'Sketch $y = |x - 5|$ (vertex at $x = 5$, slopes $\\pm 1$) and $y = 2x - 1$ ($x$-intercept at $\\frac{1}{2}$, steeper slope $2$).',
+          'From the sketch, the steeper line $y = 2x - 1$ crosses ONLY the left ($-$) branch! Left branch: $-(x - 5) = 2x - 1 \\implies 3x = 6 \\implies x = 2$.',
+          'Check the $+$ branch just to see the trap: $x - 5 = 2x - 1 \\implies x = -4$, where RHS $= 2(-4) - 1 = -9 < 0$ (impossible, reject!).',
+          '<strong>M1:</strong> Sketch or branch equations $-(x - 5) = 2x - 1$ and $x - 5 = 2x - 1$<br><strong>A1:</strong> Finds $x = 2$ (where $|{-3}| = 3 = 2(2) - 1$)<br><strong>A1:</strong> Explicitly rejects $x = -4$ (extraneous since $2x - 1 < 0$), leaving $x = 2$ only.'
+        ]
+      },
+      {
+        id: 'FQ18', lessonNum: 5, lessonPos: 2, label: 'Q5.2', skill: 'f-s5', skillName: 'Lesson 5 · Modulus Eqns & Ineqs',
+        tier: 'Exam', calc: 'No Calc', marks: 4, mode: 'auto', ansType: 'interval', ans: ['x<-1/3orx>3', 'x>3orx<-1/3'],
+        prompt: 'Using a sketch first, solve the inequality $|2x - 1| > |x + 2|$. *(Type e.g. x < -1/3 or x > 3)*',
+        rescue: [
+          'Sketch both V-graphs: $y = |2x - 1|$ (steeper, vertex at $\\frac{1}{2}$) and $y = |x + 2|$ (shallower, vertex at $-2$). They intersect twice!',
+          'Find the two critical intersection values via signed branches ($2x - 1 = x + 2$ and $2x - 1 = -(x + 2)$) or squaring $(2x - 1)^2 = (x + 2)^2$.',
+          'Critical values are $x = -\\frac{1}{3}$ and $x = 3$. On the sketch, the steeper V-graph $y = |2x - 1|$ rises above $y = |x + 2|$ in the two outer regions!',
+          '<strong>M1:</strong> Dual V-graph sketch showing two intersections<br><strong>M1:</strong> Branch equations $2x - 1 = \\pm(x + 2)$ or $3x^2 - 8x - 3 > 0$<br><strong>A1:</strong> Critical values $x = -\\frac{1}{3}$ and $x = 3$<br><strong>A1:</strong> $x < -\\frac{1}{3} \\text{ or } x > 3$.' +
+          makeModComparisonSvg({
+            fn1: x => Math.abs(2 * x - 1),
+            fn2: x => Math.abs(x + 2),
+            xMin: -2.8, xMax: 4.2, yMin: -0.6, yMax: 7.2,
+            hits: [
+              { x: -1 / 3, y: 5 / 3, label: '−1/3', inclusive: false },
+              { x: 3, y: 5, label: '3', inclusive: false }
+            ],
+            bands: [[-2.8, -1 / 3], [3, 4.2]],
+            caption: 'x < −1/3  or  x > 3'
+          })
+        ]
+      },
+      {
+        id: 'FQ19', lessonNum: 5, lessonPos: 3, label: 'Q5.3', skill: 'f-s5', skillName: 'Lesson 5 · Modulus Eqns & Ineqs',
+        tier: 'Exam', calc: 'ClassWiz', marks: 4, mode: 'auto', ansType: 'interval', ans: ['5/3<=x<=7'],
+        prompt: 'Using a sketch first, solve the inequality $2|x - 3| \\le x + 1$. *(Type e.g. 5/3 <= x <= 7)*',
+        rescue: [
+          'Sketch $y = 2|x - 3|$ (V-vertex at $(3, 0)$, slopes $\\pm 2$) and $y = x + 1$ (line with $x$-intercept $(-1, 0)$ and shallower slope $1 < 2$).',
+          'The line passes above the vertex $(3, 0)$, cutting BOTH branches! Left ($-$) branch: $-2(x - 3) = x + 1 \\implies 6 - 2x = x + 1 \\implies x = \\frac{5}{3}$.',
+          'Right ($+$) branch: $2(x - 3) = x + 1 \\implies 2x - 6 = x + 1 \\implies x = 7$. Read where the V-graph sits on or below the line!',
+          '<strong>M1:</strong> Sketch showing $y = x + 1$ intersecting both branches of $y = 2|x - 3|$<br><strong>M1:</strong> Solves $-2(x - 3) = x + 1$ and $2(x - 3) = x + 1$<br><strong>A1:</strong> Critical values $x = \\frac{5}{3}$ and $x = 7$<br><strong>A1:</strong> $\\frac{5}{3} \\le x \\le 7$.' +
+          makeModComparisonSvg({
+            fn1: x => 2 * Math.abs(x - 3),
+            fn2: x => x + 1,
+            xMin: -0.5, xMax: 8.2, yMin: -0.8, yMax: 9.5,
+            hits: [
+              { x: 5 / 3, y: 8 / 3, label: '5/3', inclusive: true },
+              { x: 7, y: 8, label: '7', inclusive: true }
+            ],
+            bands: [[5 / 3, 7]],
+            caption: '5/3 ≤ x ≤ 7'
+          })
+        ]
+      },
+      {
+        id: 'FQ20', lessonNum: 5, lessonPos: 4, label: 'Q5.4', skill: 'f-s5', skillName: 'Lesson 5 · Modulus Eqns & Ineqs',
+        tier: 'Stretch', calc: 'No Calc', marks: 5, mode: 'auto', ansType: 'interval', ans: ['-1<x<2or3<x<6', '3<x<6or-1<x<2'],
+        prompt: 'Sketch $y = |x^2 - 5x|$ and the horizontal line $y = 6$ on the same axes, and hence solve the inequality $|x^2 - 5x| < 6$. *(Check how high the reflected arch rises at $x = 2.5$! Type e.g. -1 < x < 2 or 3 < x < 6)*',
+        rescue: [
+          'Sketch $y = |x^2 - 5x|$: $x$-intercepts at $0$ and $5$, and the reflected arch peaks at $x = 2.5$ with height $|2.5^2 - 12.5| = 6.25 > 6$!',
+          'Because the peak $6.25$ pokes ABOVE $y = 6$, the line $y = 6$ cuts the curve at <strong>4 points</strong>! Solve $x^2 - 5x = 6$ (outer arms) AND $-(x^2 - 5x) = 6$ (reflected arch).',
+          '$x^2 - 5x - 6 = 0 \\implies (x - 6)(x + 1) = 0$ ($x = -1, 6$); and $x^2 - 5x + 6 = 0 \\implies (x - 2)(x - 3) = 0$ ($x = 2, 3$). Read the two valleys below $y = 6$!',
+          '<strong>B1:</strong> Sketch of $y = |x^2 - 5x|$ showing peak $(2.5, 6.25)$ rising above $y = 6$<br><strong>M1:</strong> Outer branch $x^2 - 5x - 6 = 0 \\implies x = -1,\\; 6$<br><strong>M1:</strong> Reflected branch $x^2 - 5x + 6 = 0 \\implies x = 2,\\; 3$<br><strong>A1 A1:</strong> $-1 < x < 2 \\text{ or } 3 < x < 6$.' +
+          makeModComparisonSvg({
+            fn1: x => Math.abs(x * x - 5 * x),
+            fn2: () => 6,
+            xMin: -1.6, xMax: 6.6, yMin: -0.6, yMax: 8.2,
+            hits: [
+              { x: -1, y: 6, label: '−1', inclusive: false },
+              { x: 2, y: 6, label: '2', inclusive: false },
+              { x: 3, y: 6, label: '3', inclusive: false },
+              { x: 6, y: 6, label: '6', inclusive: false }
+            ],
+            bands: [[-1, 2], [3, 6]],
+            caption: '−1 < x < 2  or  3 < x < 6 (arch pokes to 6.25!)'
+          })
+        ]
+      }
+    ];
+
+    /* ==================== DATA: UNTIMED MINI CHECKPOINT (22 MARKS) ==================== */
+    const CHECKPOINT = [
+      {
+        id: 'FCP1', total: 5, calc: 'No Calc',
+        prompt: 'The function $f$ is defined by $f(x) = 2x^2 - 8x + 11$ for $x \\le 2$.<br>(a) Express $f(x)$ in the form $a(x - h)^2 + k$ and hence state the range of $f$. [2]<br>(b) Find an expression for $f^{-1}(x)$ and state its domain. [3]',
+        marks: [
+          { id: 'fcp1-1', code: 'B1', desc: '(a) Completed square form $2(x - 2)^2 + 3$' },
+          { id: 'fcp1-2', code: 'B1', desc: '(a) Range of $f$: $f(x) \\ge 3$ (or $y \\ge 3$)' },
+          { id: 'fcp1-3', code: 'M1', desc: '(b) Rearranges $y = 2(x - 2)^2 + 3$ to $(x - 2)^2 = \\dfrac{y - 3}{2}$ and square-roots' },
+          { id: 'fcp1-4', code: 'A1', desc: '(b) Selects negative root using $x \\le 2$: $f^{-1}(x) = 2 - \\sqrt{\\dfrac{x - 3}{2}}$' },
+          { id: 'fcp1-5', code: 'B1', desc: '(b) Domain of $f^{-1}$: $x \\ge 3$' }
+        ]
+      },
+      {
+        id: 'FCP2', total: 6, calc: 'No Calc',
+        prompt: 'The functions $g$ and $h$ are defined by:<br>$$g(x) = 3x - 4 \\text{ for } x \\ge 0 \\qquad \\text{and} \\qquad h(x) = x^2 + 2 \\text{ for } x \\in \\mathbb{R}$$<br>(a) Find the range of the composite function $hg(x)$. [3]<br>(b) Explain why $gh(x)$ exists for all $x \\in \\mathbb{R}$, and solve $gh(x) = 14$. [3]',
+        marks: [
+          { id: 'fcp2-1', code: 'M1', desc: '(a) Forms $hg(x) = (3x - 4)^2 + 2$ for $x \\ge 0$ (or feeds $u = g(x) \\ge -4$ into $u^2 + 2$)' },
+          { id: 'fcp2-2', code: 'M1', desc: '(a) Spots that vertex $x = \\frac{4}{3}$ (where $u = 0$) lies inside $x \\ge 0$ (avoids plugging in only $x = 0$!)' },
+          { id: 'fcp2-3', code: 'A1', desc: '(a) Range of $hg$: $hg(x) \\ge 2$' },
+          { id: 'fcp2-4', code: 'B1', desc: '(b) $\\text{Range}(h) = [2, \\infty) \\subseteq [0, \\infty) = \\text{Dom}(g)$, so $gh(x)$ is valid for all $x \\in \\mathbb{R}$' },
+          { id: 'fcp2-5', code: 'M1', desc: '(b) Sets $3(x^2 + 2) - 4 = 14 \\implies 3x^2 = 12 \\implies x^2 = 4$' },
+          { id: 'fcp2-6', code: 'A1', desc: '(b) Both solutions $x = -2$ and $x = 2$' }
+        ]
+      },
+      {
+        id: 'FCP3', total: 5, calc: 'No Calc',
+        prompt: '(a) Sketch the graph of $y = |x^2 - 6x + 8|$, clearly labelling all intercepts with the coordinate axes and the coordinates of the local maximum. [3]<br>(b) Write down the value(s) or set of values of $k$ for which $|x^2 - 6x + 8| = k$ has:<br>&nbsp;&nbsp;(i) exactly 3 distinct real solutions; [1]<br>&nbsp;&nbsp;(ii) exactly 2 distinct real solutions. [1]',
+        marks: [
+          { id: 'fcp3-1', code: 'B1', desc: '(a) Reflected W-shaped modulus curve on/above the $x$-axis with sharp cusps at $x = 2$ and $x = 4$' },
+          { id: 'fcp3-2', code: 'B1', desc: '(a) Axis intercepts labelled at $(2, 0)$, $(4, 0)$, and $(0, 8)$' },
+          { id: 'fcp3-3', code: 'B1', desc: '(a) Reflected local maximum labelled at $(3, 1)$' },
+          { id: 'fcp3-4', code: 'B1', desc: '(b)(i) $k = 1$' },
+          { id: 'fcp3-5', code: 'B1', desc: '(b)(ii) $k = 0 \\text{ or } k > 1$ (must include $k = 0$ as well as $k > 1$!)' }
+        ]
+      },
+      {
+        id: 'FCP4', total: 6, calc: 'ClassWiz',
+        prompt: '(a) On the same axes, sketch the graphs of $y = |3x - 6|$ and $y = x + 2$, labelling the vertex and $y$-intercept of each graph. [2]<br>(b) Find the $x$-coordinates of the points of intersection of the two graphs, and hence solve the inequality $|3x - 6| \\ge x + 2$. [4]',
+        marks: [
+          { id: 'fcp4-1', code: 'B1', desc: '(a) V-shaped graph of $y = |3x - 6|$ with vertex $(2, 0)$ and $y$-intercept $(0, 6)$' },
+          { id: 'fcp4-2', code: 'B1', desc: '(a) Straight line $y = x + 2$ with $y$-intercept $(0, 2)$ and $x$-intercept $(-2, 0)$ cutting both V-branches' },
+          { id: 'fcp4-3', code: 'M1', desc: '(b) Sets up both branch equations $-(3x - 6) = x + 2$ and $3x - 6 = x + 2$ (or squares noting $x + 2 \\ge 0$)' },
+          { id: 'fcp4-4', code: 'A1', desc: '(b) Intersection values $x = 1$ and $x = 4$' },
+          { id: 'fcp4-5', code: 'M1', desc: '(b) Selects the two outer regions where the V-graph lies on or above the line' },
+          { id: 'fcp4-6', code: 'A1', desc: '(b) Complete solution: $x \\le 1 \\text{ or } x \\ge 4$' }
+        ]
+      }
+    ];
+
+    /* ==================== PROGRESS & ANSWER HELPERS ==================== */
+    function getCPMarksObj() {
+      return (state.checkpointFunctions && state.checkpointFunctions.marks) || {};
+    }
+
+    function getLessonStats(lessonId) {
+      const qs = QUESTIONS.filter(q => q.skill === lessonId);
+      const nailed = qs.filter(q => state.questions[q.id] === 'nailed').length;
+      const stuck = qs.filter(q => state.questions[q.id] === 'stuck').length;
+      const lesson = LESSONS.find(l => l.id === lessonId);
+      const coreVid = lesson.videos.find(v => v.core);
+      const coreWatched = !!(coreVid && state.videosWatched[coreVid.id]);
+      const skillTicked = !!state.skills[lessonId];
+      const isComplete = skillTicked || nailed === qs.length;
+      return { nailed, total: qs.length, stuck, coreWatched, skillTicked, isComplete };
+    }
+
+    function parseFracOrNum(s) {
+      const clean = s.replace(/\s+/g, '').replace('−', '-');
+      if (/^-?\d+\/-?\d+$/.test(clean)) {
+        const [n, d] = clean.split('/').map(Number);
+        return d === 0 ? NaN : n / d;
+      }
+      return Number(clean);
+    }
+
+    function normalizeInterval(s) {
+      return s.toLowerCase()
+        .replace(/[fgh]\s*\(\s*x\s*\)/g, 'y')
+        .replace(/≤/g, '<=').replace(/≥/g, '>=')
+        .replace(/−/g, '-').replace(/,/g, 'or')
+        .replace(/∪/g, 'or').replace(/\s+/g, '');
+    }
+
+    function checkAnswerValue(type, expected, raw) {
+      if (!raw || !raw.trim()) return false;
+      if (type === 'num') {
+        const cleaned = raw.replace(/^[a-z]\s*=\s*/i, '').trim();
+        const v = parseFracOrNum(cleaned);
+        return !isNaN(v) && expected.some(e => Math.abs(v - e) < 1e-6);
+      }
+      if (type === 'set') {
+        const parts = raw.split(/[,;]+|\band\b|\bor\b/i).map(p => p.replace(/^[a-z]\s*=\s*/i, '').trim()).filter(Boolean);
+        const nums = parts.map(parseFracOrNum);
+        if (nums.length !== expected.length || nums.some(isNaN)) return false;
+        const expNums = expected.map(Number).sort((a, b) => a - b);
+        nums.sort((a, b) => a - b);
+        return nums.every((n, i) => Math.abs(n - expNums[i]) < 1e-6);
+      }
+      if (type === 'interval') {
+        const norm = normalizeInterval(raw);
+        return expected.some(e => norm === normalizeInterval(e));
+      }
+      return false;
+    }
+
+    function insertSym(inputId, sym) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const start = el.selectionStart || el.value.length;
+      const end = el.selectionEnd || el.value.length;
+      el.value = el.value.slice(0, start) + sym + el.value.slice(end);
+      el.focus();
+      el.setSelectionRange(start + sym.length, start + sym.length);
+      updatePreview(inputId);
+    }
+
+    function updatePreview(inputId) {
+      const el = document.getElementById(inputId);
+      const prev = document.getElementById(inputId + '-preview');
+      if (!el || !prev) return;
+      const val = el.value.trim();
+      if (!val) { prev.innerHTML = '<span class="text-slate-400">Live preview appears here...</span>'; return; }
+      const tex = val.replace(/<=/g, '\\le ').replace(/>=/g, '\\ge ').replace(/!=/g, '\\ne ').replace(/\bor\b/gi, '\\text{ or }');
+      try { katex.render(tex, prev, { throwOnError: false }); }
+      catch (e) { prev.textContent = val; }
+    }
+
+    function renderMath(el) {
+      if (window.renderMathInElement) {
+        renderMathInElement(el || document.body, {
+          delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+          throwOnError: false
+        });
+      }
+    }
+
+    /* ==================== RENDER TOP TABS & HEADER COUNTS ==================== */
+    function renderTabsAndCounts() {
+      let totalNailed = 0;
+      QUESTIONS.forEach(q => { if (state.questions[q.id] === 'nailed') totalNailed++; });
+      const lessonsDone = LESSONS.filter(l => getLessonStats(l.id).isComplete).length;
+      const cpMarks = Object.values(getCPMarksObj()).filter(Boolean).length;
+
+      document.getElementById('header-lessons-pill').textContent = `${lessonsDone}/5 Lessons`;
+      document.getElementById('header-nailed-pill').textContent = `${totalNailed}/${QUESTIONS.length} Nailed`;
+
+      const bar = document.getElementById('lesson-tabs-bar');
+      const lessonBtns = LESSONS.map(l => {
+        const st = getLessonStats(l.id);
+        const isActive = activeStage === l.id;
+        const cls = isActive ? 'lesson-tab lesson-tab-active' : (st.isComplete ? 'lesson-tab lesson-tab-done' : 'lesson-tab lesson-tab-idle');
+        const numBadge = (!isActive && st.isComplete) ? '&#10003;' : l.num;
+        return `
+          <button onclick="switchLesson('${l.id}', true)" class="${cls}">
+            <span class="tab-num shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold">${numBadge}</span>
+            <span class="min-w-0">
+              <span class="block text-xs font-bold leading-tight truncate">${l.shortTitle}</span>
+              <span class="tab-sub block text-[10px] leading-tight mt-0.5 truncate">${l.estTime} &middot; ${st.nailed}/${st.total} Qs</span>
+            </span>
+          </button>`;
+      }).join('');
+
+      const revActive = activeStage === 'review';
+      const revBtn = `
+        <button onclick="switchLesson('review', true)" class="${revActive ? 'lesson-tab lesson-tab-active' : 'lesson-tab lesson-tab-idle'}">
+          <span class="tab-num shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold">&#9733;</span>
+          <span class="min-w-0">
+            <span class="block text-xs font-bold leading-tight truncate">Mixed &amp; Check</span>
+            <span class="tab-sub block text-[10px] leading-tight mt-0.5 truncate">Shuffle &middot; ${cpMarks}/22m</span>
+          </span>
+        </button>`;
+
+      bar.innerHTML = lessonBtns + revBtn;
+    }
+
+    /* ==================== QUESTION CARD BUILDER (SHARED BY LESSON & MIXED BANK) ==================== */
+    function buildQuestionCard(q, context) {
+      const st = state.questions[q.id] || null;
+      const rLvl = rescueLevel[q.id] || 0;
+      const tierColors = {
+        Bridge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Exam: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        Stretch: 'bg-amber-50 text-amber-800 border-amber-200'
+      };
+      const calcBadge = q.calc === 'No Calc'
+        ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">No Calc (Exact)</span>'
+        : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">ClassWiz Check Allowed</span>';
+
+      const statusBtn = (val, label, activeCls) => `
+        <button onclick="setQStatus('${q.id}','${val}','${context}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${st === val ? activeCls : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}">${label}</button>`;
+
+      const inputId = `inp-${context}-${q.id}`;
+      const fbId = `fb-${context}-${q.id}`;
+      const ladderLabels = ['1. Starting Nudge', '2. Key Method / Setup', '3. Halfway Check', '4. Full M1/A1/B1 Mark Scheme'];
+      const rerenderFn = context === 'lesson' ? 'renderActiveLesson()' : 'renderMixedPractice()';
+      const displayTitle = context === 'lesson' ? `${q.label}` : (examMode ? q.id : `${q.label} (${q.id})`);
+
+      return `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-sm text-slate-900">${displayTitle}</span>
+              ${(context === 'mixed' && !examMode) ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${q.skillName}</span>` : ''}
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${tierColors[q.tier]}">${q.tier}</span>
+              ${calcBadge}
+              <span class="text-xs font-semibold text-slate-500">[${q.marks} marks]</span>
+            </div>
+            <button onclick="resetQuestion('${q.id}','${context}')" class="text-xs text-slate-400 hover:text-slate-700">Reset</button>
+          </div>
+
+          <div class="text-sm text-slate-900 leading-relaxed">${q.prompt}</div>
+
+          ${q.mode === 'auto' ? `
+            <div class="space-y-2 bg-slate-50/70 border border-slate-200 rounded-xl p-3.5">
+              <div class="flex flex-wrap gap-1">
+                ${['<', '>', '<=', '>=', '=', '/', 'f(x)', ' or '].map(s => `<button type="button" onclick="insertSym('${inputId}','${s}')" class="px-2 py-0.5 text-xs font-mono bg-white border border-slate-300 rounded hover:bg-slate-100">${s.trim() || 'or'}</button>`).join('')}
+              </div>
+              <div class="flex gap-2">
+                <input id="${inputId}" oninput="updatePreview('${inputId}')" type="text" placeholder="Type answer to auto-check..." class="flex-1 text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                <button onclick="checkPracticeAuto('${q.id}','${context}')" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Check</button>
+              </div>
+              <div id="${inputId}-preview" class="text-xs px-2 py-1 bg-white border border-slate-200 rounded-lg min-h-[26px] flex items-center text-slate-600"><span class="text-slate-400">Live preview appears here...</span></div>
+              <div id="${fbId}" class="text-xs"></div>
+            </div>
+          ` : `
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600">
+              <strong>Self-Marked Paper Working:</strong> Write your full working &amp; sketch on paper, then reveal Step 4 of the Rescue Ladder below to check your <strong>M1 / A1 / B1</strong> marks.
+            </div>
+          `}
+
+          <!-- 4-Step Rescue Ladder -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-slate-500">4-Step Rescue Ladder:</span>
+              ${rLvl < 4 ? `<button onclick="rescueLevel['${q.id}']=${rLvl + 1}; ${rerenderFn};" class="px-3 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold">Reveal ${ladderLabels[rLvl]}</button>` : ''}
+              ${rLvl < 4 ? `<button onclick="rescueLevel['${q.id}']=4; ${rerenderFn};" class="px-2.5 py-1 rounded-lg text-xs text-slate-500 hover:text-slate-800 underline">Jump to Mark Scheme</button>` : ''}
+            </div>
+            ${rLvl > 0 ? `
+              <div class="space-y-1.5">
+                ${q.rescue.slice(0, rLvl).map((txt, idx) => `
+                  <div class="rounded-xl p-3 text-xs leading-relaxed ${idx === 3 ? 'bg-emerald-50/70 border border-emerald-200 text-slate-800' : 'bg-amber-50/50 border border-amber-200 text-slate-700'}">
+                    <div class="font-bold mb-0.5 ${idx === 3 ? 'text-emerald-800' : 'text-amber-900'}">${ladderLabels[idx]}</div>
+                    <div>${txt}</div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Status Toggle Row -->
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs text-slate-400">How did that feel? (Click again to clear)</span>
+            <div class="flex flex-wrap gap-1.5">
+              ${statusBtn('nailed', '&#10003; Nailed it', 'bg-emerald-100 border-emerald-400 text-emerald-900')}
+              ${statusBtn('hint', 'Needed a hint', 'bg-amber-100 border-amber-400 text-amber-900')}
+              ${statusBtn('stuck', 'Stuck', 'bg-rose-100 border-rose-400 text-rose-900')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    /* ==================== RENDER ACTIVE MINI-LESSON (LESSONS 1 TO 5) ==================== */
+    function renderActiveLesson() {
+      const lesson = LESSONS.find(l => l.id === activeStage);
+      if (!lesson) return;
+
+      const st = getLessonStats(lesson.id);
+      const coreVid = lesson.videos.find(v => v.core);
+      const extraVids = lesson.videos.filter(v => !v.core);
+      const anyExtraWatched = extraVids.some(v => !!state.videosWatched[v.id]);
+      const extrasOpen = openExtras[lesson.id] !== undefined ? openExtras[lesson.id] : anyExtraWatched;
+
+      // Spot the trap state
+      const chosenTrap = state.trapsChecked[lesson.id];
+      const trapAnswered = chosenTrap !== undefined && chosenTrap !== null;
+
+      // Guided I Do / You Do state
+      const p = lesson.guided;
+      const shownSteps = guidedSteps[p.id] || 0;
+      const ydId = 'yd-' + p.id;
+      const ydDone = !!state.youdoDone[p.id];
+
+      // Lesson Practice questions
+      const lessonQs = QUESTIONS.filter(q => q.skill === lesson.id);
+
+      // Previous / Next navigation
+      const prevLesson = LESSONS.find(l => l.num === lesson.num - 1);
+      const nextLesson = LESSONS.find(l => l.num === lesson.num + 1);
+
+      const container = document.getElementById('view-lesson');
+      container.innerHTML = `
+        <!-- 1. Lesson Header & IGCSE Bridge Notes -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-indigo-100 text-indigo-800">Mini-Lesson ${lesson.num} of 5</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">&#9201; ${lesson.estTime}</span>
+                ${st.isComplete ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">&#10003; Lesson Complete</span>' : ''}
+              </div>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">${lesson.title}</h2>
+            </div>
+            <label class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border cursor-pointer transition ${st.skillTicked ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'}">
+              <input type="checkbox" ${st.skillTicked ? 'checked' : ''} onchange="toggleSkill('${lesson.id}')" class="h-4 w-4 rounded border-slate-300 text-emerald-600" />
+              <span class="text-xs font-semibold">${st.skillTicked ? 'Skill Confident ✓' : 'Tick when skill clicks'}</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Your IGCSE Starting Point</div>
+              <p class="text-slate-700 leading-relaxed">${lesson.igcse}</p>
+            </div>
+            <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-indigo-700 mb-1">The New Step (Additional Maths)</div>
+              <p class="text-slate-800 leading-relaxed">${lesson.newStep}</p>
+            </div>
+          </div>
+
+          ${lesson.svg ? `<div>${lesson.svg}</div>` : ''}
+        </div>
+
+        <!-- 2. Watch: 1 Core Video + Optional Extras (with Exact Durations) -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wide text-indigo-700">Step 1 &middot; Watch</span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">Short Video Lesson</h3>
+            </div>
+            <span class="text-xs text-slate-500">1 short core watch &middot; extras optional</span>
+          </div>
+
+          <!-- Recommended Core Video -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-indigo-50/60 border-2 border-indigo-200 rounded-xl p-3.5">
+            <label class="flex items-start sm:items-center gap-3 cursor-pointer flex-1">
+              <input type="checkbox" ${state.videosWatched[coreVid.id] ? 'checked' : ''} onchange="toggleVideo('${coreVid.id}')" class="mt-0.5 sm:mt-0 h-4 w-4 rounded border-indigo-300 text-indigo-600" />
+              <div class="space-y-0.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-indigo-600 text-white">Start Here &middot; Core Watch</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-indigo-200 text-indigo-800">&#9201; ${coreVid.duration}</span>
+                  <span class="text-xs font-bold text-indigo-800">${coreVid.channel}</span>
+                </div>
+                <div class="text-xs sm:text-sm font-medium ${state.videosWatched[coreVid.id] ? 'line-through text-slate-400' : 'text-slate-900'}">${coreVid.title}</div>
+              </div>
+            </label>
+            <a href="${coreVid.url}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold text-center shadow-sm transition">
+              Watch (${coreVid.duration}) &#8599;
+            </a>
+          </div>
+
+          <!-- Collapsible Optional Extra Videos -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <button type="button" onclick="openExtras['${lesson.id}'] = !${extrasOpen}; renderActiveLesson();" class="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left text-xs font-semibold text-slate-600 transition">
+              <span>Need another explanation or extra examples? (${extraVids.length} optional videos)</span>
+              <span class="text-indigo-600">${extrasOpen ? 'Hide ▲' : 'Show optional videos ▼'}</span>
+            </button>
+            ${extrasOpen ? `
+              <div class="p-3 space-y-2 bg-white border-t border-slate-100">
+                ${extraVids.map(v => `
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-slate-50/70 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs">
+                    <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+                      <input type="checkbox" ${state.videosWatched[v.id] ? 'checked' : ''} onchange="toggleVideo('${v.id}')" class="h-4 w-4 rounded border-slate-300 text-indigo-600" />
+                      <span>
+                        <span class="inline-block px-1.5 py-0.5 mr-1 rounded bg-slate-200/80 text-slate-700 font-semibold text-[11px]">&#9201; ${v.duration}</span>
+                        <span class="font-bold text-slate-700">${v.channel}:</span>
+                        <span class="${state.videosWatched[v.id] ? 'line-through text-slate-400' : 'text-slate-800'}">${v.title}</span>
+                      </span>
+                    </label>
+                    <a href="${v.url}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-300 hover:text-indigo-700 font-semibold text-slate-700 text-center transition">
+                      Watch (${v.duration}) &#8599;
+                    </a>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- 3. Interactive "Spot the Trap" Micro-Check -->
+        <div class="bg-rose-50/60 border border-rose-200 rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold uppercase tracking-wide text-rose-800">&#9888;&#65039; Common Exam Trap &amp; 10-Second Quick-Check</div>
+            ${trapAnswered ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">&#10003; Checked</span>' : '<span class="text-[11px] text-rose-700 font-medium">Tap an answer to check</span>'}
+          </div>
+          <p class="text-xs text-rose-950 leading-relaxed"><strong>Key Rule:</strong> ${lesson.trap.warning}</p>
+          <div class="bg-white border border-rose-200/90 rounded-xl p-3.5 space-y-2.5">
+            <div class="text-xs sm:text-sm font-semibold text-slate-900">${lesson.trap.question}</div>
+            <div class="grid grid-cols-1 ${lesson.trap.options.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-2">
+              ${lesson.trap.options.map((opt, idx) => {
+                const isChosen = chosenTrap === idx;
+                let btnCls = 'bg-slate-50 hover:bg-indigo-50 border-slate-200 text-slate-800';
+                if (trapAnswered) {
+                  if (opt.correct) btnCls = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold';
+                  else if (isChosen) btnCls = 'bg-rose-50 border-rose-400 text-rose-900';
+                  else btnCls = 'bg-slate-50 border-slate-200 text-slate-400';
+                }
+                return `<button type="button" onclick="answerTrap('${lesson.id}', ${idx})" class="text-left px-3 py-2 rounded-lg border text-xs transition ${btnCls}">${opt.correct && trapAnswered ? '&#10003; ' : ''}${opt.label}</button>`;
+              }).join('')}
+            </div>
+            ${trapAnswered ? `
+              <div class="rounded-lg p-2.5 text-xs leading-relaxed ${lesson.trap.options[chosenTrap].correct ? 'bg-emerald-50 text-emerald-950 border border-emerald-200' : 'bg-amber-50 text-amber-950 border border-amber-200'}">
+                <strong>${lesson.trap.options[chosenTrap].correct ? 'Spot on!' : 'Careful — that is the classic trap!'}</strong> ${lesson.trap.explanation}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- 4. Guided "I Do / You Do" Pair for This Lesson -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wide text-indigo-700">Step 2 &middot; Guided Example</span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">Walk Through "I Do", Then Try "You Do"</h3>
+            </div>
+            ${ydDone ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">&#10003; Twin Problem Solved</span>' : '<span class="text-xs text-slate-500">Reveal one step at a time</span>'}
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+            <!-- I Do -->
+            <div class="p-5 space-y-3">
+              <div class="inline-block text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">I Do (Worked Example)</div>
+              <p class="text-sm font-medium text-slate-900">${p.idoQ}</p>
+              <div class="space-y-2">
+                ${p.idoSteps.slice(0, shownSteps).map((stObj, idx) => `
+                  <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">
+                    <div class="font-semibold text-slate-900">Step ${idx + 1}: ${stObj.math}</div>
+                    <div class="text-indigo-700"><em>Why?</em> ${stObj.why}</div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                ${shownSteps < p.idoSteps.length ? `<button onclick="guidedSteps['${p.id}']=${shownSteps + 1}; renderActiveLesson();" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Reveal Step ${shownSteps + 1} / ${p.idoSteps.length}</button>` : ''}
+                ${shownSteps < p.idoSteps.length ? `<button onclick="guidedSteps['${p.id}']=${p.idoSteps.length}; renderActiveLesson();" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-600 hover:bg-slate-50">Show All</button>` : ''}
+                ${shownSteps > 0 ? `<button onclick="guidedSteps['${p.id}']=0; renderActiveLesson();" class="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-slate-700">Reset Steps</button>` : ''}
+              </div>
+            </div>
+
+            <!-- You Do -->
+            <div class="p-5 space-y-3 bg-slate-50/30">
+              <div class="inline-block text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">You Do (Twin Problem)</div>
+              <p class="text-sm font-medium text-slate-900">${p.youdoQ}</p>
+              <div class="space-y-2">
+                <div class="flex flex-wrap gap-1">
+                  ${['<', '>', '<=', '>=', '/', 'f(x)', ' or '].map(s => `<button type="button" onclick="insertSym('${ydId}','${s}')" class="px-2 py-0.5 text-xs font-mono bg-white border border-slate-300 rounded hover:bg-slate-100">${s.trim() || 'or'}</button>`).join('')}
+                </div>
+                <div class="flex gap-2">
+                  <input id="${ydId}" oninput="updatePreview('${ydId}')" type="text" placeholder="Type your answer..." class="flex-1 text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                  <button onclick="checkGuided('${lesson.id}')" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Check</button>
+                </div>
+                <div id="${ydId}-preview" class="text-xs px-2 py-1 bg-white border border-slate-200 rounded-lg min-h-[28px] flex items-center text-slate-600"><span class="text-slate-400">Live preview appears here...</span></div>
+                <div id="${ydId}-feedback" class="text-xs">${ydDone ? '<span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">&#10003; Solved earlier — nice work!</span>' : ''}</div>
+                <div class="flex gap-3 text-xs pt-1">
+                  <button onclick="document.getElementById('${ydId}-hint').classList.toggle('hidden')" class="text-amber-700 hover:underline font-medium">Need a hint?</button>
+                  <button onclick="document.getElementById('${ydId}-ans').classList.toggle('hidden')" class="text-slate-500 hover:underline">Reveal answer</button>
+                </div>
+                <div id="${ydId}-hint" class="hidden bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-xs text-amber-900">${p.youdoHint}</div>
+                <div id="${ydId}-ans" class="hidden bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 text-xs text-emerald-900"><strong>Answer:</strong> ${p.youdoDisplay}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Lesson Practice (4 Progressive Questions: Bridge -> Exam -> Stretch) -->
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wide text-indigo-700">Step 3 &middot; Lesson ${lesson.num} Practice</span>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">Practise This Skill (${st.nailed} of ${st.total} Nailed)</h3>
+              <p class="text-xs text-slate-500">Ramps smoothly from Bridge warm-up to Exam standard and 1 Stretch challenge.</p>
+            </div>
+            <button onclick="jumpToAIForLesson('${lesson.id}')" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-semibold transition">
+              &#10024; Generate More Lesson ${lesson.num} Qs &rarr;
+            </button>
+          </div>
+          <div class="space-y-4">
+            ${lessonQs.map(q => buildQuestionCard(q, 'lesson')).join('')}
+          </div>
+        </div>
+
+        <!-- 6. Lesson Milestone & Natural Pause Cue -->
+        <div class="rounded-2xl p-5 shadow-md text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${st.isComplete ? 'bg-emerald-600' : 'bg-indigo-600'}">
+          <div class="space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider ${st.isComplete ? 'text-emerald-100' : 'text-indigo-200'}">
+              ${st.isComplete ? `&#127881; Lesson ${lesson.num} Complete &middot; Great Stopping Point!` : `End of Lesson ${lesson.num} of 5 &middot; ${st.nailed}/${st.total} Practice Qs Nailed`}
+            </div>
+            <h3 class="text-base sm:text-lg font-bold">
+              ${st.isComplete
+                ? 'Nice work! Take a well-earned break here, or move on whenever you feel ready.'
+                : 'Natural pause point — tick the skill above once it clicks, or take a break anytime.'}
+            </h3>
+            <p class="text-xs ${st.isComplete ? 'text-emerald-50' : 'text-indigo-100'}">
+              ${nextLesson
+                ? `Up next when you return: ${nextLesson.title} (${nextLesson.estTime}).`
+                : 'Up next: Stage 6 Mixed Exam Shuffle, AI Prompt Generator &amp; the untimed 22-mark Mini Checkpoint.'}
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            ${prevLesson ? `
+              <button onclick="switchLesson('${prevLesson.id}', true)" class="px-3.5 py-2.5 rounded-xl bg-black/15 hover:bg-black/25 text-white text-xs font-semibold transition">
+                &larr; Lesson ${prevLesson.num}
+              </button>` : ''}
+            ${nextLesson ? `
+              <button onclick="switchLesson('${nextLesson.id}', true)" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 ${st.isComplete ? 'text-emerald-800' : 'text-indigo-700'} text-xs sm:text-sm font-bold shadow-sm transition">
+                Continue to Lesson ${nextLesson.num}: ${nextLesson.shortTitle} &rarr;
+              </button>` : `
+              <button onclick="switchLesson('review', true)" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 ${st.isComplete ? 'text-emerald-800' : 'text-indigo-700'} text-xs sm:text-sm font-bold shadow-sm transition">
+                Go to Mixed Review &amp; Checkpoint &rarr;
+              </button>`}
+          </div>
+        </div>
+      `;
+
+      renderMath(container);
+    }
+
+    /* ==================== INTERACTION HANDLERS ==================== */
+    function toggleSkill(id) {
+      state.skills[id] = !state.skills[id];
+      saveState();
+      renderTabsAndCounts();
+      if (activeStage !== 'review') renderActiveLesson();
+    }
+
+    function toggleVideo(id) {
+      state.videosWatched[id] = !state.videosWatched[id];
+      saveState();
+      if (activeStage !== 'review') renderActiveLesson();
+    }
+
+    function answerTrap(lessonId, choiceIdx) {
+      state.trapsChecked[lessonId] = choiceIdx;
+      saveState();
+      renderActiveLesson();
+    }
+
+    function checkGuided(lessonId) {
+      const lesson = LESSONS.find(l => l.id === lessonId);
+      const p = lesson.guided;
+      const val = document.getElementById('yd-' + p.id).value;
+      const fb = document.getElementById('yd-' + p.id + '-feedback');
+      const ok = checkAnswerValue(p.youdoType, p.youdoAns, val);
+      if (ok) {
+        state.youdoDone[p.id] = true;
+        saveState();
+        fb.innerHTML = '<span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">&#10003; Spot on! Ready for the 4 practice questions below.</span>';
+      } else {
+        fb.innerHTML = '<span class="inline-block px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Not quite yet &mdash; check your sketch/vertex/signs, or try the hint.</span>';
+      }
+    }
+
+    function setQStatus(qid, status, context) {
+      state.questions[qid] = (state.questions[qid] === status) ? null : status;
+      saveState();
+      renderTabsAndCounts();
+      if (context === 'lesson') renderActiveLesson();
+      else renderMixedPractice();
+    }
+
+    function resetQuestion(qid, context) {
+      rescueLevel[qid] = 0;
+      const inp = document.getElementById(`inp-${context}-${qid}`);
+      if (inp) inp.value = '';
+      if (context === 'lesson') renderActiveLesson();
+      else renderMixedPractice();
+    }
+
+    function checkPracticeAuto(qid, context) {
+      const q = QUESTIONS.find(x => x.id === qid);
+      const val = document.getElementById(`inp-${context}-${qid}`).value;
+      const fb = document.getElementById(`fb-${context}-${qid}`);
+      const ok = checkAnswerValue(q.ansType, q.ans, val);
+      if (ok) {
+        fb.innerHTML = '<span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">&#10003; Correct! Click "Nailed it" below to log your progress.</span>';
+      } else {
+        fb.innerHTML = '<span class="inline-block px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Not quite &mdash; check your sketch, vertex or extraneous roots, or open Step 1 of the Rescue Ladder.</span>';
+      }
+    }
+
+    /* ==================== RENDER STAGE 6: MIXED PRACTICE BANK ==================== */
+    function getFilteredMixedQuestions() {
+      const fSkill = document.getElementById('filter-skill').value;
+      const fTier = document.getElementById('filter-tier').value;
+      const fCalc = document.getElementById('filter-calc').value;
+      const fStatus = document.getElementById('filter-status').value;
+
+      let list = examMode ? shuffledOrder.map(id => QUESTIONS.find(q => q.id === id)) : [...QUESTIONS];
+      return list.filter(q => {
+        if (fSkill !== 'all' && q.skill !== fSkill) return false;
+        if (fTier !== 'all' && q.tier !== fTier) return false;
+        if (fCalc !== 'all' && q.calc !== fCalc) return false;
+        const st = state.questions[q.id] || null;
+        if (fStatus === 'not-nailed' && st === 'nailed') return false;
+        if (fStatus === 'stuck' && st !== 'stuck') return false;
+        return true;
+      });
+    }
+
+    function toggleExamMode() {
+      examMode = !examMode;
+      if (examMode) {
+        shuffledOrder = QUESTIONS.map(q => q.id).sort(() => Math.random() - 0.5);
+        if (viewMode === 'compact') setViewMode('focus', true);
+      }
+      const btn = document.getElementById('btn-exam-mode');
+      btn.textContent = examMode ? '🎲 Exam Shuffle: ON' : '🎲 Exam Shuffle: OFF';
+      btn.className = examMode
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-indigo-300 bg-indigo-50 text-indigo-700 transition'
+        : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition';
+      focusIndex = 0;
+      renderMixedPractice();
+    }
+
+    function setViewMode(m, skipRender) {
+      viewMode = m;
+      ['focus', 'expanded', 'compact'].forEach(v => {
+        const el = document.getElementById('view-mode-' + v);
+        if (el) el.className = 'px-2.5 py-1 rounded-md font-semibold ' + (v === m ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600');
+      });
+      if (!skipRender) renderMixedPractice();
+    }
+
+    function renderMixedPractice() {
+      const list = getFilteredMixedQuestions();
+      document.getElementById('practice-count-label').textContent = `Showing ${list.length} of ${QUESTIONS.length} questions`;
+      const container = document.getElementById('mixed-practice-container');
+
+      if (!list.length) {
+        container.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">No questions match those filters. Try resetting a filter above!</div>';
+        return;
+      }
+
+      if (viewMode === 'focus') {
+        if (focusIndex >= list.length) focusIndex = 0;
+        const q = list[focusIndex];
+        container.innerHTML = `
+          <div class="flex items-center justify-between bg-slate-100 rounded-xl px-4 py-2 text-xs font-semibold text-slate-700">
+            <button onclick="focusIndex = (focusIndex - 1 + ${list.length}) % ${list.length}; renderMixedPractice();" class="px-3 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50">&larr; Previous</button>
+            <span>Question ${focusIndex + 1} of ${list.length} (${examMode ? q.id : q.label})</span>
+            <button onclick="focusIndex = (focusIndex + 1) % ${list.length}; renderMixedPractice();" class="px-3 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50">Next &rarr;</button>
+          </div>
+          ${buildQuestionCard(q, 'mixed')}`;
+      } else if (viewMode === 'compact') {
+        container.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100 overflow-hidden shadow-sm">
+            ${list.map((q, idx) => {
+              const st = state.questions[q.id];
+              const badge = st === 'nailed' ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">Nailed</span>'
+                : st === 'hint' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">Hint</span>'
+                : st === 'stuck' ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-semibold">Stuck</span>'
+                : '<span class="text-[11px] text-slate-400">Not tried</span>';
+              return `
+                <div onclick="focusIndex=${idx}; setViewMode('focus');" class="px-4 py-3 hover:bg-slate-50 cursor-pointer flex items-center justify-between gap-3 text-xs">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="font-bold text-slate-900 shrink-0">${examMode ? q.id : q.label}</span>
+                    ${!examMode ? `<span class="text-slate-500 shrink-0">${q.skillName}</span>` : ''}
+                    <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${q.tier}</span>
+                    <span class="text-slate-700 truncate">${q.prompt.replace(/<[^>]+>/g, ' ')}</span>
+                  </div>
+                  <div class="shrink-0 flex items-center gap-2">${badge}<span class="text-indigo-600 font-semibold">Open &rarr;</span></div>
+                </div>`;
+            }).join('')}
+          </div>`;
+      } else {
+        container.innerHTML = list.map(q => buildQuestionCard(q, 'mixed')).join('');
+      }
+      renderMath(container);
+    }
+
+    /* ==================== AI EXTRA PRACTICE PROMPT GENERATOR ==================== */
+    function selectAllAILessons() {
+      document.querySelectorAll('#ai-skill-checks input[type="checkbox"]').forEach(b => { b.checked = true; });
+      updateAIPrompt();
+    }
+
+    function autoFillWeakTopics() {
+      const weakSet = new Set();
+      QUESTIONS.forEach(q => {
+        const st = state.questions[q.id];
+        if (st === 'stuck' || st === 'hint') weakSet.add(q.skill);
+      });
+      LESSONS.forEach(l => {
+        if (!getLessonStats(l.id).isComplete) weakSet.add(l.id);
+      });
+      const boxes = document.querySelectorAll('#ai-skill-checks input[type="checkbox"]');
+      boxes.forEach(b => {
+        b.checked = weakSet.size ? weakSet.has(b.dataset.sid) : true;
+      });
+      updateAIPrompt();
+      showToast('Auto-filled using your Stuck/Hint questions & incomplete lessons!');
+    }
+
+    function updateAIPrompt() {
+      const selected = Array.from(document.querySelectorAll('#ai-skill-checks input:checked')).map(b => b.value);
+      const topicsText = selected.length ? selected.join('; ') : 'Functions & Modulus (all 5 sub-topics)';
+      const tier = document.getElementById('ai-tier').value;
+      const calc = document.getElementById('ai-calc').value;
+      const count = document.getElementById('ai-count').value;
+      const mode = document.getElementById('ai-mode').value;
+
+      const modeInstructions = mode === 'tutor'
+        ? 'Give me ONE question at a time. Wait for my working before giving feedback. If I get stuck, offer one short hint at a time instead of spoiling the full solution.'
+        : `Give me all ${count} questions first as a mini worksheet, WITHOUT any answers or mark schemes. Only reveal the M1/A1/B1 mark scheme when I ask for it.`;
+
+      const prompt = [
+        'Act as a rigorous Additional Maths examiner and supportive tutor helping a strong IGCSE Extended Maths student prepare for IB AA HL.',
+        '',
+        `Create ${count} fresh, original exam-style questions on: ${topicsText}.`,
+        `- Difficulty: ${tier}`,
+        `- Calculator Policy: ${calc}. Clearly label every question [No Calc - Exact] or [ClassWiz Check Allowed].`,
+        '- Required Methods: Enforce the "Sketch First" method for restricted-domain ranges (checking interior turning points), inverse reflections in y = x, modulus graphs y = |f(x)|, and modulus equations/inequalities (explicitly checking and rejecting extraneous roots). Require exact fractions/surds unless stated otherwise.',
+        '- Mark Scheme Style: Additional Maths style (M1 / A1 / B1) showing exact mark allocations.',
+        `- Delivery Mode: ${modeInstructions}`,
+        '',
+        'CRITICAL VERIFICATION RULE: Before replying, carefully solve every question step-by-step internally, verify all domain/range bounds, interior vertices, composite validity, inverse +/- root signs, modulus branches, extraneous root checks, and mark allocations so there are zero mathematical errors.'
+      ].join('\n');
+
+      document.getElementById('ai-prompt-output').value = prompt;
+    }
+
+    function copyAIPrompt() {
+      const txt = document.getElementById('ai-prompt-output').value;
+      navigator.clipboard.writeText(txt).then(() => {
+        showToast('Prompt copied! Remember to turn on Reasoning / Thinking mode before pasting.');
+      }).catch(() => showToast('Could not copy — please select and copy the text box manually.'));
+    }
+
+    function jumpToAIGenerator() {
+      switchLesson('review', false);
+      setTimeout(() => document.getElementById('ai-generator-card').scrollIntoView({ behavior: 'smooth' }), 60);
+    }
+
+    function jumpToAIForLesson(lessonId) {
+      document.querySelectorAll('#ai-skill-checks input[type="checkbox"]').forEach(b => {
+        b.checked = (b.dataset.sid === lessonId);
+      });
+      switchLesson('review', false);
+      updateAIPrompt();
+      setTimeout(() => document.getElementById('ai-generator-card').scrollIntoView({ behavior: 'smooth' }), 60);
+    }
+
+    /* ==================== RENDER UNTIMED CHECKPOINT ==================== */
+    function renderCheckpoint() {
+      const marksObj = getCPMarksObj();
+      const totalTicked = Object.values(marksObj).filter(Boolean).length;
+      document.getElementById('cp-score').textContent = totalTicked;
+
+      const container = document.getElementById('checkpoint-container');
+      container.innerHTML = CHECKPOINT.map((cp, idx) => {
+        const revealed = !!cpRevealed[cp.id];
+        const earned = cp.marks.filter(m => !!marksObj[m.id]).length;
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-900">CP${idx + 1}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${cp.calc === 'No Calc' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-700 border border-slate-200'}">${cp.calc === 'No Calc' ? 'No Calc (Exact)' : 'ClassWiz Check Allowed'}</span>
+                <span class="text-xs font-semibold text-slate-500">[${cp.total} marks]</span>
+              </div>
+              <span class="text-xs font-bold ${earned === cp.total ? 'text-emerald-600' : 'text-indigo-700'}">${earned} / ${cp.total} ticked</span>
+            </div>
+            <div class="text-sm text-slate-900 leading-relaxed">${cp.prompt}</div>
+            <div>
+              <button onclick="cpRevealed['${cp.id}']=!cpRevealed['${cp.id}']; renderCheckpoint();" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition ${revealed ? 'bg-slate-100 border-slate-300 text-slate-700' : 'bg-indigo-600 border-indigo-600 text-white hover:bg-indigo-700'}">
+                ${revealed ? 'Hide Mark Scheme' : 'Reveal M1 / A1 / B1 Mark Scheme'}
+              </button>
+            </div>
+            ${revealed ? `
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+                <div class="text-xs font-bold text-slate-600">Tick each mark you earned on paper:</div>
+                ${cp.marks.map(m => `
+                  <label class="flex items-start gap-2.5 p-2 rounded-lg bg-white border border-slate-200/80 cursor-pointer hover:bg-emerald-50/40 text-xs">
+                    <input type="checkbox" ${marksObj[m.id] ? 'checked' : ''} onchange="toggleCPMark('${m.id}')" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600" />
+                    <span><strong class="text-indigo-700">${m.code}:</strong> ${m.desc}</span>
+                  </label>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>`;
+      }).join('');
+      renderMath(container);
+    }
+
+    function toggleCPMark(mid) {
+      if (!state.checkpointFunctions) state.checkpointFunctions = { marks: {} };
+      if (!state.checkpointFunctions.marks) state.checkpointFunctions.marks = {};
+      state.checkpointFunctions.marks[mid] = !state.checkpointFunctions.marks[mid];
+      saveState();
+      renderTabsAndCounts();
+      renderCheckpoint();
+    }
+
+    /* ==================== STAGE SWITCHING, HASH ROUTING & MODALS ==================== */
+    function syncStickyOffset() {
+      const hdr = document.getElementById('site-header');
+      const bar = document.getElementById('practice-filter-bar');
+      if (hdr && bar) {
+        bar.style.top = (hdr.offsetHeight + 8) + 'px';
+      }
+    }
+
+    function switchLesson(stage, scrollTop = false) {
+      activeStage = stage;
+      const isReview = stage === 'review';
+      document.getElementById('view-lesson').classList.toggle('hidden', isReview);
+      document.getElementById('view-review').classList.toggle('hidden', !isReview);
+
+      renderTabsAndCounts();
+      if (isReview) {
+        renderMixedPractice();
+        updateAIPrompt();
+        renderCheckpoint();
+        syncStickyOffset();
+      } else {
+        renderActiveLesson();
+      }
+
+      const hashMap = { 'f-s1': '#lesson-1', 'f-s2': '#lesson-2', 'f-s3': '#lesson-3', 'f-s4': '#lesson-4', 'f-s5': '#lesson-5', 'review': '#review' };
+      if (history.replaceState && hashMap[stage]) {
+        history.replaceState(null, '', hashMap[stage]);
+      }
+
+      if (scrollTop) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function copyTopicSummary() {
+      let nailed = 0, hint = 0, stuckIds = [];
+      QUESTIONS.forEach(q => {
+        const s = state.questions[q.id];
+        if (s === 'nailed') nailed++;
+        else if (s === 'hint') hint++;
+        else if (s === 'stuck') stuckIds.push(`${q.label} (${q.id})`);
+      });
+      const cpScore = Object.values(getCPMarksObj()).filter(Boolean).length;
+      const lessonsDone = LESSONS.filter(l => getLessonStats(l.id).isComplete).length;
+      const perLesson = LESSONS.map(l => {
+        const st = getLessonStats(l.id);
+        return `  - Lesson ${l.num} (${l.shortTitle}): ${st.nailed}/${st.total} Qs nailed${st.skillTicked ? ' [Skill ticked]' : ''}`;
+      }).join('\n');
+
+      const summary = [
+        'Additional Maths Foundations — Functions & Modulus Summary',
+        `Mini-Lessons completed: ${lessonsDone}/5`,
+        perLesson,
+        `Practice Bank Total: ${nailed}/${QUESTIONS.length} Nailed | ${hint} Needed a hint | ${stuckIds.length} Stuck`,
+        `Flagged Stuck Questions: ${stuckIds.length ? stuckIds.join(', ') : 'None'}`,
+        `Untimed Mini Checkpoint: ${cpScore}/22 marks`
+      ].join('\n');
+      navigator.clipboard.writeText(summary).then(() => showToast('Topic summary copied for your teacher!'));
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      renderMath(document.getElementById(id));
+    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function applyHashRoute() {
+      const h = location.hash;
+      const lessonMatch = h.match(/^#lesson-([1-5])$/);
+      if (lessonMatch) {
+        switchLesson('f-s' + lessonMatch[1], false);
+      } else if (h === '#practice-stuck') {
+        document.getElementById('filter-status').value = 'stuck';
+        setViewMode('expanded', true);
+        switchLesson('review', false);
+      } else if (h === '#checkpoint') {
+        switchLesson('review', false);
+        setTimeout(() => document.getElementById('checkpoint-anchor').scrollIntoView({ behavior: 'smooth' }), 60);
+      } else if (h === '#ai') {
+        switchLesson('review', false);
+        setTimeout(() => document.getElementById('ai-generator-card').scrollIntoView({ behavior: 'smooth' }), 60);
+      } else if (h === '#review' || h === '#practice') {
+        switchLesson('review', false);
+      } else {
+        const firstIncomplete = LESSONS.find(l => !getLessonStats(l.id).isComplete);
+        switchLesson(firstIncomplete ? firstIncomplete.id : 'f-s1', false);
+      }
+    }
+
+    window.addEventListener('resize', syncStickyOffset);
+    window.addEventListener('hashchange', applyHashRoute);
+    document.addEventListener('DOMContentLoaded', () => {
+      syncStickyOffset();
+      setViewMode('compact', true);
+      updateAIPrompt();
+      applyHashRoute();
+      renderMath(document.body);
+    });
+  </script>
+</body>
+</html>
