@@ -1,17 +1,16 @@
 # Additional Maths Foundations
 
-Static revision-hub project for Additional Maths Foundations, following the same plain-HTML approach as the Year 11 Mock revision site.
+Static revision site for Additional Maths Foundations, following the same plain-HTML approach as the Year 11 Mock revision site.
 
-**Status:** Initial scaffold — curriculum structure and page content still to be defined.
+## Contents
 
-## Planned structure
+- `index.html` — IB AA Maths Launchpad dashboard with topic groups, progress stats, formula sheet, and teacher report.
+- `topic-quadratics.html` — Topic 1: Quadratics, Inequalities & Polynomials, with Watch & Learn, Guided I Do / You Do, practice bank, AI prompt generator, and an untimed mini checkpoint.
 
-- `index.html` — project dashboard and entry point
-- Topic pages — revision notes, worked examples, and practice questions
-- Practice papers — timed papers with mark schemes and browser-saved progress
+The remaining topics are listed on the dashboard as “Coming Soon”.
 
 ## Development notes
 
-- No build step: pages are plain HTML/CSS/JS.
-- Keep student progress in browser `localStorage` with JSON export/import; do not send it to a server.
+- No build step: pages are plain HTML/CSS/JS using Tailwind CDN and KaTeX.
+- Student progress is stored in the browser under `localStorage` key `hub_ib_aa_launchpad_v1`; there is no server or login.
 - Unpublished source material belongs in `_maintenance/`; GitHub Pages ignores folders beginning with `_`.

@@ -1,28 +1,619 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Additional Maths Foundations — Revision Hub</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IB AA Maths Launchpad — Self-Paced Additional Maths Foundations</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <style>
-    :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f4f6f8; color: #1f2933; padding: 2rem; }
-    main { max-width: 42rem; background: #fff; border-radius: 1rem; padding: 2.5rem; box-shadow: 0 8px 30px rgba(0,0,0,.08); }
-    .eyebrow { color: #2563eb; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .8rem; }
-    h1 { margin: .4rem 0 1rem; line-height: 1.15; }
-    p { line-height: 1.6; }
-    .status { margin-top: 1.5rem; padding: 1rem 1.25rem; border-left: 4px solid #2563eb; background: #eff6ff; border-radius: .4rem; }
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
-<body>
-  <main>
-    <div class="eyebrow">Revision Hub</div>
-    <h1>Additional Maths Foundations</h1>
-    <p>This project has been created as a starting point for a static revision site. Course content, topic pages, and practice materials will be added next.</p>
-    <div class="status">
-      <strong>Project scaffold ready.</strong> Add the curriculum structure and revision content to begin building the hub.
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          AA
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">IB AA Maths Launchpad</h1>
+          <p class="text-xs text-slate-500">Self-Paced Additional Maths Foundations &middot; Zero Pressure</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openModal('formula-modal')" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition">
+          📐 Formula Sheet
+        </button>
+        <button onclick="copyTeacherReport()" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+          📋 Copy Progress for Teacher
+        </button>
+        <button onclick="openModal('reset-modal')" class="px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition" title="Reset all saved progress">
+          Reset
+        </button>
+      </div>
     </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 flex-1">
+
+    <!-- Welcome & Zero-Pressure Intro -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">
+            IGCSE Extended &rarr; Additional Maths Bridge
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Build your foundations at your own pace</h2>
+          <p class="text-sm text-slate-600 max-w-2xl">
+            Everything here is voluntary extra prep to give you a smooth head start for IB AA HL. There are <strong>no deadlines and no timers</strong>&mdash;dip in whenever you feel like it, tick off skills as they click, and do as much or as little as suits your break.
+          </p>
+        </div>
+        <div class="shrink-0 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1 sm:w-60">
+          <div class="font-semibold text-slate-800">🧮 Calculator &amp; Method Rules</div>
+          <p class="text-slate-600 leading-relaxed">
+            <strong>Casio ClassWiz scientific</strong> only. Every question states whether it's <em>No Calc (Exact)</em> or <em>ClassWiz Allowed</em>. For inequalities &amp; modulus, always <strong>Sketch First</strong>!
+          </p>
+        </div>
+      </div>
+
+      <!-- Dismissible 3-Step Quick-Start Strip -->
+      <div id="quickstart-strip" class="mt-5 pt-4 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">How each topic works</span>
+          <button onclick="dismissQuickStart()" class="text-xs text-slate-400 hover:text-slate-600">Dismiss &times;</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+            <div class="font-semibold text-slate-900 mb-0.5">1. Watch &amp; Bridge</div>
+            <p class="text-slate-600">See how each new idea connects directly to IGCSE Extended Maths, then watch short curated lessons.</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+            <div class="font-semibold text-slate-900 mb-0.5">2. Guided "I Do / You Do"</div>
+            <p class="text-slate-600">Walk through a step-by-step worked example with "Why?" notes, then try an instant-checked twin problem.</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+            <div class="font-semibold text-slate-900 mb-0.5">3. Practice &amp; Ask AI</div>
+            <p class="text-slate-600">Work from Bridge to Exam problems with 4-step hints, plus a built-in AI prompt generator if you want extra practice.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic Smart Recommendation Banner -->
+    <section id="smart-banner" class="rounded-2xl border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm transition"></section>
+
+    <!-- Live Readiness Summary Strip -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white border border-slate-200 rounded-xl p-4">
+        <div class="text-xs font-medium text-slate-500">Live Topic Skills</div>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="stat-skills" class="text-2xl font-bold text-slate-900">0</span>
+          <span class="text-xs text-slate-500">/ 5 ticked</span>
+        </div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-4">
+        <div class="text-xs font-medium text-slate-500">Practice Nailed</div>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="stat-nailed" class="text-2xl font-bold text-emerald-600">0</span>
+          <span class="text-xs text-slate-500">/ 16 questions</span>
+        </div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-4">
+        <div class="text-xs font-medium text-slate-500">Videos Watched</div>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="stat-videos" class="text-2xl font-bold text-indigo-600">0</span>
+          <span class="text-xs text-slate-500">/ 16 lessons</span>
+        </div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-4">
+        <div class="text-xs font-medium text-slate-500">Flagged Stuck</div>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="stat-stuck" class="text-2xl font-bold text-slate-900">0</span>
+          <span class="text-xs text-slate-500">to review</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Group 1: Best Starting Points -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Group 1: Best Starting Points</h3>
+          <p class="text-xs text-slate-500">Core algebra &amp; functions that appear right away in IB AA HL.</p>
+        </div>
+        <span class="text-xs font-medium text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">High Impact</span>
+      </div>
+      <div id="group1-list" class="space-y-3"></div>
+    </section>
+
+    <!-- Group 2: Next Steps -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Group 2: Next Steps (Radians &amp; Trigonometry)</h3>
+          <p class="text-xs text-slate-500">Moving from degree-based IGCSE trigonometry into radians and identities.</p>
+        </div>
+        <span class="text-xs font-medium text-slate-600 bg-slate-200/70 px-2.5 py-1 rounded-full">Coming Soon</span>
+      </div>
+      <div id="group2-list" class="space-y-3"></div>
+    </section>
+
+    <!-- Optional Stretch Drawer -->
+    <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+      <button onclick="toggleStretchDrawer()" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-bold text-slate-900">Optional Stretch Topics (Added Later)</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Totally Optional</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Taught from scratch in IB AA HL, so only explore these if you finish earlier modules and feel curious.</p>
+        </div>
+        <span id="stretch-chevron" class="text-slate-400 text-lg transition-transform duration-200">&#9662;</span>
+      </button>
+      <div id="stretch-content" class="hidden border-t border-slate-100 p-4 sm:p-5 bg-slate-50/50 space-y-3"></div>
+    </section>
+
   </main>
+
+  <footer class="border-t border-slate-200 bg-white mt-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>IB AA Maths Launchpad &middot; Progress saves automatically in your browser (no login needed).</span>
+      <span>Tip: Use the same browser/device so your checkmarks stay saved.</span>
+    </div>
+  </footer>
+
+  <!-- Formula Sheet Modal -->
+  <div id="formula-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="backdropClose(event, 'formula-modal')">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-xl border border-slate-200 fade-in">
+      <div class="sticky top-0 bg-white border-b border-slate-200 px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-slate-900">Additional Maths Formula Sheet &amp; ClassWiz Tips</h3>
+          <p class="text-xs text-slate-500">What is given vs. what you should memorise</p>
+        </div>
+        <button onclick="closeModal('formula-modal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 text-lg">&times;</button>
+      </div>
+      <div class="p-5 space-y-5 text-sm">
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-4">
+          <div class="text-xs font-bold uppercase tracking-wide text-indigo-800 mb-2">Given on Formula Sheet</div>
+          <ul class="space-y-1.5 text-slate-700 text-xs sm:text-sm">
+            <li><strong>Quadratic Formula:</strong> For $ax^2 + bx + c = 0$, $x = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}$</li>
+            <li><strong>Binomial Theorem (coming later):</strong> $(a+b)^n = a^n + \binom{n}{1}a^{n-1}b + \dots + b^n$</li>
+            <li><strong>Arithmetic &amp; Geometric Series (coming later):</strong> $u_n, S_n, S_\infty = \dfrac{a}{1-r}$</li>
+          </ul>
+        </div>
+        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4">
+          <div class="text-xs font-bold uppercase tracking-wide text-amber-800 mb-2">Must Memorise (Quadratics &amp; Polynomials)</div>
+          <ul class="space-y-2 text-slate-700 text-xs sm:text-sm">
+            <li><strong>Discriminant $\Delta = b^2 - 4ac$:</strong>
+              <span class="block text-slate-600 mt-0.5">&bull; $\Delta > 0$: 2 distinct real roots (or line cuts curve twice)<br>&bull; $\Delta = 0$: 1 repeated real root (or line is tangent to curve)<br>&bull; $\Delta < 0$: No real roots (or line &amp; curve do not meet)<br>&bull; $\Delta \ge 0$: Real roots exist</span>
+            </li>
+            <li><strong>Remainder Theorem:</strong> When $f(x)$ is divided by $(ax - b)$, the remainder is $f\!\left(\dfrac{b}{a}\right)$.</li>
+            <li><strong>Factor Theorem:</strong> $(ax - b)$ is a factor of $f(x) \iff f\!\left(\dfrac{b}{a}\right) = 0$.</li>
+            <li><strong>Sketch-First Rule:</strong> Always sketch the quadratic/cubic curve (shape + roots + repeated-root bounce) before reading off inequality regions.</li>
+          </ul>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div class="text-xs font-bold uppercase tracking-wide text-slate-800 mb-2">🧮 Casio ClassWiz Quick-Tips (Checking Only!)</div>
+          <ul class="space-y-1.5 text-slate-600 text-xs sm:text-sm">
+            <li><strong>Polynomial Solver (Menu &rarr; Equation/Func &rarr; Polynomial):</strong> Great for checking your factorised roots of quadratics/cubics&mdash;but always show algebraic division or Factor Theorem steps on paper!</li>
+            <li><strong>Table Mode (Menu &rarr; Table):</strong> Plug in $f(x)$ to find an integer root quickly when starting Factor Theorem, or to sanity-check signs for an inequality.</li>
+            <li><strong>Exact Form First:</strong> Leave answers as fractions or surds (e.g. $4\sqrt{5}$) unless told otherwise.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="backdropClose(event, 'reset-modal')">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 fade-in">
+      <h3 class="text-lg font-bold text-slate-900">Reset all saved progress?</h3>
+      <p class="text-sm text-slate-600 mt-1.5">This clears all confidence ratings, ticked skills, watched videos, practice statuses, and checkpoint marks across the Launchpad. You can't undo this.</p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeModal('reset-modal')" class="px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button onclick="confirmReset()" class="px-4 py-2 text-sm font-medium rounded-lg bg-rose-600 hover:bg-rose-700 text-white">Yes, Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY = 'hub_ib_aa_launchpad_v1';
+
+    const TOPICS = [
+      {
+        id: 'quadratics',
+        group: 1,
+        status: 'live',
+        href: 'topic-quadratics.html',
+        title: 'Quadratics, Inequalities & Polynomials',
+        bridgeTag: 'Builds on: Quadratic Formula, Factorising & Straight Lines',
+        totalQuestions: 16,
+        totalVideos: 16,
+        skills: [
+          { id: 'q-s1', label: 'Discriminant (b² − 4ac) & nature of roots' },
+          { id: 'q-s2', label: 'Quadratic inequalities using Sketch First' },
+          { id: 'q-s3', label: 'Factor & Remainder Theorems + polynomial division' },
+          { id: 'q-s4', label: 'Cubic sketches (including repeated-root bounce) & cubic inequalities' },
+          { id: 'q-s5', label: 'Non-linear simultaneous equations & line-curve tangency' }
+        ]
+      },
+      {
+        id: 'functions',
+        group: 1,
+        status: 'soon',
+        title: 'Functions & Modulus',
+        bridgeTag: 'Builds on: Composite & Inverse Functions from IGCSE Extended',
+        preview: ['Domain & range, restricting domains for one-to-one inverses', 'Graphical reflection between f(x) and f⁻¹(x)', 'Modulus graphs y = |f(x)| and Sketch-First modulus equations/inequalities']
+      },
+      {
+        id: 'logs',
+        group: 1,
+        status: 'soon',
+        title: 'Logarithmic & Exponential Functions',
+        bridgeTag: 'Builds on: Laws of Indices & Exponential Graphs',
+        preview: ['Logarithm laws, change of base, and natural logs (ln x)', 'Graphs, asymptotes, and inverse link between eˣ and ln x', 'Solving exponential/log equations (including disguised quadratics)']
+      },
+      {
+        id: 'series',
+        group: 1,
+        status: 'soon',
+        title: 'Sequences, Series & Binomial Expansion',
+        bridgeTag: 'Builds on: Linear Sequences & Expanding Brackets',
+        preview: ['Arithmetic & geometric progressions (nth term, sum to n, sum to infinity)', 'Binomial expansion for positive integers & finding a specific term']
+      },
+      {
+        id: 'radians',
+        group: 2,
+        status: 'soon',
+        title: 'Circular Measure (Radians)',
+        bridgeTag: 'Builds on: Arc Length & Sector Area in Degrees',
+        preview: ['Converting between degrees and exact multiples of π', 'Arc length (rθ) and sector area (½r²θ) in compound shapes']
+      },
+      {
+        id: 'trig',
+        group: 2,
+        status: 'soon',
+        title: 'Advanced Trigonometry',
+        bridgeTag: 'Builds on: Trig Graphs, SOHCAHTOA & Sine/Cosine Rules',
+        preview: ['Reciprocal trig functions (sec, cosec, cot) & Pythagorean identities', 'Proving identities and solving trig equations in radians', 'Transformed trig graphs y = a sin(bx) + c']
+      },
+      {
+        id: 'calculus',
+        group: 3,
+        status: 'soon',
+        title: 'Introductory Calculus',
+        bridgeTag: 'Builds on: Gradient of Curves & Differentiation Basics',
+        preview: ['Chain, product, and quotient rules; derivatives of eˣ, ln x, sin/cos/tan', 'Tangents, normals, stationary points, and basic integration']
+      },
+      {
+        id: 'perms',
+        group: 3,
+        status: 'soon',
+        title: 'Permutations & Combinations',
+        bridgeTag: 'Builds on: Systematic Listing & Basic Probability',
+        preview: ['Factorial notation (n!), arrangements (nPr), and selections (nCr)', 'Counting with restrictions']
+      }
+    ];
+
+    function defaultState() {
+      return {
+        confidence: {},
+        skills: {},
+        questions: {},
+        videosWatched: {},
+        checkpoint: { marks: {} },
+        dismissedQuickStart: false
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return Object.assign(defaultState(), parsed);
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    const expandedCards = { quadratics: true };
+
+    function setConfidence(topicId, level) {
+      state.confidence[topicId] = (state.confidence[topicId] === level) ? null : level;
+      saveState(state);
+      render();
+    }
+
+    function toggleSkill(skillId) {
+      state.skills[skillId] = !state.skills[skillId];
+      saveState(state);
+      render();
+    }
+
+    function toggleCard(topicId) {
+      expandedCards[topicId] = !expandedCards[topicId];
+      render();
+    }
+
+    function dismissQuickStart() {
+      state.dismissedQuickStart = true;
+      saveState(state);
+      render();
+    }
+
+    function toggleStretchDrawer() {
+      const content = document.getElementById('stretch-content');
+      const chev = document.getElementById('stretch-chevron');
+      const isHidden = content.classList.contains('hidden');
+      content.classList.toggle('hidden');
+      chev.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function getQuadraticsStats() {
+      let nailed = 0, hint = 0, stuck = 0;
+      const stuckIds = [];
+      for (let i = 1; i <= 16; i++) {
+        const qid = 'Q' + i;
+        const st = state.questions[qid];
+        if (st === 'nailed') nailed++;
+        else if (st === 'hint') hint++;
+        else if (st === 'stuck') { stuck++; stuckIds.push(qid); }
+      }
+      const qTopic = TOPICS[0];
+      const skillsTicked = qTopic.skills.filter(s => !!state.skills[s.id]).length;
+      const videosCount = Object.keys(state.videosWatched || {}).filter(k => k.startsWith('vid-') && state.videosWatched[k]).length;
+      const cpMarks = Object.values((state.checkpoint && state.checkpoint.marks) || {}).filter(Boolean).length;
+      return { nailed, hint, stuck, stuckIds, skillsTicked, videosCount, cpMarks };
+    }
+
+    function renderSmartBanner(stats) {
+      const banner = document.getElementById('smart-banner');
+      if (stats.stuck > 0) {
+        banner.className = 'rounded-2xl border border-rose-200 bg-rose-50/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm';
+        banner.innerHTML = `
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wide text-rose-700">Suggested Next Step</div>
+            <p class="text-sm font-semibold text-slate-900 mt-0.5">You have ${stats.stuck} question${stats.stuck > 1 ? 's' : ''} flagged as Stuck (${stats.stuckIds.join(', ')}).</p>
+            <p class="text-xs text-slate-600 mt-0.5">Revisit those with the 4-step Rescue Ladder, or copy your progress summary to ask your teacher.</p>
+          </div>
+          <a href="topic-quadratics.html#practice-stuck" class="shrink-0 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold text-center transition">
+            Review Stuck Questions &rarr;
+          </a>`;
+      } else if (stats.videosCount === 0 && stats.nailed === 0) {
+        banner.className = 'rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm';
+        banner.innerHTML = `
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wide text-indigo-700">Ready When You Are</div>
+            <p class="text-sm font-semibold text-slate-900 mt-0.5">Start with Quadratics, Inequalities &amp; Polynomials</p>
+            <p class="text-xs text-slate-600 mt-0.5">Begin on the Watch &amp; Learn tab to see how the Discriminant connects straight to the Quadratic Formula you already know.</p>
+          </div>
+          <a href="topic-quadratics.html" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold text-center transition">
+            Open Quadratics &rarr;
+          </a>`;
+      } else if (stats.nailed < 16) {
+        banner.className = 'rounded-2xl border border-amber-200 bg-amber-50/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm';
+        banner.innerHTML = `
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wide text-amber-800">Nice Momentum</div>
+            <p class="text-sm font-semibold text-slate-900 mt-0.5">You've nailed ${stats.nailed} of 16 practice questions in Quadratics &amp; Polynomials.</p>
+            <p class="text-xs text-slate-600 mt-0.5">Pick up where you left off, try an "I Do / You Do" pair, or use the AI Extra Practice generator whenever you want fresh questions.</p>
+          </div>
+          <a href="topic-quadratics.html#practice" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold text-center transition">
+            Continue Practice &rarr;
+          </a>`;
+      } else {
+        banner.className = 'rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm';
+        banner.innerHTML = `
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wide text-emerald-700">Topic Complete!</div>
+            <p class="text-sm font-semibold text-slate-900 mt-0.5">All 16 Quadratics &amp; Polynomials questions nailed!</p>
+            <p class="text-xs text-slate-600 mt-0.5">Try the untimed 22-mark Mini Checkpoint or generate custom Stretch questions with the AI Extra Practice tool.</p>
+          </div>
+          <a href="topic-quadratics.html#checkpoint" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold text-center transition">
+            Open Mini Checkpoint &rarr;
+          </a>`;
+      }
+    }
+
+    function renderLiveTopicCard(topic, stats) {
+      const conf = state.confidence[topic.id] || null;
+      const isOpen = !!expandedCards[topic.id];
+      const pct = Math.round((stats.nailed / topic.totalQuestions) * 100);
+
+      const pill = (lvl, label, activeClasses) => {
+        const active = conf === lvl;
+        return `<button onclick="event.stopPropagation(); setConfidence('${topic.id}', '${lvl}')" class="px-2.5 py-1 rounded-full text-xs font-semibold border transition ${active ? activeClasses : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'}">${label}</button>`;
+      };
+
+      const skillsHtml = topic.skills.map(s => {
+        const checked = !!state.skills[s.id];
+        return `
+          <label class="flex items-start gap-2.5 py-1.5 px-2 rounded-lg hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSkill('${s.id}')" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span class="text-xs sm:text-sm ${checked ? 'line-through text-slate-400' : 'text-slate-700'}">${s.label}</span>
+          </label>`;
+      }).join('');
+
+      return `
+        <div class="bg-white border-2 border-indigo-200 rounded-2xl shadow-sm overflow-hidden">
+          <div onclick="toggleCard('${topic.id}')" class="p-4 sm:p-5 cursor-pointer hover:bg-slate-50/60 transition">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">LIVE</span>
+                  <h4 class="text-base sm:text-lg font-bold text-slate-900">${topic.title}</h4>
+                  ${stats.stuck > 0 ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">${stats.stuck} Stuck</span>` : ''}
+                </div>
+                <p class="text-xs text-slate-500">${topic.bridgeTag}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-1" title="Click again to clear">
+                  ${pill('red', 'Need Help', 'bg-rose-100 border-rose-300 text-rose-800')}
+                  ${pill('amber', 'Getting There', 'bg-amber-100 border-amber-300 text-amber-800')}
+                  ${pill('green', 'Confident', 'bg-emerald-100 border-emerald-300 text-emerald-800')}
+                </div>
+                <a href="${topic.href}" onclick="event.stopPropagation()" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                  Open Topic &rarr;
+                </a>
+              </div>
+            </div>
+
+            <!-- Progress Row -->
+            <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
+              <div class="flex items-center gap-3 flex-1">
+                <div class="w-full max-w-xs h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+                <span class="font-semibold text-slate-700 whitespace-nowrap">${stats.nailed}/${topic.totalQuestions} Nailed</span>
+                <span class="text-slate-400">&middot;</span>
+                <span class="whitespace-nowrap">${stats.skillsTicked}/${topic.skills.length} Skills</span>
+                <span class="text-slate-400 hidden sm:inline">&middot;</span>
+                <span class="hidden sm:inline whitespace-nowrap">${stats.videosCount} Videos watched</span>
+              </div>
+              <span class="text-indigo-600 font-medium">${isOpen ? 'Hide micro-skills ▲' : 'Show micro-skills ▼'}</span>
+            </div>
+          </div>
+
+          ${isOpen ? `
+            <div class="border-t border-slate-100 px-4 sm:px-5 py-3.5 bg-slate-50/40">
+              <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Micro-Skills Checklist (syncs with topic page)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">${skillsHtml}</div>
+            </div>
+          ` : ''}
+        </div>`;
+    }
+
+    function renderSoonCard(topic) {
+      const isOpen = !!expandedCards[topic.id];
+      return `
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden opacity-90">
+          <div onclick="toggleCard('${topic.id}')" class="p-4 sm:p-5 cursor-pointer hover:bg-slate-50/70 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h4 class="text-sm sm:text-base font-bold text-slate-800">${topic.title}</h4>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">Coming Soon</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${topic.bridgeTag}</p>
+            </div>
+            <span class="text-xs font-medium text-slate-500 shrink-0">${isOpen ? 'Hide preview ▲' : 'Preview topics ▼'}</span>
+          </div>
+          ${isOpen ? `
+            <div class="border-t border-slate-100 px-5 py-3 bg-slate-50/60">
+              <div class="text-xs font-semibold text-slate-500 mb-1.5">What this module will cover:</div>
+              <ul class="list-disc list-inside text-xs text-slate-600 space-y-1">
+                ${topic.preview.map(p => `<li>${p}</li>`).join('')}
+              </ul>
+            </div>
+          ` : ''}
+        </div>`;
+    }
+
+    function render() {
+      const stats = getQuadraticsStats();
+      document.getElementById('quickstart-strip').classList.toggle('hidden', !!state.dismissedQuickStart);
+      document.getElementById('stat-skills').textContent = stats.skillsTicked;
+      document.getElementById('stat-nailed').textContent = stats.nailed;
+      document.getElementById('stat-videos').textContent = stats.videosCount;
+      const stuckEl = document.getElementById('stat-stuck');
+      stuckEl.textContent = stats.stuck;
+      stuckEl.className = 'text-2xl font-bold ' + (stats.stuck > 0 ? 'text-rose-600' : 'text-slate-900');
+
+      renderSmartBanner(stats);
+
+      document.getElementById('group1-list').innerHTML = TOPICS.filter(t => t.group === 1)
+        .map(t => t.status === 'live' ? renderLiveTopicCard(t, stats) : renderSoonCard(t)).join('');
+      document.getElementById('group2-list').innerHTML = TOPICS.filter(t => t.group === 2)
+        .map(renderSoonCard).join('');
+      document.getElementById('stretch-content').innerHTML = TOPICS.filter(t => t.group === 3)
+        .map(renderSoonCard).join('');
+    }
+
+    function copyTeacherReport() {
+      const stats = getQuadraticsStats();
+      const confMap = { red: 'Need Help', amber: 'Getting There', green: 'Confident' };
+      const qTopic = TOPICS[0];
+      const unticked = qTopic.skills.filter(s => !state.skills[s.id]).map(s => '- ' + s.label);
+      const lines = [
+        'IB AA Maths Launchpad — Progress Summary',
+        '========================================',
+        'Topic 1: Quadratics, Inequalities & Polynomials',
+        'Confidence: ' + (confMap[state.confidence.quadratics] || 'Not rated yet'),
+        `Skills ticked: ${stats.skillsTicked}/${qTopic.skills.length}`,
+        `Videos watched: ${stats.videosCount}`,
+        `Practice Bank: ${stats.nailed}/16 Nailed | ${stats.hint} Needed a hint | ${stats.stuck} Stuck`,
+        `Untimed Mini Checkpoint: ${stats.cpMarks}/22 marks ticked`,
+        stats.stuckIds.length ? ('Flagged Stuck Questions: ' + stats.stuckIds.join(', ')) : 'Flagged Stuck Questions: None',
+        unticked.length ? ('\nSkills still to build:\n' + unticked.join('\n')) : '\nAll Quadratics micro-skills ticked!'
+      ];
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        showToast('Progress summary copied! Ready to paste into email or Google Classroom.');
+      }).catch(() => {
+        showToast('Could not access clipboard — please check browser permissions.');
+      });
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      if (id === 'formula-modal' && window.renderMathInElement) {
+        renderMathInElement(document.getElementById(id), {
+          delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }]
+        });
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function backdropClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function confirmReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState();
+      closeModal('reset-modal');
+      render();
+      showToast('All saved progress has been reset.');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    window.addEventListener('storage', () => { state = loadState(); render(); });
+    document.addEventListener('DOMContentLoaded', () => {
+      render();
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }]
+        });
+      }
+    });
+  </script>
 </body>
 </html>
