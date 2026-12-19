@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quadratics, Inequalities &amp; Polynomials — IB AA Maths Launchpad</title>
+  <title>Quadratics, Inequalities &amp; Polynomials — Additional Maths Foundations</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -67,7 +67,7 @@
         </a>
         <div>
           <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Quadratics, Inequalities &amp; Polynomials</h1>
-          <p class="text-[11px] text-slate-500">IB AA Maths Launchpad &middot; Additional Maths Foundations</p>
+          <p class="text-[11px] text-slate-500">Additional Maths Foundations &middot; Self-Paced Bridge to IB AA HL</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -412,7 +412,7 @@
       <div class="bg-slate-800 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Checkpoint Complete?</div>
-          <h3 class="text-base font-bold mt-0.5">Review tricky questions or head back to the Launchpad Hub</h3>
+          <h3 class="text-base font-bold mt-0.5">Review tricky questions or head back to the Topics Hub</h3>
           <p class="text-xs text-slate-300 mt-0.5">All ticked marks and progress save automatically and sync with your main hub page.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -463,14 +463,15 @@
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
-    const STORAGE_KEY = 'hub_ib_aa_launchpad_v1';
+    const STORAGE_KEY = 'hub_add_maths_foundations_v1';
+    const LEGACY_STORAGE_KEY = 'hub_ib_aa_launchpad_v1';
 
     function defaultState() {
       return { confidence: {}, skills: {}, questions: {}, videosWatched: {}, checkpoint: { marks: {} }, dismissedQuickStart: false };
     }
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
         return raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
       } catch (e) { return defaultState(); }
     }
@@ -1479,7 +1480,7 @@
       const cpScore = Object.values((state.checkpoint && state.checkpoint.marks) || {}).filter(Boolean).length;
       const skillsTicked = LEARN_SKILLS.filter(s => !!state.skills[s.id]).length;
       const summary = [
-        'IB AA Maths Launchpad — Quadratics, Inequalities & Polynomials Summary',
+        'Additional Maths Foundations — Quadratics, Inequalities & Polynomials Summary',
         `Skills ticked: ${skillsTicked}/5`,
         `Practice Bank: ${nailed}/16 Nailed | ${hint} Needed a hint | ${stuckIds.length} Stuck`,
         `Flagged Stuck Questions: ${stuckIds.length ? stuckIds.join(', ') : 'None'}`,

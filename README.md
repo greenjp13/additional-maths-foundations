@@ -4,7 +4,7 @@ Static revision site for Additional Maths Foundations, following the same plain-
 
 ## Contents
 
-- `index.html` — IB AA Maths Launchpad dashboard with topic groups, progress stats, formula sheet, and teacher report.
+- `index.html` — Additional Maths Foundations dashboard with topic groups, progress stats, formula sheet, and teacher report.
 - `topic-quadratics.html` — Topic 1: Quadratics, Inequalities & Polynomials, with Watch & Learn, Guided I Do / You Do, practice bank, AI prompt generator, and an untimed mini checkpoint.
 
 The remaining topics are listed on the dashboard as “Coming Soon”.
