@@ -11,46 +11,62 @@
   <style>
     body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
-    .step-tab {
+    .lesson-tab {
       display: flex;
       align-items: center;
-      gap: 0.625rem;
+      gap: 0.5rem;
       text-align: left;
-      padding: 0.55rem 0.75rem;
+      padding: 0.5rem 0.65rem;
       border-radius: 0.75rem;
       border-width: 1.5px;
       transition: all 150ms ease;
     }
-    .step-tab-active {
+    .lesson-tab-active {
       background: #4f46e5;
       border-color: #4338ca;
       color: #ffffff;
-      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.26);
     }
-    .step-tab-active .step-num {
+    .lesson-tab-active .tab-num {
       background: #ffffff;
       color: #4338ca;
     }
-    .step-tab-active .step-sub {
+    .lesson-tab-active .tab-sub {
       color: #e0e7ff;
     }
-    .step-tab-idle {
+    .lesson-tab-done {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #064e3b;
+    }
+    .lesson-tab-done:hover {
+      border-color: #10b981;
+      background: #d1fae5;
+    }
+    .lesson-tab-done .tab-num {
+      background: #10b981;
+      color: #ffffff;
+    }
+    .lesson-tab-done .tab-sub {
+      color: #047857;
+    }
+    .lesson-tab-idle {
       background: #ffffff;
       border-color: #cbd5e1;
       color: #1e293b;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
-    .step-tab-idle:hover {
+    .lesson-tab-idle:hover {
       border-color: #6366f1;
       background: #eef2ff;
       color: #312e81;
     }
-    .step-tab-idle .step-num {
+    .lesson-tab-idle .tab-num {
       background: #eef2ff;
       color: #4338ca;
       border: 1px solid #c7d2fe;
     }
-    .step-tab-idle .step-sub {
+    .lesson-tab-idle .tab-sub {
       color: #64748b;
     }
     .katex { font-size: 1.03em; }
@@ -60,229 +76,120 @@
 
   <!-- Sticky Top Bar -->
   <header id="site-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3">
         <a href="index.html" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
           &larr; All Topics
         </a>
         <div>
           <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Quadratics, Inequalities &amp; Polynomials</h1>
-          <p class="text-[11px] text-slate-500">Additional Maths Foundations &middot; Self-Paced Bridge to IB AA HL</p>
+          <p class="text-[11px] text-slate-500">5 Bite-Sized Mini-Lessons + Mixed Review &middot; Self-Paced Bridge to IB AA HL</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <span id="header-nailed-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">0/16 Nailed</span>
-        <button onclick="jumpToAIGenerator()" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
-          &#10024; AI Extra Practice
+        <span id="header-lessons-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">0/5 Lessons</span>
+        <span id="header-nailed-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">0/20 Nailed</span>
+        <button onclick="openModal('bridge-modal')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition" title="View IGCSE to Additional Maths overview">
+          &#128506; Bridge Map
         </button>
-        <button onclick="openModal('formula-modal')" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
-          &#128208; Formula Sheet
+        <button onclick="jumpToAIGenerator()" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+          &#10024; AI Practice
+        </button>
+        <button onclick="openModal('formula-modal')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+          &#128208; Formulas
         </button>
       </div>
     </div>
 
-    <!-- Prominent 4-Step Study Path Navigation -->
-    <nav aria-label="Topic Study Path" class="bg-slate-100/90 border-t border-slate-200">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5">
+    <!-- 5 Bite-Sized Lesson Tabs + 6th Final Mixed Review & Checkpoint Tab -->
+    <nav aria-label="Sub-Topic Mini-Lessons" class="bg-slate-100/90 border-t border-slate-200">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2">
         <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">4-Step Study Path &mdash; click any stage to switch</span>
-          <span class="hidden sm:inline text-[11px] font-medium text-indigo-700">Learn &rarr; Guided Examples &rarr; 16 Practice Qs + AI &rarr; Checkpoint</span>
+          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">Choose a Mini-Lesson &mdash; learn, watch &amp; practise one skill at a time</span>
+          <span class="hidden md:inline text-[11px] font-medium text-indigo-700">Each lesson: Notes &rarr; Short Video &rarr; I Do / You Do &rarr; 4 Practice Qs</span>
         </div>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
-          <button id="tab-btn-learn" onclick="switchTab('learn', true)" class="step-tab step-tab-active">
-            <span class="step-num shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold">1</span>
-            <span class="min-w-0">
-              <span class="block text-xs sm:text-[13px] font-bold leading-tight truncate">Watch &amp; Learn</span>
-              <span id="tab-sub-learn" class="step-sub block text-[11px] leading-tight mt-0.5 truncate">0/5 skills &middot; Videos</span>
-            </span>
-          </button>
-          <button id="tab-btn-guided" onclick="switchTab('guided', true)" class="step-tab step-tab-idle">
-            <span class="step-num shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold">2</span>
-            <span class="min-w-0">
-              <span class="block text-xs sm:text-[13px] font-bold leading-tight truncate">Guided I Do / You Do</span>
-              <span id="tab-sub-guided" class="step-sub block text-[11px] leading-tight mt-0.5 truncate">5 worked + twin pairs</span>
-            </span>
-          </button>
-          <button id="tab-btn-practice" onclick="switchTab('practice', true)" class="step-tab step-tab-idle">
-            <span class="step-num shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold">3</span>
-            <span class="min-w-0">
-              <span class="block text-xs sm:text-[13px] font-bold leading-tight truncate">Practice Bank + AI</span>
-              <span id="tab-sub-practice" class="step-sub block text-[11px] leading-tight mt-0.5 truncate">0/16 nailed &middot; Rescue hints</span>
-            </span>
-          </button>
-          <button id="tab-btn-checkpoint" onclick="switchTab('checkpoint', true)" class="step-tab step-tab-idle">
-            <span class="step-num shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold">4</span>
-            <span class="min-w-0">
-              <span class="block text-xs sm:text-[13px] font-bold leading-tight truncate">Untimed Checkpoint</span>
-              <span id="tab-sub-checkpoint" class="step-sub block text-[11px] leading-tight mt-0.5 truncate">0/22 marks &middot; Self-mark</span>
-            </span>
-          </button>
-        </div>
+        <div id="lesson-tabs-bar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5"></div>
       </div>
     </nav>
   </header>
 
   <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
 
-    <!-- ==================== TAB 1: WATCH & LEARN ==================== -->
-    <section id="tab-learn" class="space-y-6">
+    <!-- ==================== ACTIVE MINI-LESSON VIEW (LESSONS 1 TO 5) ==================== -->
+    <section id="view-lesson" class="space-y-6"></section>
 
-      <!-- Explicit IGCSE Extended -> Additional Maths Visual Bridge Map -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-          <div>
-            <span class="text-[11px] font-bold uppercase tracking-wide text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">You Already Know More Than You Think</span>
-            <h2 class="text-lg font-bold text-slate-900 mt-1">IGCSE Extended &rarr; Additional Maths Bridge Map</h2>
+    <!-- ==================== STAGE 6: MIXED REVIEW, AI & CHECKPOINT ==================== -->
+    <section id="view-review" class="hidden space-y-6">
+
+      <!-- Mixed Review Intro & Sub-Nav -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+            Stage 6 &middot; Synoptic Review &amp; Self-Check
+          </span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Mixed Exam Practice, AI Generator &amp; Mini Checkpoint</h2>
+          <p class="text-xs sm:text-sm text-slate-600 max-w-2xl">
+            Once you've worked through individual lessons, use <strong>Exam Shuffle</strong> below to practise choosing the right method when sub-topics are mixed together, generate custom AI questions, or try the untimed 22-mark Mini Checkpoint.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0 text-xs font-semibold">
+          <button onclick="document.getElementById('mixed-bank-anchor').scrollIntoView({behavior:'smooth'})" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700">
+            &#127922; Mixed Bank (20)
+          </button>
+          <button onclick="document.getElementById('ai-generator-card').scrollIntoView({behavior:'smooth'})" class="px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700">
+            &#10024; AI Generator
+          </button>
+          <button onclick="document.getElementById('checkpoint-anchor').scrollIntoView({behavior:'smooth'})" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+            &#9989; 22-Mark Checkpoint
+          </button>
+        </div>
+      </div>
+
+      <!-- Mixed Practice Bank Filter Bar -->
+      <div id="mixed-bank-anchor" class="space-y-4">
+        <div id="practice-filter-bar" class="sticky z-20 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2.5" style="top: 148px;">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-skill" onchange="renderMixedPractice()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+              <option value="all">All 5 Lessons</option>
+              <option value="q-s1">Lesson 1: Discriminant</option>
+              <option value="q-s2">Lesson 2: Quadratic Inequalities</option>
+              <option value="q-s3">Lesson 3: Factor &amp; Remainder</option>
+              <option value="q-s4">Lesson 4: Cubic Inequalities</option>
+              <option value="q-s5">Lesson 5: Simultaneous &amp; Tangency</option>
+            </select>
+            <select id="filter-tier" onchange="renderMixedPractice()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+              <option value="all">All Tiers</option>
+              <option value="Bridge">Bridge (Warm-Up)</option>
+              <option value="Exam">Exam Standard</option>
+              <option value="Stretch">Stretch (Synoptic)</option>
+            </select>
+            <select id="filter-calc" onchange="renderMixedPractice()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+              <option value="all">Any Calc Rule</option>
+              <option value="No Calc">No Calc (Exact)</option>
+              <option value="ClassWiz">ClassWiz Check Allowed</option>
+            </select>
+            <select id="filter-status" onchange="renderMixedPractice()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+              <option value="all">All Statuses</option>
+              <option value="not-nailed">Not Nailed Yet</option>
+              <option value="stuck">Flagged Stuck</option>
+            </select>
+            <button id="btn-exam-mode" onclick="toggleExamMode()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+              &#127922; Exam Shuffle: OFF
+            </button>
+            <div class="ml-auto flex items-center bg-slate-100 p-0.5 rounded-lg text-xs">
+              <button id="view-mode-focus" onclick="setViewMode('focus')" class="px-2.5 py-1 rounded-md font-semibold">Focus</button>
+              <button id="view-mode-expanded" onclick="setViewMode('expanded')" class="px-2.5 py-1 rounded-md font-semibold">Expanded</button>
+              <button id="view-mode-compact" onclick="setViewMode('compact')" class="px-2.5 py-1 rounded-md font-semibold">Compact</button>
+            </div>
           </div>
-          <span class="text-xs text-slate-500">Zero timers &middot; Tick skills &amp; videos as you go</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm border-collapse">
-            <thead>
-              <tr class="border-b border-slate-200 text-slate-500 text-xs">
-                <th class="py-2 pr-3 font-semibold">Sub-Topic</th>
-                <th class="py-2 px-3 font-semibold">What You Already Know (IGCSE Extended)</th>
-                <th class="py-2 pl-3 font-semibold text-indigo-700">The New Step (Additional Maths)</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              <tr>
-                <td class="py-2.5 pr-3 font-semibold text-slate-900">1. Discriminant</td>
-                <td class="py-2.5 px-3 text-slate-600">Quadratic Formula $x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}$</td>
-                <td class="py-2.5 pl-3 text-slate-800">Zoom in on $\Delta = b^2 - 4ac$ inside the square root to count real roots &amp; find parameter ranges ($k$).</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 pr-3 font-semibold text-slate-900">2. Quadratic Inequalities</td>
-                <td class="py-2.5 px-3 text-slate-600">Factorising quadratics &amp; linear inequalities ($2x+1 > 5$)</td>
-                <td class="py-2.5 pl-3 text-slate-800"><strong>Sketch First!</strong> Draw the parabola &amp; read off regions above ($>0$) or below ($<0$) the $x$-axis.</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 pr-3 font-semibold text-slate-900">3. Polynomials</td>
-                <td class="py-2.5 px-3 text-slate-600">Factorising quadratics &amp; substituting into $f(x)$</td>
-                <td class="py-2.5 pl-3 text-slate-800">Factor &amp; Remainder Theorems + algebraic long division to factorise and solve cubics.</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 pr-3 font-semibold text-slate-900">4. Cubic Inequalities</td>
-                <td class="py-2.5 px-3 text-slate-600">Plotting curves &amp; reading $x$-intercepts</td>
-                <td class="py-2.5 pl-3 text-slate-800">Sketch factored cubics (including <strong>repeated-root bounce</strong>) to solve cubic inequalities.</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 pr-3 font-semibold text-slate-900">5. Simultaneous &amp; Tangency</td>
-                <td class="py-2.5 px-3 text-slate-600">Solving two linear simultaneous equations by substitution</td>
-                <td class="py-2.5 pl-3 text-slate-800">Substitute a line into a quadratic/circle, then solve or set $\Delta = 0$ for tangency.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Optional Overview Video Banner -->
-      <div class="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-start gap-3">
-          <input type="checkbox" id="chk-vid-overview" onchange="toggleVideo('vid-overview')" class="mt-1 h-4 w-4 rounded border-indigo-300 text-indigo-600" />
-          <div>
-            <div class="text-xs font-bold text-indigo-800">Optional Big-Picture Overview (Ginger Mathematician)</div>
-            <p class="text-xs text-slate-600 mt-0.5">Want a fast tour of how Additional Maths builds on IGCSE quadratics &amp; polynomials before diving into sub-skills?</p>
-          </div>
-        </div>
-        <a href="https://www.youtube.com/watch?v=Y8tUajuA4JI" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-2 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-50 text-xs font-semibold text-indigo-700 text-center transition">
-          Watch Overview &#8599;
-        </a>
-      </div>
-
-      <!-- 5 Collapsible Sub-Skill Learning Cards -->
-      <div id="skills-learn-container" class="space-y-4"></div>
-
-      <!-- Next Step Progression Banner -->
-      <div class="bg-indigo-600 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-200">Up Next &middot; Step 2 of 4</div>
-          <h3 class="text-base sm:text-lg font-bold mt-0.5">Ready to try worked examples together?</h3>
-          <p class="text-xs sm:text-sm text-indigo-100 mt-0.5">Move on to Guided "I Do / You Do" pairs, or jump straight into the 16-question Practice Bank.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button onclick="switchTab('guided', true)" class="px-4 py-2.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-bold shadow-sm transition">
-            Go to Step 2: Guided Examples &rarr;
-          </button>
-          <button onclick="switchTab('practice', true)" class="px-3.5 py-2.5 rounded-xl bg-indigo-500/80 hover:bg-indigo-500 border border-indigo-400 text-white text-xs font-semibold transition">
-            Jump to Practice Bank (16) &rarr;
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: GUIDED I DO / YOU DO ==================== -->
-    <section id="tab-guided" class="hidden space-y-5">
-      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-        <h2 class="text-lg font-bold text-slate-900">Guided "I Do / You Do" Linked Examples</h2>
-        <p class="text-xs sm:text-sm text-slate-600 mt-1">
-          Reveal the worked <strong>I Do</strong> example one step at a time (reading each <em>Why?</em> note), then immediately try the matching <strong>You Do</strong> twin problem on paper before checking your answer.
-        </p>
-      </div>
-      <div id="guided-container" class="space-y-5"></div>
-
-      <!-- Next Step Progression Banner -->
-      <div class="bg-indigo-600 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-200">Up Next &middot; Step 3 of 4</div>
-          <h3 class="text-base sm:text-lg font-bold mt-0.5">Ready for independent exam practice?</h3>
-          <p class="text-xs sm:text-sm text-indigo-100 mt-0.5">Try 16 tiered questions with a 4-step Rescue Ladder, Exam Shuffle, and the AI Extra Practice generator.</p>
-        </div>
-        <button onclick="switchTab('practice', true)" class="shrink-0 px-4 py-2.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-bold shadow-sm transition">
-          Go to Step 3: Practice Bank (16) &rarr;
-        </button>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: PRACTICE BANK + AI PROMPT GENERATOR ==================== -->
-    <section id="tab-practice" class="hidden space-y-5">
-
-      <!-- Sticky Filter Bar -->
-      <div id="practice-filter-bar" class="sticky z-20 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-3" style="top: 148px;">
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="filter-skill" onchange="renderPractice()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
-            <option value="all">All Sub-Topics</option>
-            <option value="q-s1">1. Discriminant</option>
-            <option value="q-s2">2. Quadratic Inequalities</option>
-            <option value="q-s3">3. Factor &amp; Remainder</option>
-            <option value="q-s4">4. Cubic Inequalities</option>
-            <option value="q-s5">5. Simultaneous &amp; Tangency</option>
-          </select>
-          <select id="filter-tier" onchange="renderPractice()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
-            <option value="all">All Tiers</option>
-            <option value="Bridge">Bridge (Warm-Up)</option>
-            <option value="Exam">Exam Standard</option>
-            <option value="Stretch">Stretch (Synoptic)</option>
-          </select>
-          <select id="filter-calc" onchange="renderPractice()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
-            <option value="all">Any Calc Rule</option>
-            <option value="No Calc">No Calc (Exact)</option>
-            <option value="ClassWiz">ClassWiz Check Allowed</option>
-          </select>
-          <select id="filter-status" onchange="renderPractice()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
-            <option value="all">All Statuses</option>
-            <option value="not-nailed">Not Nailed Yet</option>
-            <option value="stuck">Flagged Stuck</option>
-          </select>
-          <button id="btn-exam-mode" onclick="toggleExamMode()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
-            &#127922; Exam Shuffle: OFF
-          </button>
-          <div class="ml-auto flex items-center bg-slate-100 p-0.5 rounded-lg text-xs">
-            <button id="view-focus" onclick="setViewMode('focus')" class="px-2.5 py-1 rounded-md font-semibold">Focus</button>
-            <button id="view-expanded" onclick="setViewMode('expanded')" class="px-2.5 py-1 rounded-md font-semibold">Expanded</button>
-            <button id="view-compact" onclick="setViewMode('compact')" class="px-2.5 py-1 rounded-md font-semibold">Compact</button>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span id="practice-count-label">Showing 20 of 20 questions</span>
+            <span>Tip: Turn on <strong>Exam Shuffle</strong> to hide lesson labels and test picking the right method!</span>
           </div>
         </div>
-        <div class="flex items-center justify-between text-xs text-slate-500">
-          <span id="practice-count-label">Showing 16 questions</span>
-          <button onclick="document.getElementById('ai-generator-card').scrollIntoView({behavior:'smooth'})" class="text-indigo-600 hover:text-indigo-800 font-semibold">
-            Want more questions? Jump to AI Prompt Generator &darr;
-          </button>
-        </div>
-      </div>
 
-      <!-- Questions Container -->
-      <div id="practice-container" class="space-y-4"></div>
+        <div id="mixed-practice-container" class="space-y-4"></div>
+      </div>
 
       <!-- AI Extra Practice Prompt Generator -->
       <div id="ai-generator-card" class="bg-white border-2 border-indigo-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
@@ -290,14 +197,14 @@
           <div>
             <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">&#10024; Unlimited Custom Practice</span>
             <h3 class="text-lg font-bold text-slate-900 mt-1">Need More Practice? AI Extra Practice Prompt Generator</h3>
-            <p class="text-xs sm:text-sm text-slate-600">Build a tailored prompt you can paste into Gemini, ChatGPT, or Claude to get fresh Additional Maths questions with proper mark schemes.</p>
+            <p class="text-xs sm:text-sm text-slate-600">Build a tailored prompt you can paste into Gemini, ChatGPT, or Claude for fresh Additional Maths questions on any sub-topic.</p>
           </div>
           <button onclick="autoFillWeakTopics()" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold transition">
-            &#127919; Auto-Fill My Weak / Stuck Topics
+            &#127919; Auto-Fill My Weak / Stuck Lessons
           </button>
         </div>
 
-        <!-- Mandatory 4-Point Student AI Guidance Callout -->
+        <!-- 4-Point Student AI Guidance Callout -->
         <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 space-y-2">
           <div class="text-xs font-bold uppercase tracking-wide text-amber-900">&#9888;&#65039; How to Use AI Safely &amp; Effectively for Maths</div>
           <ol class="list-decimal list-inside text-xs text-slate-700 space-y-1.5 leading-relaxed">
@@ -311,13 +218,16 @@
         <!-- Customizer Controls -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div class="space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-            <div class="font-bold text-slate-800">1. Choose Sub-Topics</div>
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-800">1. Choose Mini-Lessons</span>
+              <button type="button" onclick="selectAllAILessons()" class="text-[11px] text-indigo-600 hover:underline font-semibold">Select all 5</button>
+            </div>
             <div id="ai-skill-checks" class="space-y-1.5">
-              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Discriminant & nature of roots" data-sid="q-s1" checked onchange="updateAIPrompt()" class="rounded text-indigo-600" /> Discriminant ($b^2 - 4ac$) &amp; nature of roots</label>
-              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Quadratic inequalities (Sketch First)" data-sid="q-s2" checked onchange="updateAIPrompt()" class="rounded text-indigo-600" /> Quadratic inequalities (Sketch First)</label>
-              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Factor & Remainder Theorems and polynomial division" data-sid="q-s3" checked onchange="updateAIPrompt()" class="rounded text-indigo-600" /> Factor &amp; Remainder Theorems + cubic division</label>
-              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Cubic sketches (repeated-root bounce) & cubic inequalities" data-sid="q-s4" checked onchange="updateAIPrompt()" class="rounded text-indigo-600" /> Cubic sketches &amp; cubic inequalities</label>
-              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Non-linear simultaneous equations & line-curve tangency" data-sid="q-s5" checked onchange="updateAIPrompt()" class="rounded text-indigo-600" /> Non-linear simultaneous equations &amp; tangency</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Discriminant & nature of roots" data-sid="q-s1" checked onchange="updateAIPrompt()" class="rounded text-indigo-600" /> Lesson 1: Discriminant ($b^2 - 4ac$) &amp; nature of roots</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Quadratic inequalities (Sketch First)" data-sid="q-s2" checked onchange="updateAIPrompt()" class="rounded text-indigo-600" /> Lesson 2: Quadratic inequalities (Sketch First)</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Factor & Remainder Theorems and polynomial division" data-sid="q-s3" checked onchange="updateAIPrompt()" class="rounded text-indigo-600" /> Lesson 3: Factor &amp; Remainder Theorems + cubic division</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Cubic sketches (repeated-root bounce) & cubic inequalities" data-sid="q-s4" checked onchange="updateAIPrompt()" class="rounded text-indigo-600" /> Lesson 4: Cubic sketches &amp; cubic inequalities</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Non-linear simultaneous equations & line-curve tangency" data-sid="q-s5" checked onchange="updateAIPrompt()" class="rounded text-indigo-600" /> Lesson 5: Simultaneous equations &amp; tangency</label>
             </div>
           </div>
 
@@ -360,7 +270,6 @@
           </div>
         </div>
 
-        <!-- Generated Prompt Preview + Copy Button -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-700">3. Copy &amp; Paste into a Reasoning AI Model</span>
@@ -372,61 +281,102 @@
         </div>
       </div>
 
-      <!-- Next Step Progression Banner -->
-      <div class="bg-emerald-600 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">Final Step &middot; Step 4 of 4</div>
-          <h3 class="text-base sm:text-lg font-bold mt-0.5">Ready to bring everything together?</h3>
-          <p class="text-xs sm:text-sm text-emerald-50 mt-0.5">Try the untimed 22-mark Mini Checkpoint on paper and self-mark using the M1 / A1 / B1 mark schemes.</p>
-        </div>
-        <button onclick="switchTab('checkpoint', true)" class="shrink-0 px-4 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 text-xs sm:text-sm font-bold shadow-sm transition">
-          Go to Step 4: Untimed Checkpoint &rarr;
-        </button>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 4: UNTIMED MINI CHECKPOINT ==================== -->
-    <section id="tab-checkpoint" class="hidden space-y-5">
-      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wide text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Untimed &middot; Zero Pressure</span>
-          <h2 class="text-lg font-bold text-slate-900 mt-1">Mini Checkpoint: Quadratics, Inequalities &amp; Polynomials (22 Marks)</h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-            Work through these 4 multi-part questions on paper at your own pace (Casio ClassWiz scientific for checking only; exact answers required). Then reveal each mark scheme and tick your own <strong>M1 / A1 / B1</strong> marks.
-          </p>
-        </div>
-        <div class="shrink-0 flex items-center gap-3">
-          <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-center">
-            <div class="text-[11px] text-slate-500 font-medium">Self-Marked Score</div>
-            <div class="text-xl font-bold text-indigo-700"><span id="cp-score">0</span> / 22</div>
+      <!-- Untimed 22-Mark Mini Checkpoint -->
+      <div id="checkpoint-anchor" class="space-y-4">
+        <div class="bg-white border-2 border-emerald-200 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wide text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Untimed &middot; Zero Pressure</span>
+            <h2 class="text-lg font-bold text-slate-900 mt-1">Mini Checkpoint: Quadratics, Inequalities &amp; Polynomials (22 Marks)</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Work through these 4 synoptic exam questions on paper at your own pace (Casio ClassWiz scientific for checking only; exact answers required). Then reveal each mark scheme and tick your own <strong>M1 / A1 / B1</strong> marks.
+            </p>
           </div>
-          <button onclick="copyTopicSummary()" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
-            &#128203; Copy Summary
-          </button>
+          <div class="shrink-0 flex items-center gap-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-center">
+              <div class="text-[11px] text-slate-500 font-medium">Self-Marked Score</div>
+              <div class="text-xl font-bold text-indigo-700"><span id="cp-score">0</span> / 22</div>
+            </div>
+            <button onclick="copyTopicSummary()" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+              &#128203; Copy Summary
+            </button>
+          </div>
+        </div>
+
+        <div id="checkpoint-container" class="space-y-4"></div>
+
+        <!-- End-of-Topic Navigation Banner -->
+        <div class="bg-slate-800 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Topic Complete?</div>
+            <h3 class="text-base font-bold mt-0.5">Revisit any mini-lesson above or head back to the Topics Hub</h3>
+            <p class="text-xs text-slate-300 mt-0.5">All ticked marks, lessons, and practice progress save automatically in your browser.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="switchLesson('q-s1', true)" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition">
+              &larr; Lesson 1
+            </button>
+            <a href="index.html" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold transition">
+              Back to All Topics Hub &rarr;
+            </a>
+          </div>
         </div>
       </div>
 
-      <div id="checkpoint-container" class="space-y-4"></div>
-
-      <!-- End-of-Topic Navigation Banner -->
-      <div class="bg-slate-800 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Checkpoint Complete?</div>
-          <h3 class="text-base font-bold mt-0.5">Review tricky questions or head back to the Topics Hub</h3>
-          <p class="text-xs text-slate-300 mt-0.5">All ticked marks and progress save automatically and sync with your main hub page.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button onclick="jumpToAIGenerator()" class="px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold transition">
-            &#10024; Generate More Practice
-          </button>
-          <a href="index.html" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold transition">
-            &larr; Back to All Topics
-          </a>
-        </div>
-      </div>
     </section>
 
   </main>
+
+  <!-- IGCSE -> Additional Maths Bridge Overview Modal -->
+  <div id="bridge-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target.id==='bridge-modal')closeModal('bridge-modal')">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] overflow-y-auto shadow-xl border border-slate-200">
+      <div class="sticky top-0 bg-white border-b border-slate-200 px-5 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wide text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">5-Lesson Roadmap</span>
+          <h3 class="font-bold text-slate-900 mt-0.5">IGCSE Extended &rarr; Additional Maths Bridge Map</h3>
+        </div>
+        <button onclick="closeModal('bridge-modal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 text-lg">&times;</button>
+      </div>
+      <div class="p-5 overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500 text-xs">
+              <th class="py-2 pr-3 font-semibold">Mini-Lesson</th>
+              <th class="py-2 px-3 font-semibold">What You Know (IGCSE)</th>
+              <th class="py-2 pl-3 font-semibold text-indigo-700">The New Step (Additional Maths)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr class="hover:bg-slate-50 cursor-pointer" onclick="closeModal('bridge-modal'); switchLesson('q-s1', true)">
+              <td class="py-2.5 pr-3 font-semibold text-indigo-700">Lesson 1 (~20m)<br><span class="text-slate-900">Discriminant</span></td>
+              <td class="py-2.5 px-3 text-slate-600">Quadratic Formula $x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}$</td>
+              <td class="py-2.5 pl-3 text-slate-800">Use $\Delta = b^2 - 4ac$ to count real roots &amp; solve for unknown parameters ($k$).</td>
+            </tr>
+            <tr class="hover:bg-slate-50 cursor-pointer" onclick="closeModal('bridge-modal'); switchLesson('q-s2', true)">
+              <td class="py-2.5 pr-3 font-semibold text-indigo-700">Lesson 2 (~20m)<br><span class="text-slate-900">Quad Inequalities</span></td>
+              <td class="py-2.5 px-3 text-slate-600">Factorising quadratics &amp; linear inequalities</td>
+              <td class="py-2.5 pl-3 text-slate-800"><strong>Sketch First!</strong> Draw the parabola &amp; read off regions above ($>0$) or below ($<0$) the axis.</td>
+            </tr>
+            <tr class="hover:bg-slate-50 cursor-pointer" onclick="closeModal('bridge-modal'); switchLesson('q-s3', true)">
+              <td class="py-2.5 pr-3 font-semibold text-indigo-700">Lesson 3 (~25m)<br><span class="text-slate-900">Factor &amp; Remainder</span></td>
+              <td class="py-2.5 px-3 text-slate-600">Evaluating $f(x)$ &amp; factorising quadratics</td>
+              <td class="py-2.5 pl-3 text-slate-800">Factor &amp; Remainder Theorems + polynomial division to factorise and solve cubics.</td>
+            </tr>
+            <tr class="hover:bg-slate-50 cursor-pointer" onclick="closeModal('bridge-modal'); switchLesson('q-s4', true)">
+              <td class="py-2.5 pr-3 font-semibold text-indigo-700">Lesson 4 (~25m)<br><span class="text-slate-900">Cubic Inequalities</span></td>
+              <td class="py-2.5 px-3 text-slate-600">Plotting curves &amp; reading $x$-intercepts</td>
+              <td class="py-2.5 pl-3 text-slate-800">Sketch factored cubics (including <strong>repeated-root bounce</strong>) to solve cubic inequalities.</td>
+            </tr>
+            <tr class="hover:bg-slate-50 cursor-pointer" onclick="closeModal('bridge-modal'); switchLesson('q-s5', true)">
+              <td class="py-2.5 pr-3 font-semibold text-indigo-700">Lesson 5 (~25m)<br><span class="text-slate-900">Simultaneous &amp; Tangency</span></td>
+              <td class="py-2.5 px-3 text-slate-600">Linear simultaneous equations by substitution</td>
+              <td class="py-2.5 pl-3 text-slate-800">Substitute a line into a curve/circle, then solve or apply $\Delta = 0$ for tangency.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="text-[11px] text-slate-500 mt-3">Click any row above to jump straight to that mini-lesson.</p>
+      </div>
+    </div>
+  </div>
 
   <!-- Formula Sheet Modal -->
   <div id="formula-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target.id==='formula-modal')closeModal('formula-modal')">
@@ -467,30 +417,49 @@
     const LEGACY_STORAGE_KEY = 'hub_ib_aa_launchpad_v1';
 
     function defaultState() {
-      return { confidence: {}, skills: {}, questions: {}, videosWatched: {}, checkpoint: { marks: {} }, dismissedQuickStart: false };
+      return {
+        confidence: {},
+        skills: {},
+        questions: {},
+        videosWatched: {},
+        trapsChecked: {},
+        youdoDone: {},
+        checkpoint: { marks: {} },
+        dismissedQuickStart: false
+      };
     }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
-        return raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const st = Object.assign(defaultState(), parsed);
+        st.trapsChecked = st.trapsChecked || {};
+        st.youdoDone = st.youdoDone || {};
+        st.videosWatched = st.videosWatched || {};
+        st.questions = st.questions || {};
+        st.skills = st.skills || {};
+        return st;
       } catch (e) { return defaultState(); }
     }
+
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     let state = loadState();
-    let currentTab = 'learn';
-    let viewMode = 'expanded';
+    let activeStage = 'q-s1'; // 'q-s1'..'q-s5' or 'review'
+    let viewMode = 'compact';
     let focusIndex = 0;
     let examMode = false;
     let shuffledOrder = [];
-    const openSkills = { 'q-s1': true };
+    const openExtras = {};
     const guidedSteps = {};
     const rescueLevel = {};
     const cpRevealed = {};
 
-    /* ==================== SVG DIAGRAMS ==================== */
+    /* ==================== LESSON CONCEPT & MARK-SCHEME SVG GENERATORS ==================== */
     const SVG_DISCRIMINANT = `
       <svg viewBox="0 0 420 122" class="w-full max-w-md mx-auto bg-slate-50 rounded-xl border border-slate-200 p-2">
         <g transform="translate(10,6)">
@@ -533,7 +502,7 @@
     const SVG_CUBIC_BOUNCE = `
       <svg viewBox="0 0 340 126" class="w-full max-w-sm mx-auto bg-slate-50 rounded-xl border border-slate-200 p-2">
         <line x1="15" y1="68" x2="325" y2="68" stroke="#64748b" stroke-width="1.5"/>
-        <polyline points="44.4,112.4 48.6,102.7 52.8,93.8 56.9,85.6 61.1,78.0 65.3,71.1 69.5,64.9 73.7,59.2 77.9,54.1 82.1,49.6 86.2,45.6 90.4,42.1 94.6,39.1 98.8,36.6 103.0,34.5 107.2,32.9 111.4,31.6 115.6,30.7 119.8,30.2 123.9,30.0 128.1,30.1 132.3,30.5 136.5,31.2 140.7,32.1 144.9,33.2 149.1,34.6 153.2,36.1 157.4,37.7 161.6,39.5 165.8,41.4 170.0,43.4 174.2,45.4 178.4,47.5 182.6,49.6 186.8,51.7 190.9,53.7 195.1,55.7 199.3,57.7 203.5,59.5 207.7,61.2 211.9,62.8 216.1,64.2 220.2,65.4 224.4,66.4 228.6,67.2 232.8,67.7 237.0,68.0 241.2,67.9 245.4,67.6 249.6,66.8 253.8,65.8 257.9,64.3 262.1,62.4 266.3,60.1 270.5,57.3 274.7,54.0 278.9,50.3 283.1,46.0 287.2,41.1 291.4,35.7 295.6,29.7 299.8,23.1 304.0,15.9" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="44.4,112.4 48.6,102.7 52.8,93.8 56.9,85.6 61.1,78.0 65.3,71.1 69.5,64.9 73.7,59.2 77.9,54.1 82.1,49.6 86.2,45.6 90.4,42.1 94.6,39.1 98.8,36.6 103.0,34.5 107.2,32.9 111.4,31.6 115.6,30.7 119.8,30.2 123.9,30.0 128.1,30.1 132.3,30.5 136.5,31.2 140.7,32.1 144.9,33.2 149.1,34.6 153.2,36.1 157.4,37.7 161.6,39.5 165.8,41.4 170.0,43.4 174.2,45.4 178.4,47.5 182.6,49.6 186.8,51.7 190.9,53.7 195.1,55.7 199.3,57.7 203.5,59.5 207.7,61.2 211.9,62.8 216.1,64.2 220.2,65.4 224.4,66.4 228.6,67.2 232.8,67.7 237.0,68.0 241.2,67.9 245.4,66.8 249.6,65.8 253.8,64.3 257.9,62.4 262.1,60.1 266.3,57.3 270.5,54.0 274.7,50.3 278.9,46.0 283.1,41.1 287.2,35.7 291.4,29.7 295.6,23.1 299.8,15.9" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
         <circle cx="67.4" cy="68" r="4" fill="#10b981"/>
         <circle cx="238.4" cy="68" r="4.5" fill="#f59e0b"/>
         <text x="67.4" y="86" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">crosses (−2)</text>
@@ -554,154 +523,304 @@
         <text x="260" y="109" font-size="9.5" font-weight="700" fill="#be123c">Δ &lt; 0 (miss)</text>
       </svg>`;
 
-    /* ==================== DATA: 5 LEARNING SKILLS ==================== */
-    const LEARN_SKILLS = [
+    // Mark-scheme model SVG sketch for quadratic inequalities (exact intercepts x1=91.1, x2=208.9 on y=54)
+    function makeQuadSketchSvg(r1Label, r2Label, region, inclusive, axisVar, caption) {
+      const x1 = 91.1, x2 = 208.9, y0 = 54;
+      const shade = region === 'outer'
+        ? `<rect x="16" y="10" width="${x1 - 16}" height="44" fill="#d1fae5" opacity="0.75"/>
+           <rect x="${x2}" y="10" width="${284 - x2}" height="44" fill="#d1fae5" opacity="0.75"/>
+           <line x1="16" y1="${y0}" x2="${x1}" y2="${y0}" stroke="#059669" stroke-width="3.2"/>
+           <line x1="${x2}" y1="${y0}" x2="284" y2="${y0}" stroke="#059669" stroke-width="3.2"/>`
+        : `<rect x="${x1}" y="${y0}" width="${x2 - x1}" height="38" fill="#d1fae5" opacity="0.75"/>
+           <line x1="${x1}" y1="${y0}" x2="${x2}" y2="${y0}" stroke="#059669" stroke-width="3.2"/>`;
+      const dotFill = inclusive ? '#059669' : '#ffffff';
+      return `
+        <div class="mt-2">
+          <svg viewBox="0 0 300 106" class="w-full max-w-xs bg-white rounded-xl border border-emerald-200 p-1.5">
+            ${shade}
+            <line x1="14" y1="${y0}" x2="286" y2="${y0}" stroke="#64748b" stroke-width="1.4"/>
+            <text x="290" y="${y0 + 3}" font-size="9.5" font-weight="700" fill="#475569">${axisVar}</text>
+            <path d="M 48 10 Q 150 142 252 10" fill="none" stroke="#4f46e5" stroke-width="2.3"/>
+            <circle cx="${x1}" cy="${y0}" r="4" fill="${dotFill}" stroke="#059669" stroke-width="2"/>
+            <circle cx="${x2}" cy="${y0}" r="4" fill="${dotFill}" stroke="#059669" stroke-width="2"/>
+            <text x="${x1 - 4}" y="${y0 + 15}" text-anchor="end" font-size="10" font-weight="700" fill="#0f172a">${r1Label}</text>
+            <text x="${x2 + 4}" y="${y0 + 15}" text-anchor="start" font-size="10" font-weight="700" fill="#0f172a">${r2Label}</text>
+            <text x="150" y="99" text-anchor="middle" font-size="9.5" font-weight="700" fill="#047857">Model Sketch: ${caption}</text>
+          </svg>
+        </div>`;
+    }
+
+    // Mark-scheme dual number-line overlap SVG for Q7
+    function makeQ7OverlapSvg() {
+      return `
+        <div class="mt-2">
+          <svg viewBox="0 0 320 98" class="w-full max-w-sm bg-white rounded-xl border border-emerald-200 p-1.5">
+            <rect x="48" y="14" width="52" height="54" fill="#d1fae5" opacity="0.7"/>
+            <rect x="212" y="14" width="60" height="54" fill="#d1fae5" opacity="0.7"/>
+            <!-- Inequality 1: x < -2 or x > 4/3 -->
+            <line x1="18" y1="26" x2="100" y2="26" stroke="#4f46e5" stroke-width="2.2"/>
+            <circle cx="100" cy="26" r="3.5" fill="#fff" stroke="#4f46e5" stroke-width="2"/>
+            <line x1="212" y1="26" x2="302" y2="26" stroke="#4f46e5" stroke-width="2.2"/>
+            <circle cx="212" cy="26" r="3.5" fill="#fff" stroke="#4f46e5" stroke-width="2"/>
+            <!-- Inequality 2: -3 < x < 3 -->
+            <line x1="48" y1="45" x2="272" y2="45" stroke="#d97706" stroke-width="2.2"/>
+            <circle cx="48" cy="45" r="3.5" fill="#fff" stroke="#d97706" stroke-width="2"/>
+            <circle cx="272" cy="45" r="3.5" fill="#fff" stroke="#d97706" stroke-width="2"/>
+            <!-- Main Axis -->
+            <line x1="16" y1="68" x2="304" y2="68" stroke="#64748b" stroke-width="1.4"/>
+            <line x1="48" y1="68" x2="100" y2="68" stroke="#059669" stroke-width="3.5"/>
+            <line x1="212" y1="68" x2="272" y2="68" stroke="#059669" stroke-width="3.5"/>
+            <text x="48" y="83" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e293b">−3</text>
+            <text x="100" y="83" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e293b">−2</text>
+            <text x="212" y="83" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e293b">4/3</text>
+            <text x="272" y="83" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e293b">3</text>
+            <text x="160" y="95" text-anchor="middle" font-size="9" font-weight="700" fill="#047857">Overlap: −3 &lt; x &lt; −2  or  4/3 &lt; x &lt; 3</text>
+          </svg>
+        </div>`;
+    }
+
+    // Mathematically exact cubic sketch SVG generator for mark schemes (Q4, Q10, Q20, Q15)
+    function makeCubicSketchSvg(opts) {
+      const { fn, xMin, xMax, yScale, roots, bands, isolatedX, caption } = opts;
+      const WL = 22, WR = 278, y0 = 54;
+      const mapX = x => WL + ((x - xMin) / (xMax - xMin)) * (WR - WL);
+      const mapY = y => Math.max(8, Math.min(90, y0 - y * yScale));
+      const pts = [];
+      const N = 70;
+      for (let i = 0; i <= N; i++) {
+        const x = xMin + (i / N) * (xMax - xMin);
+        pts.push(`${mapX(x).toFixed(1)},${mapY(fn(x)).toFixed(1)}`);
+      }
+      const bandHtml = (bands || []).map(([a, b]) => {
+        const xa = mapX(Math.max(xMin, a)), xb = mapX(Math.min(xMax, b));
+        return `<rect x="${xa.toFixed(1)}" y="10" width="${Math.max(0, xb - xa).toFixed(1)}" height="78" fill="#d1fae5" opacity="0.6"/>
+                <line x1="${xa.toFixed(1)}" y1="${y0}" x2="${xb.toFixed(1)}" y2="${y0}" stroke="#059669" stroke-width="3.2"/>`;
+      }).join('');
+      const isoHtml = (isolatedX !== undefined)
+        ? `<circle cx="${mapX(isolatedX).toFixed(1)}" cy="${y0}" r="7" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="2 1.5"/>`
+        : '';
+      const rootsHtml = roots.map(r => {
+        const cx = mapX(r.x).toFixed(1);
+        const fill = r.inclusive ? '#059669' : '#ffffff';
+        return `<circle cx="${cx}" cy="${y0}" r="3.8" fill="${fill}" stroke="#059669" stroke-width="2"/>
+                <text x="${cx}" y="${y0 + (r.labelDy || 15)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">${r.label}</text>`;
+      }).join('');
+      return `
+        <div class="mt-2">
+          <svg viewBox="0 0 300 108" class="w-full max-w-xs bg-white rounded-xl border border-emerald-200 p-1.5">
+            ${bandHtml}
+            <line x1="16" y1="${y0}" x2="284" y2="${y0}" stroke="#64748b" stroke-width="1.4"/>
+            <text x="288" y="${y0 + 3}" font-size="9.5" font-weight="700" fill="#475569">x</text>
+            <polyline points="${pts.join(' ')}" fill="none" stroke="#4f46e5" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            ${isoHtml}
+            ${rootsHtml}
+            <text x="150" y="102" text-anchor="middle" font-size="9.5" font-weight="700" fill="#047857">Model Sketch: ${caption}</text>
+          </svg>
+        </div>`;
+    }
+
+    /* ==================== DATA: 5 MINI-LESSONS ==================== */
+    const LESSONS = [
       {
         id: 'q-s1',
-        title: '1. The Discriminant & Nature of Roots',
+        num: 1,
+        shortTitle: 'Discriminant',
+        title: 'Lesson 1: The Discriminant & Nature of Roots',
+        estTime: '~20 mins',
         igcse: 'You already know the Quadratic Formula $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$ from IGCSE Extended.',
-        newStep: 'The piece inside the square root, $\\Delta = b^2 - 4ac$, tells you immediately whether there are 2 distinct real roots ($\\Delta > 0$), 1 repeated root ($\\Delta = 0$), or no real roots ($\\Delta < 0$). When $a, b,$ or $c$ contains an unknown like $k$, setting up $\\Delta > 0$, $= 0$, or $< 0$ turns it into an equation or inequality in $k$.',
-        trap: 'Always rearrange into $ax^2 + bx + c = 0$ FIRST! Watch out if the $x^2$ coefficient contains $k$ (e.g. $kx^2 + \\dots = 0$): check whether $k = 0$ turns it into a linear equation.',
+        newStep: 'The piece inside the square root, $\\Delta = b^2 - 4ac$, tells you immediately whether there are <strong>2 distinct real roots</strong> ($\\Delta > 0$), <strong>1 repeated root</strong> ($\\Delta = 0$), or <strong>no real roots</strong> ($\\Delta < 0$). When $a, b,$ or $c$ contains an unknown like $k$, setting up $\\Delta$ turns it into an equation or inequality in $k$.',
         svg: SVG_DISCRIMINANT,
         videos: [
-          { id: 'vid-q1', channel: 'TLMaths', title: 'Using the Discriminant to Find How Many Roots a Quadratic Has (B3-17)', url: 'https://www.youtube.com/watch?v=PUo0zoEdHl8' },
-          { id: 'vid-q2', channel: 'ExamSolutions', title: 'Nature of Roots for a Quadratic Equation (Discriminant)', url: 'https://www.youtube.com/watch?v=HhXtu6JRQc4' },
-          { id: 'vid-q3', channel: 'TLMaths', title: 'Introducing Discriminant Inequalities — Finding Ranges of k (B5-15)', url: 'https://www.youtube.com/watch?v=AdJXKMqsRzI' }
-        ]
+          { id: 'vid-q1', core: true, duration: '6:47', channel: 'TLMaths', title: 'Using the Discriminant to Find How Many Roots a Quadratic Has (B3-17)', url: 'https://www.youtube.com/watch?v=PUo0zoEdHl8' },
+          { id: 'vid-q3', core: false, duration: '5:30', channel: 'TLMaths', title: 'Introducing Discriminant Inequalities — Finding Ranges of k (B5-15)', url: 'https://www.youtube.com/watch?v=AdJXKMqsRzI' },
+          { id: 'vid-q2', core: false, duration: '9:13', channel: 'ExamSolutions', title: 'Nature of Roots for a Quadratic Equation (Discriminant)', url: 'https://www.youtube.com/watch?v=HhXtu6JRQc4' }
+        ],
+        trap: {
+          warning: 'Always rearrange into $ax^2 + bx + c = 0$ FIRST! And if the $x^2$ coefficient contains $k$ (e.g. $kx^2 + \\dots = 0$), check what happens when $a = 0$ turns it into a linear equation.',
+          question: 'Suppose you want all values of $k$ for which $kx^2 + 4x + k = 0$ has <strong>at least one real root</strong>. $\\Delta = 16 - 4k^2 \\ge 0$ gives $-2 \\le k \\le 2$. Should $k = 0$ be included or excluded?',
+          options: [
+            { label: 'Included — when k = 0, 4x = 0 still has the real root x = 0!', correct: true },
+            { label: 'Excluded — k = 0 is not a quadratic so it cannot have real roots.', correct: false }
+          ],
+          explanation: 'Watch the exact wording! If a question asks for <strong>two</strong> roots, $k = 0$ must be excluded (a linear equation has only 1 root). If it asks for <strong>real roots</strong> (1 or 2), substitute $k = 0$ into the original equation to check whether the linear equation still has a root!'
+        },
+        guided: {
+          id: 'g1',
+          idoQ: 'Find the two values of $k$ for which $x^2 + (k - 2)x + 9 = 0$ has equal (repeated) real roots.',
+          idoSteps: [
+            { math: '$a = 1,\\; b = k - 2,\\; c = 9$', why: 'Identify coefficients in $ax^2 + bx + c = 0$, treating the whole bracket $(k - 2)$ as $b$.' },
+            { math: '$\\Delta = b^2 - 4ac = 0 \\implies (k - 2)^2 - 4(1)(9) = 0$', why: 'Equal (repeated) roots require $\\Delta = 0$.' },
+            { math: '$(k - 2)^2 = 36 \\implies k - 2 = \\pm 6$', why: 'Take both $+6$ and $-6$ when square-rooting!' },
+            { math: '$k = 8 \\text{ or } k = -4$', why: 'Solve both cases: $k - 2 = 6$ and $k - 2 = -6$.' }
+          ],
+          youdoQ: 'Find the two values of $p$ for which $2x^2 + px + 8 = 0$ has equal (repeated) roots. *(Separate with a comma, e.g. -8, 8)*',
+          youdoHint: 'Set $b^2 - 4ac = 0$ with $a=2, b=p, c=8$, and remember $\\pm$ when square-rooting!',
+          youdoType: 'set',
+          youdoAns: ['-8', '8'],
+          youdoDisplay: '$p = -8,\\; p = 8$'
+        }
       },
       {
         id: 'q-s2',
-        title: '2. Quadratic Inequalities (Sketch First!)',
+        num: 2,
+        shortTitle: 'Quad Inequalities',
+        title: 'Lesson 2: Quadratic Inequalities (Sketch First!)',
+        estTime: '~20 mins',
         igcse: 'You already factorise quadratics and solve linear inequalities like $3x - 2 < 7$.',
-        newStep: 'Never write "if $(x-2)(x-5) > 0$ then $x > 2$ and $x > 5$"&mdash;that is the #1 trap! Instead: (1) Make one side $0$, (2) Find the critical values (roots), (3) <strong>Sketch the parabola first</strong> ($\\cup$ if $a>0$, $\\cap$ if $a<0$), (4) Read off the $x$-regions above ($>0$) or below ($<0$) the $x$-axis.',
-        trap: 'A single region is written together ($-1 < x < 4$). Two outer regions MUST be written separately with "or" ($x < -1$ or $x > 4$).',
+        newStep: 'Never split brackets like linear equations! Instead follow 4 steps every time: (1) Rearrange so one side is $0$, (2) Solve $= 0$ for the critical values (roots), (3) <strong>Sketch the parabola first</strong> ($\\cup$ if $a>0$, $\\cap$ if $a<0$), (4) Read off the $x$-regions above ($>0$) or below ($<0$) the axis.',
         svg: SVG_QUAD_INEQ,
         videos: [
-          { id: 'vid-q4', channel: 'TLMaths', title: 'Quadratic Inequalities — Sketching Method Example 1 (B5-09)', url: 'https://www.youtube.com/watch?v=QPHSpDcYN-k' },
-          { id: 'vid-q5', channel: 'ExamSolutions', title: 'Quadratic Inequalities — Tutorial 1', url: 'https://www.youtube.com/watch?v=FsX_7epmmrs' },
-          { id: 'vid-q6', channel: 'Maths Genie', title: 'Solving Quadratic Inequalities (A-Level Transition)', url: 'https://www.youtube.com/watch?v=V2SSgCZQNRU' }
-        ]
+          { id: 'vid-q4', core: true, duration: '3:07', channel: 'TLMaths', title: 'Quadratic Inequalities — Sketching Method Example 1 (B5-09)', url: 'https://www.youtube.com/watch?v=QPHSpDcYN-k' },
+          { id: 'vid-q5', core: false, duration: '5:12', channel: 'ExamSolutions', title: 'Quadratic Inequalities — Tutorial 1', url: 'https://www.youtube.com/watch?v=FsX_7epmmrs' },
+          { id: 'vid-q6', core: false, duration: '26:05', channel: 'Maths Genie', title: 'Solving Quadratic Inequalities (Full A-Level Transition Lesson)', url: 'https://www.youtube.com/watch?v=V2SSgCZQNRU' }
+        ],
+        trap: {
+          warning: 'A single connected region is written together ($-1 < x < 4$). Two separate outer tails MUST be written as two inequalities joined by "or" ($x < -1 \\text{ or } x > 4$).',
+          question: 'To solve $(x - 2)(x - 6) > 0$, a student skips the sketch and writes "$x > 2 \\text{ or } x > 6$". Test $x = 3$ — what actually happens?',
+          options: [
+            { label: 'x = 3 fails! (3 − 2)(3 − 6) = −3 < 0. True outer regions are x < 2 or x > 6.', correct: true },
+            { label: 'x = 3 works because 3 > 2 makes the first bracket positive.', correct: false }
+          ],
+          explanation: 'Positive $\\times$ negative is negative! Sketching the U-shaped parabola crossing at $2$ and $6$ immediately shows it lies above the $x$-axis outside the roots: $x < 2 \\text{ or } x > 6$.'
+        },
+        guided: {
+          id: 'g2',
+          idoQ: 'Solve $2x^2 - 5x - 3 \\le 0$ using a sketch first.',
+          idoSteps: [
+            { math: '$(2x + 1)(x - 3) = 0 \\implies x = -\\frac{1}{2},\\; x = 3$', why: 'Find the critical values ($x$-intercepts).' },
+            { math: 'Coefficient of $x^2$ is $+2 > 0 \\implies$ U-shaped parabola.', why: 'Check the curve shape before choosing regions.' },
+            { math: 'We want $\\le 0$ (on or below the $x$-axis) $\\implies -\\frac{1}{2} \\le x \\le 3$.', why: 'Single region between the two roots, inclusive because of $\\le$.' }
+          ],
+          youdoQ: 'Solve $x^2 - 2x - 15 < 0$ using a sketch first. *(Type e.g. -3 < x < 5)*',
+          youdoHint: 'Factorise to $(x-5)(x+3)$, sketch a U-shape, and take the single region below the axis.',
+          youdoType: 'interval',
+          youdoAns: ['-3<x<5'],
+          youdoDisplay: '$-3 < x < 5$'
+        }
       },
       {
         id: 'q-s3',
-        title: '3. Factor & Remainder Theorems + Cubic Division',
+        num: 3,
+        shortTitle: 'Factor & Remainder',
+        title: 'Lesson 3: Factor & Remainder Theorems + Cubic Division',
+        estTime: '~25 mins',
         igcse: 'You already evaluate functions like $f(2)$ and factorise quadratics into two brackets.',
-        newStep: 'When a polynomial $f(x)$ is divided by $(ax - b)$, the remainder is simply $f\\!\\left(\\frac{b}{a}\\right)$. If that remainder is $0$, $(ax - b)$ is a factor! Once you find one linear factor, divide (by algebraic long division or comparing coefficients) to reduce a cubic to $(\\text{linear})(\\text{quadratic})$.',
-        trap: 'Remember the sign flip: dividing by $(x + 2)$ means substituting $x = -2$, and dividing by $(2x - 1)$ means $x = \\frac{1}{2}$. Use Casio ClassWiz Table Mode to spot your first integer root fast!',
+        newStep: 'When a polynomial $f(x)$ is divided by $(ax - b)$, the remainder is simply $f\\!\\left(\\frac{b}{a}\\right)$. If that remainder is $0$, $(ax - b)$ is a <strong>factor</strong>! Once you spot one linear factor, divide (by algebraic long division or comparing coefficients) to turn a cubic into $(\\text{linear})(\\text{quadratic})$.',
         svg: '',
         videos: [
-          { id: 'vid-q7', channel: 'TLMaths', title: 'Introducing the Factor Theorem (B6-11)', url: 'https://www.youtube.com/watch?v=lyMwX8_QZIc' },
-          { id: 'vid-q8', channel: 'ExamSolutions', title: 'Algebraic Long Division', url: 'https://www.youtube.com/watch?v=BLulJ_D1Rco' },
-          { id: 'vid-q9', channel: 'ExamSolutions', title: 'The Remainder Theorem', url: 'https://www.youtube.com/watch?v=xtDuCGdxIMg' }
-        ]
+          { id: 'vid-q7', core: true, duration: '4:32', channel: 'TLMaths', title: 'Introducing the Factor Theorem (B6-11)', url: 'https://www.youtube.com/watch?v=lyMwX8_QZIc' },
+          { id: 'vid-q9', core: false, duration: '5:43', channel: 'ExamSolutions', title: 'The Remainder Theorem', url: 'https://www.youtube.com/watch?v=xtDuCGdxIMg' },
+          { id: 'vid-q8', core: false, duration: '13:24', channel: 'ExamSolutions', title: 'Algebraic Long Division (Watch if polynomial division is new to you)', url: 'https://www.youtube.com/watch?v=BLulJ_D1Rco' }
+        ],
+        trap: {
+          warning: 'Watch the sign flip (and leading coefficient): dividing by $(x + 2)$ substitutes $x = -2$, and dividing by $(2x - 1)$ substitutes $x = \\frac{1}{2}$. Use ClassWiz Table Mode to spot your first integer root fast!',
+          question: 'To find the remainder when $f(x)$ is divided by $(2x + 1)$, which value of $x$ should you substitute into $f(x)$?',
+          options: [
+            { label: 'x = −1/2', correct: true },
+            { label: 'x = +1/2', correct: false },
+            { label: 'x = −1', correct: false }
+          ],
+          explanation: 'Always solve $\\text{divisor} = 0$: $2x + 1 = 0 \\implies 2x = -1 \\implies x = -\\frac{1}{2}$. Watch both the negative sign and dividing by $2$!'
+        },
+        guided: {
+          id: 'g3',
+          idoQ: 'Given $f(x) = 2x^3 - 3x^2 - 11x + 6$, show $(x - 3)$ is a factor and factorise $f(x)$ completely.',
+          idoSteps: [
+            { math: '$f(3) = 2(27) - 3(9) - 11(3) + 6 = 54 - 27 - 33 + 6 = 0$', why: 'By the Factor Theorem, $f(3)=0 \\implies (x-3)$ is a factor.' },
+            { math: '$2x^3 - 3x^2 - 11x + 6 = (x - 3)(2x^2 + 3x - 2)$', why: 'Divide by $(x-3)$ via long division or comparing coefficients.' },
+            { math: '$f(x) = (x - 3)(2x - 1)(x + 2)$', why: 'Factorise the remaining quadratic factor completely.' }
+          ],
+          youdoQ: 'Find the remainder when $g(x) = x^3 - 4x^2 + 5x - 7$ is divided by $(x - 2)$.',
+          youdoHint: 'By the Remainder Theorem, simply evaluate $g(2)$.',
+          youdoType: 'num',
+          youdoAns: [-5],
+          youdoDisplay: '$-5$'
+        }
       },
       {
         id: 'q-s4',
-        title: '4. Cubic Sketches (Repeated-Root Bounce) & Cubic Inequalities',
-        igcse: 'You already know how to plot curves and read where a graph lies above or below the $x$-axis.',
-        newStep: 'A positive cubic ($+x^3$) enters from bottom-left and exits top-right; a negative cubic ($-x^3$) does the reverse. At a single root $(x-r)$, the curve <strong>crosses</strong> the $x$-axis. At a repeated root $(x-r)^2$, the curve <strong>bounces</strong> (touches without crossing). Sketch first, then read off the inequality!',
-        trap: 'Watch strict ($>, <$) vs. inclusive ($\\ge, \\le$) at a bounce point! For $(x+2)(x-1)^2 > 0$, $x = 1$ must be EXCLUDED ($x > -2, x \\ne 1$). For $(x+3)(x-2)^2 \\le 0$, $x = 2$ must be INCLUDED ($x \\le -3$ or $x = 2$)!',
+        num: 4,
+        shortTitle: 'Cubic Inequalities',
+        title: 'Lesson 4: Cubic Sketches (Repeated-Root Bounce) & Cubic Inequalities',
+        estTime: '~25 mins',
+        igcse: 'You already plot curves and read where a graph lies above or below the $x$-axis.',
+        newStep: 'A positive cubic ($+x^3$) rises from bottom-left to top-right; a negative cubic ($-x^3$) drops from top-left to bottom-right. At a single root $(x-r)$, the curve <strong>crosses</strong> the $x$-axis. At a squared root $(x-r)^2$, the curve <strong>bounces</strong> (touches without crossing). Sketch first, then read off the inequality!',
         svg: SVG_CUBIC_BOUNCE,
         videos: [
-          { id: 'vid-q10', channel: 'TLMaths', title: 'Sketching Cubics from Factorised Form (B7-03)', url: 'https://www.youtube.com/watch?v=WtKn8LHoKt8' },
-          { id: 'vid-q11', channel: 'ExamSolutions', title: 'How to Sketch Cubic Graphs (Linear & Repeated Factors)', url: 'https://www.youtube.com/watch?v=7DtbMGBO-vk' },
-          { id: 'vid-q12', channel: 'TLMaths', title: 'Polynomial Inequalities: Introducing Cubic Inequalities (D8-01)', url: 'https://www.youtube.com/watch?v=ypEHwSjuvmI' }
-        ]
+          { id: 'vid-q12', core: true, duration: '5:06', channel: 'TLMaths', title: 'Polynomial Inequalities: Introducing Cubic Inequalities (D8-01)', url: 'https://www.youtube.com/watch?v=ypEHwSjuvmI' },
+          { id: 'vid-q11', core: false, duration: '14:19', channel: 'ExamSolutions', title: 'How to Sketch Cubic Graphs (Linear & Repeated Factors)', url: 'https://www.youtube.com/watch?v=7DtbMGBO-vk' },
+          { id: 'vid-q10', core: false, duration: '18:22', channel: 'TLMaths', title: 'Sketching Cubics from Factorised Form — Worked Examples (B7-03)', url: 'https://www.youtube.com/watch?v=WtKn8LHoKt8' }
+        ],
+        trap: {
+          warning: 'Always pause at a repeated-root bounce point! Check whether $y = 0$ is allowed ($\\ge, \\le$) or forbidden ($>, <$) at that single $x$-value.',
+          question: 'The curve $y = (x + 2)(x - 1)^2$ crosses at $x = -2$ and bounces on the $x$-axis at $x = 1$ (see diagram above). What is the solution to the <strong>strict</strong> inequality $(x + 2)(x - 1)^2 > 0$?',
+          options: [
+            { label: 'x > −2  (every value to the right of −2)', correct: false },
+            { label: 'x > −2,  x ≠ 1  (must exclude the bounce point!)', correct: true }
+          ],
+          explanation: 'At $x = 1$, $y = 0$, which is NOT strictly greater than $0$! So $x = 1$ must be excluded. (And if the inequality were $(x + 2)(x - 1)^2 \\le 0$, $x = 1$ would be included as an isolated solution: $x \\le -2 \\text{ or } x = 1$!)'
+        },
+        guided: {
+          id: 'g4',
+          idoQ: 'Sketch $y = (x + 2)(x - 1)^2$ and hence solve $(x + 2)(x - 1)^2 > 0$.',
+          idoSteps: [
+            { math: 'Roots: $x = -2$ (single, crosses) and $x = 1$ (repeated, bounces).', why: 'Squared bracket means the curve touches the axis and turns back.' },
+            { math: 'Positive $+x^3$: starts low (left), crosses at $-2$, stays $>0$, bounces at $1$, rises right.', why: 'Sketch end behaviour and intercepts before writing intervals.' },
+            { math: 'Strict $> 0$ excludes $y = 0$ at $x = 1 \\implies x > -2,\\; x \\ne 1$.', why: 'At $x=1$, $y=0$, not $>0$!' }
+          ],
+          youdoQ: 'Solve $(x + 1)(x - 2)(x - 4) < 0$ using a sketch first. *(Type e.g. x < -1 or 2 < x < 4)*',
+          youdoHint: 'Positive cubic crossing at $-1, 2, 4$: below the axis to the left of $-1$ and between $2$ and $4$.',
+          youdoType: 'interval',
+          youdoAns: ['x<-1or2<x<4', '2<x<4orx<-1'],
+          youdoDisplay: '$x < -1 \\text{ or } 2 < x < 4$'
+        }
       },
       {
         id: 'q-s5',
-        title: '5. Non-Linear Simultaneous Equations & Line-Curve Tangency',
-        igcse: 'You already solve linear simultaneous equations by substitution.',
-        newStep: 'Rearrange the <strong>linear</strong> equation to make $y$ (or $x$) the subject, substitute it into the quadratic/circle equation, simplify to $ax^2 + bx + c = 0$, and solve for BOTH $x$ and $y$ pairs. If the question asks about a <strong>tangent</strong> or "does not intersect", stop after forming the quadratic and apply the discriminant ($\\Delta = 0$ or $\\Delta < 0$)!',
-        trap: 'Never forget to pair each $x$-value with its matching $y$-value from the linear equation (not the squared equation, which can create false signs).',
+        num: 5,
+        shortTitle: 'Simultaneous & Tangency',
+        title: 'Lesson 5: Non-Linear Simultaneous Equations & Line-Curve Tangency',
+        estTime: '~25 mins',
+        igcse: 'You already solve two linear simultaneous equations by substitution.',
+        newStep: 'Rearrange the <strong>linear</strong> equation to make $y$ (or $x$) the subject, substitute into the quadratic/circle equation, and simplify to $ax^2 + bx + c = 0$. Either solve to find paired $(x, y)$ intersection points, OR apply the discriminant ($\\Delta = 0$ for a <strong>tangent</strong>, $\\Delta > 0$ for 2 intersections, $\\Delta < 0$ for no intersection)!',
         svg: SVG_TANGENCY,
         videos: [
-          { id: 'vid-q13', channel: 'TLMaths', title: 'Simultaneous Equations: One Linear and One Quadratic (B4-03)', url: 'https://www.youtube.com/watch?v=aSId_Kgjzfg' },
-          { id: 'vid-q14', channel: 'ExamSolutions', title: 'Coordinate Geometry: Tangent to a Parabola', url: 'https://www.youtube.com/watch?v=9bRYMsa5Pdw' },
-          { id: 'vid-q15', channel: 'TheCompleteGuide1', title: 'How to Prove a Line is a Tangent to a Parabola (Discriminant)', url: 'https://www.youtube.com/watch?v=r9kMEn9Mov4' }
-        ]
+          { id: 'vid-q14', core: true, duration: '7:13', channel: 'ExamSolutions', title: 'Coordinate Geometry: Line & Parabola Intersection / Tangency', url: 'https://www.youtube.com/watch?v=9bRYMsa5Pdw' },
+          { id: 'vid-q15', core: false, duration: '3:52', channel: 'TheCompleteGuide1', title: 'How to Prove a Line is a Tangent to a Parabola (Discriminant)', url: 'https://www.youtube.com/watch?v=r9kMEn9Mov4' },
+          { id: 'vid-q13', core: false, duration: '14:38', channel: 'TLMaths', title: 'Simultaneous Equations: One Linear and One Quadratic (B4-03)', url: 'https://www.youtube.com/watch?v=aSId_Kgjzfg' }
+        ],
+        trap: {
+          warning: 'Always substitute each $x$-value back into the LINEAR equation to get its matching $y$-value&mdash;never into the squared equation!',
+          question: 'When solving $y = 2x - 1$ and $x^2 + y^2 = 13$, you find $x = 2$. Why must you find $y$ from $y = 2x - 1$ instead of $x^2 + y^2 = 13$?',
+          options: [
+            { label: 'x² + y² = 13 gives y = ±3, creating a false point (2, −3) that is not on the line!', correct: true },
+            { label: 'Both equations always give the exact same single y-value.', correct: false }
+          ],
+          explanation: 'Squaring destroys sign information: $(2, -3)$ lies on the circle $x^2 + y^2 = 13$, NOT on the line $y = 2x - 1$. The linear equation gives the unique partner $y = 2(2) - 1 = 3$.'
+        },
+        guided: {
+          id: 'g5',
+          idoQ: 'Find the coordinates of intersection of $y = 2x - 1$ and $x^2 + y^2 = 13$.',
+          idoSteps: [
+            { math: '$x^2 + (2x - 1)^2 = 13$', why: 'Substitute the linear equation into the circle equation.' },
+            { math: '$5x^2 - 4x - 12 = 0 \\implies (5x + 6)(x - 2) = 0$', why: 'Expand carefully, collect terms to $=0$, and factorise.' },
+            { math: '$x = 2 \\Rightarrow y = 3$; $\\; x = -\\frac{6}{5} \\Rightarrow y = -\\frac{17}{5}$', why: 'Substitute each $x$ back into the linear equation $y = 2x - 1$.' }
+          ],
+          youdoQ: 'Find the value of $c$ for which the line $y = 3x + c$ is a tangent to the curve $y = x^2 + x + 5$.',
+          youdoHint: 'Equate $x^2 + x + 5 = 3x + c$, rearrange to $=0$, and set $\\Delta = 0$.',
+          youdoType: 'num',
+          youdoAns: [4],
+          youdoDisplay: '$c = 4$'
+        }
       }
     ];
 
-    /* ==================== DATA: 5 GUIDED I DO / YOU DO PAIRS ==================== */
-    const GUIDED_PAIRS = [
-      {
-        id: 'g1', skill: '1. Discriminant',
-        idoQ: 'Find the set of values of $k$ for which $x^2 + kx + (k + 3) = 0$ has two distinct real roots.',
-        idoSteps: [
-          { math: '$a = 1,\\; b = k,\\; c = k + 3$', why: 'Identify coefficients in $ax^2 + bx + c = 0$.' },
-          { math: '$\\Delta = b^2 - 4ac > 0 \\implies k^2 - 4(1)(k + 3) > 0$', why: 'Two distinct real roots requires $\\Delta > 0$.' },
-          { math: '$k^2 - 4k - 12 > 0 \\implies (k - 6)(k + 2) > 0$', why: 'Expand and factorise to find critical values $k = -2, 6$.' },
-          { math: 'Sketch U-shaped parabola $\\implies k < -2 \\text{ or } k > 6$', why: 'Sketch First! The curve is above the axis outside the roots.' }
-        ],
-        youdoQ: 'Find the two values of $p$ for which $2x^2 + px + 8 = 0$ has equal (repeated) roots.',
-        youdoHint: 'Set $b^2 - 4ac = 0$ with $a=2, b=p, c=8$.',
-        youdoType: 'set',
-        youdoAns: ['-8', '8'],
-        youdoDisplay: '$p = -8,\\; p = 8$'
-      },
-      {
-        id: 'g2', skill: '2. Quadratic Inequalities (Sketch First)',
-        idoQ: 'Solve $2x^2 - 5x - 3 \\le 0$ using a sketch first.',
-        idoSteps: [
-          { math: '$(2x + 1)(x - 3) = 0 \\implies x = -\\frac{1}{2},\\; x = 3$', why: 'Find the critical values (x-intercepts).' },
-          { math: 'Coefficient of $x^2$ is $+2 > 0 \\implies$ U-shaped parabola.', why: 'Check the shape before shading.' },
-          { math: 'We want $\\le 0$ (on or below the $x$-axis) $\\implies -\\frac{1}{2} \\le x \\le 3$.', why: 'Between the two roots, inclusive because of $\\le$.' }
-        ],
-        youdoQ: 'Solve $x^2 - 2x - 15 < 0$ using a sketch first. (Type as e.g. -3 < x < 5)',
-        youdoHint: 'Factorise to $(x-5)(x+3)$, sketch U-shape, take the region below the axis.',
-        youdoType: 'interval',
-        youdoAns: ['-3<x<5'],
-        youdoDisplay: '$-3 < x < 5$'
-      },
-      {
-        id: 'g3', skill: '3. Factor & Remainder Theorems',
-        idoQ: 'Given $f(x) = 2x^3 - 3x^2 - 11x + 6$, show $(x - 3)$ is a factor and factorise $f(x)$ completely.',
-        idoSteps: [
-          { math: '$f(3) = 2(27) - 3(9) - 11(3) + 6 = 54 - 27 - 33 + 6 = 0$', why: 'By the Factor Theorem, $f(3)=0 \\implies (x-3)$ is a factor.' },
-          { math: '$2x^3 - 3x^2 - 11x + 6 = (x - 3)(2x^2 + 3x - 2)$', why: 'Divide by $(x-3)$ via long division or comparing coefficients.' },
-          { math: '$f(x) = (x - 3)(2x - 1)(x + 2)$', why: 'Factorise the quadratic factor completely.' }
-        ],
-        youdoQ: 'Find the remainder when $g(x) = x^3 - 4x^2 + 5x - 7$ is divided by $(x - 2)$.',
-        youdoHint: 'By the Remainder Theorem, simply evaluate $g(2)$.',
-        youdoType: 'num',
-        youdoAns: [-5],
-        youdoDisplay: '$-5$'
-      },
-      {
-        id: 'g4', skill: '4. Cubic Inequalities',
-        idoQ: 'Sketch $y = (x + 2)(x - 1)^2$ and hence solve $(x + 2)(x - 1)^2 > 0$.',
-        idoSteps: [
-          { math: 'Roots: $x = -2$ (single, crosses) and $x = 1$ (repeated, bounces).', why: 'Squared bracket means the curve touches the axis and turns back.' },
-          { math: 'Positive $+x^3$: starts low (left), crosses at $-2$, stays $>0$, bounces at $1$, rises right.', why: 'Sketch the end behaviour and intercepts.' },
-          { math: 'Strict $> 0$ excludes $y = 0$ at $x = 1 \\implies x > -2,\\; x \\ne 1$.', why: 'Classic Additional Maths trap: at $x=1$, $y=0$, not $>0$!' }
-        ],
-        youdoQ: 'Solve $(x + 1)(x - 2)(x - 4) < 0$ using a sketch first. (Type as e.g. x < -1 or 2 < x < 4)',
-        youdoHint: 'Positive cubic crossing at $-1, 2, 4$: below the axis to the left of $-1$ and between $2$ and $4$.',
-        youdoType: 'interval',
-        youdoAns: ['x<-1or2<x<4', '2<x<4orx<-1'],
-        youdoDisplay: '$x < -1 \\text{ or } 2 < x < 4$'
-      },
-      {
-        id: 'g5', skill: '5. Simultaneous Equations & Tangency',
-        idoQ: 'Find the coordinates of intersection of $y = 2x - 1$ and $x^2 + y^2 = 13$.',
-        idoSteps: [
-          { math: '$x^2 + (2x - 1)^2 = 13$', why: 'Substitute the linear equation into the circle equation.' },
-          { math: '$5x^2 - 4x - 12 = 0 \\implies (5x + 6)(x - 2) = 0$', why: 'Expand carefully, collect terms, and factorise.' },
-          { math: '$x = 2 \\Rightarrow y = 3$; $\\; x = -\\frac{6}{5} \\Rightarrow y = -\\frac{17}{5}$', why: 'Substitute each $x$ back into $y = 2x - 1$ for paired coordinates.' }
-        ],
-        youdoQ: 'Find the value of $c$ for which the line $y = 3x + c$ is a tangent to the curve $y = x^2 + x + 5$.',
-        youdoHint: 'Equate $x^2 + x + 5 = 3x + c$, rearrange to $=0$, and set $\\Delta = 0$.',
-        youdoType: 'num',
-        youdoAns: [4],
-        youdoDisplay: '$c = 4$'
-      }
-    ];
-
-    /* ==================== DATA: 16 VERIFIED PRACTICE QUESTIONS ==================== */
+    /* ==================== DATA: 20 PRACTICE QUESTIONS (4 PER LESSON) ==================== */
     const QUESTIONS = [
+      /* --- Lesson 1: Discriminant (4 Qs: Q1, Q17, Q6, Q13) --- */
       {
-        id: 'Q1', skill: 'q-s1', skillName: 'Discriminant', tier: 'Bridge', calc: 'No Calc', marks: 2, mode: 'auto', ansType: 'num', ans: [-44],
+        id: 'Q1', lessonNum: 1, lessonPos: 1, label: 'Q1.1', skill: 'q-s1', skillName: 'Lesson 1 · Discriminant',
+        tier: 'Bridge', calc: 'No Calc', marks: 2, mode: 'auto', ansType: 'num', ans: [-44],
         prompt: 'Find the value of the discriminant of $3x^2 - 4x + 5 = 0$, and hence state how many real roots the equation has. *(Enter the discriminant value below.)*',
         rescue: [
           'Read off $a = 3$, $b = -4$, $c = 5$. Watch the minus sign on $b$!',
@@ -711,17 +830,94 @@
         ]
       },
       {
-        id: 'Q2', skill: 'q-s2', skillName: 'Quadratic Inequalities', tier: 'Bridge', calc: 'No Calc', marks: 3, mode: 'auto', ansType: 'interval', ans: ['x<=2orx>=5', 'x>=5orx<=2'],
+        id: 'Q17', lessonNum: 1, lessonPos: 2, label: 'Q1.2', skill: 'q-s1', skillName: 'Lesson 1 · Discriminant',
+        tier: 'Exam', calc: 'No Calc', marks: 3, mode: 'auto', ansType: 'interval', ans: ['k<5', '5>k'],
+        prompt: 'Find the set of values of $k$ for which the equation $3x^2 - 6x + (k - 2) = 0$ has two distinct real roots. *(Type e.g. k < 5)*',
+        rescue: [
+          'Identify $a = 3$, $b = -6$, and the entire constant term $c = k - 2$.',
+          'Two distinct real roots requires $\\Delta = b^2 - 4ac > 0 \\implies (-6)^2 - 4(3)(k - 2) > 0$.',
+          'Expand carefully: $36 - 12k + 24 > 0 \\implies 60 - 12k > 0$. Flip the inequality sign if dividing by $-12$!',
+          '<strong>M1:</strong> $(-6)^2 - 4(3)(k - 2) > 0$<br><strong>M1:</strong> $60 - 12k > 0$<br><strong>A1:</strong> $k < 5$.'
+        ]
+      },
+      {
+        id: 'Q6', lessonNum: 1, lessonPos: 3, label: 'Q1.3', skill: 'q-s1', skillName: 'Lesson 1 · Discriminant',
+        tier: 'Exam', calc: 'No Calc', marks: 4, mode: 'auto', ansType: 'interval', ans: ['k<-1ork>4', 'k>4ork<-1'],
+        prompt: 'Find the set of values of $k$ for which the equation $kx^2 + 4x + (k - 3) = 0$ has no real roots. *(Type e.g. k < -1 or k > 4)*',
+        rescue: [
+          'Identify $a = k$, $b = 4$, $c = k - 3$, and set $b^2 - 4ac < 0$.',
+          '$16 - 4k(k - 3) < 0 \\implies 16 - 4k^2 + 12k < 0$. Divide by $-4$ (flipping the inequality sign!): $k^2 - 3k - 4 > 0$.',
+          'Factorise $(k - 4)(k + 1) > 0$ and sketch the U-shaped parabola! Also check $k = 0$: gives $4x - 3 = 0$ (1 real root, so $k=0$ is rightly excluded).',
+          '<strong>M1:</strong> $16 - 4k(k-3) < 0$<br><strong>M1:</strong> $k^2 - 3k - 4 > 0 \\implies (k-4)(k+1) > 0$<br><strong>M1:</strong> Parabola sketch showing outer tails<br><strong>A1:</strong> $k < -1 \\text{ or } k > 4$.' +
+          makeQuadSketchSvg('−1', '4', 'outer', false, 'k', 'k < −1  or  k > 4')
+        ]
+      },
+      {
+        id: 'Q13', lessonNum: 1, lessonPos: 4, label: 'Q1.4', skill: 'q-s1', skillName: 'Lesson 1 · Discriminant',
+        tier: 'Stretch', calc: 'No Calc', marks: 4, mode: 'self',
+        prompt: 'Show that the equation $(k - 1)x^2 + 2kx + (k + 2) = 0$ has real roots if and only if $k \\le 2$. *(Don\'t forget to check the special case $k = 1$!)*',
+        rescue: [
+          'For $k \\ne 1$, the equation is quadratic. Compute $\\Delta = (2k)^2 - 4(k - 1)(k + 2)$.',
+          'Notice the $4k^2$ terms cancel! $\\Delta = 4k^2 - 4(k^2 + k - 2) = 4(2 - k)$.',
+          'Real roots $\\implies \\Delta \\ge 0 \\implies 2 - k \\ge 0 \\implies k \\le 2$. Now check $k = 1$ separately!',
+          '<strong>M1:</strong> $\\Delta = 4k^2 - 4(k^2 + k - 2)$<br><strong>A1:</strong> Simplifies to $4(2 - k) \\ge 0 \\implies k \\le 2$ (for $k \\ne 1$)<br><strong>B1:</strong> Explicitly checks $k = 1 \\implies 2x + 3 = 0$, which has real root $x = -\\frac{3}{2}$<br><strong>A1:</strong> Concludes real roots for all $k \\le 2$.'
+        ]
+      },
+
+      /* --- Lesson 2: Quadratic Inequalities (4 Qs: Q2, Q18, Q7, Q19) --- */
+      {
+        id: 'Q2', lessonNum: 2, lessonPos: 1, label: 'Q2.1', skill: 'q-s2', skillName: 'Lesson 2 · Quad Inequalities',
+        tier: 'Bridge', calc: 'No Calc', marks: 3, mode: 'auto', ansType: 'interval', ans: ['x<=2orx>=5', 'x>=5orx<=2'],
         prompt: 'Using a sketch first, solve the inequality $x^2 - 7x + 10 \\ge 0$. *(Type e.g. x <= 2 or x >= 5)*',
         rescue: [
           'Factorise $x^2 - 7x + 10 = 0$ to find the two critical values.',
           '$(x - 2)(x - 5) = 0 \\implies x = 2, 5$. Sketch a U-shaped parabola crossing at $2$ and $5$.',
           'We need $\\ge 0$, so look for where the parabola is on or above the $x$-axis (the two outer tails).',
-          '<strong>M1:</strong> Critical values $x = 2, 5$<br><strong>M1:</strong> Sketch shows outer regions<br><strong>A1:</strong> $x \\le 2 \\text{ or } x \\ge 5$.'
+          '<strong>M1:</strong> Critical values $x = 2, 5$<br><strong>M1:</strong> Sketch shows outer regions<br><strong>A1:</strong> $x \\le 2 \\text{ or } x \\ge 5$.' +
+          makeQuadSketchSvg('2', '5', 'outer', true, 'x', 'x ≤ 2  or  x ≥ 5')
         ]
       },
       {
-        id: 'Q3', skill: 'q-s3', skillName: 'Factor & Remainder', tier: 'Bridge', calc: 'No Calc', marks: 2, mode: 'auto', ansType: 'num', ans: [2],
+        id: 'Q18', lessonNum: 2, lessonPos: 2, label: 'Q2.2', skill: 'q-s2', skillName: 'Lesson 2 · Quad Inequalities',
+        tier: 'Exam', calc: 'No Calc', marks: 4, mode: 'auto', ansType: 'interval', ans: ['-1/2<x<4', '-0.5<x<4'],
+        prompt: 'Using a sketch first, solve the inequality $7x + 4 > 2x^2$. *(Rearrange to make one side zero first! Type e.g. -1/2 < x < 4)*',
+        rescue: [
+          'Rearrange so one side is zero (keeping $+2x^2$ positive is safest): $2x^2 - 7x - 4 < 0$.',
+          'Factorise $(2x + 1)(x - 4) = 0$ to find critical values $x = -\\frac{1}{2}$ and $x = 4$.',
+          'Sketch the U-shaped parabola crossing at $-\\frac{1}{2}$ and $4$. We need $< 0$ (strictly below the $x$-axis).',
+          '<strong>M1:</strong> Rearranging to $2x^2 - 7x - 4 < 0$<br><strong>M1:</strong> Critical values $x = -\\frac{1}{2},\\; 4$<br><strong>M1:</strong> Sketch First showing inner region<br><strong>A1:</strong> $-\\frac{1}{2} < x < 4$.' +
+          makeQuadSketchSvg('−1/2', '4', 'inner', false, 'x', '−1/2 < x < 4')
+        ]
+      },
+      {
+        id: 'Q7', lessonNum: 2, lessonPos: 3, label: 'Q2.3', skill: 'q-s2', skillName: 'Lesson 2 · Quad Inequalities',
+        tier: 'Exam', calc: 'No Calc', marks: 5, mode: 'self',
+        prompt: '(a) Solve $3x^2 + 2x - 8 > 0$.<br>(b) Hence find the set of values of $x$ that satisfy <strong>both</strong> $3x^2 + 2x - 8 > 0$ and $x^2 - 9 < 0$.',
+        rescue: [
+          'For (a), factorise $3x^2 + 2x - 8 = (3x - 4)(x + 2)$ and sketch the U-shaped parabola.',
+          'From (a): $x < -2$ or $x > \\frac{4}{3}$. For the second inequality, $x^2 - 9 < 0 \\implies -3 < x < 3$.',
+          'Draw BOTH solution sets on a single number line and find their overlap (intersection).',
+          '<strong>M1 A1 (a):</strong> Critical values $-2, \\frac{4}{3} \\implies x < -2$ or $x > \\frac{4}{3}$<br><strong>B1 (b):</strong> $-3 < x < 3$<br><strong>M1 A1 (b):</strong> Overlap gives $-3 < x < -2$ or $\\frac{4}{3} < x < 3$.' +
+          makeQ7OverlapSvg()
+        ]
+      },
+      {
+        id: 'Q19', lessonNum: 2, lessonPos: 4, label: 'Q2.4', skill: 'q-s2', skillName: 'Lesson 2 · Quad Inequalities',
+        tier: 'Stretch', calc: 'No Calc', marks: 5, mode: 'auto', ansType: 'interval', ans: ['-1<k<3'],
+        prompt: 'Find the set of values of $k$ for which the curve $y = x^2 + (k - 2)x + 4$ lies strictly <strong>above</strong> the line $y = 3 - x$ for all real values of $x$. *(Combines Lessons 1 &amp; 2!)*',
+        rescue: [
+          'Curve strictly above line means $x^2 + (k - 2)x + 4 > 3 - x$ for all real $x$. Rearrange to $x^2 + (k - 1)x + 1 > 0$.',
+          'A U-shaped parabola ($a = 1 > 0$) lies strictly above the $x$-axis for ALL $x$ when it has <strong>no real roots</strong> ($\\Delta < 0$).',
+          'Set $\\Delta = (k - 1)^2 - 4(1)(1) < 0 \\implies k^2 - 2k - 3 < 0 \\implies (k - 3)(k + 1) < 0$, and Sketch First!',
+          '<strong>M1:</strong> $x^2 + (k - 1)x + 1 > 0$ for all $x$<br><strong>M1:</strong> Condition $a > 0$ and $\\Delta < 0 \\implies (k - 1)^2 - 4 < 0$<br><strong>M1:</strong> $(k - 3)(k + 1) < 0$ with U-parabola sketch<br><strong>A1 A1:</strong> $-1 < k < 3$.' +
+          makeQuadSketchSvg('−1', '3', 'inner', false, 'k', '−1 < k < 3')
+        ]
+      },
+
+      /* --- Lesson 3: Factor & Remainder Theorems (4 Qs: Q3, Q9, Q8, Q14) --- */
+      {
+        id: 'Q3', lessonNum: 3, lessonPos: 1, label: 'Q3.1', skill: 'q-s3', skillName: 'Lesson 3 · Factor & Remainder',
+        tier: 'Bridge', calc: 'No Calc', marks: 2, mode: 'auto', ansType: 'num', ans: [2],
         prompt: 'Find the remainder when $f(x) = 2x^3 + x^2 - 5x + 4$ is divided by $(x + 2)$.',
         rescue: [
           'Set the divisor equal to zero: $x + 2 = 0 \\implies x = -2$.',
@@ -731,57 +927,8 @@
         ]
       },
       {
-        id: 'Q4', skill: 'q-s4', skillName: 'Cubic Inequalities', tier: 'Bridge', calc: 'No Calc', marks: 3, mode: 'self',
-        prompt: 'Sketch the curve $y = x(x - 3)(x + 2)$ and hence solve $x(x - 3)(x + 2) \\le 0$.',
-        rescue: [
-          'Identify the three $x$-intercepts: $x = -2, 0, 3$.',
-          'Expanding gives $+x^3$, so the cubic rises from bottom-left, crosses at $-2$, dips below between $0$ and $3$, and rises right.',
-          'Shade where the curve is on or below the $x$-axis ($\\le 0$).',
-          '<strong>B1:</strong> Positive cubic sketch crossing at $-2, 0, 3$<br><strong>A1:</strong> $x \\le -2$<br><strong>A1:</strong> $0 \\le x \\le 3$ (Answer: $x \\le -2$ or $0 \\le x \\le 3$).'
-        ]
-      },
-      {
-        id: 'Q5', skill: 'q-s5', skillName: 'Simultaneous & Tangency', tier: 'Bridge', calc: 'ClassWiz', marks: 4, mode: 'self',
-        prompt: 'Find the coordinates of the two points of intersection of $y = x + 3$ and $y = x^2 - 3x - 2$.',
-        rescue: [
-          'Set the two expressions for $y$ equal: $x^2 - 3x - 2 = x + 3$.',
-          'Rearrange to $= 0$: $x^2 - 4x - 5 = 0$.',
-          'Factorise $(x - 5)(x + 1) = 0 \\implies x = -1, 5$. Now find $y = x + 3$ for each.',
-          '<strong>M1:</strong> $x^2 - 4x - 5 = 0$<br><strong>M1:</strong> $(x-5)(x+1)=0 \\implies x = -1, 5$<br><strong>A1, A1:</strong> $(-1, 2)$ and $(5, 8)$.'
-        ]
-      },
-      {
-        id: 'Q6', skill: 'q-s1', skillName: 'Discriminant', tier: 'Exam', calc: 'No Calc', marks: 4, mode: 'auto', ansType: 'interval', ans: ['k<-1ork>4', 'k>4ork<-1'],
-        prompt: 'Find the set of values of $k$ for which the equation $kx^2 + 4x + (k - 3) = 0$ has no real roots. *(Type e.g. k < -1 or k > 4)*',
-        rescue: [
-          'Identify $a = k$, $b = 4$, $c = k - 3$, and set $b^2 - 4ac < 0$.',
-          '$16 - 4k(k - 3) < 0 \\implies 16 - 4k^2 + 12k < 0$. Divide by $-4$ (flipping the inequality sign!): $k^2 - 3k - 4 > 0$.',
-          'Factorise $(k - 4)(k + 1) > 0$ and Sketch First! Also verify $k = 0$ gives $4x - 3 = 0$ (1 real root, so $k=0$ is correctly excluded).',
-          '<strong>M1:</strong> $16 - 4k(k-3) < 0$<br><strong>M1:</strong> $k^2 - 3k - 4 > 0 \\implies (k-4)(k+1) > 0$<br><strong>M1:</strong> Sketch First showing outer regions<br><strong>A1:</strong> $k < -1 \\text{ or } k > 4$.'
-        ]
-      },
-      {
-        id: 'Q7', skill: 'q-s2', skillName: 'Quadratic Inequalities', tier: 'Exam', calc: 'No Calc', marks: 5, mode: 'self',
-        prompt: '(a) Solve $3x^2 + 2x - 8 > 0$.<br>(b) Hence find the set of values of $x$ that satisfy <strong>both</strong> $3x^2 + 2x - 8 > 0$ and $x^2 - 9 < 0$.',
-        rescue: [
-          'For (a), factorise $3x^2 + 2x - 8 = (3x - 4)(x + 2)$ and sketch the U-shaped parabola.',
-          'From (a): $x < -2$ or $x > \\frac{4}{3}$. For the second inequality, $x^2 - 9 < 0 \\implies -3 < x < 3$.',
-          'Draw BOTH solution sets on a single number line and find their overlap (intersection).',
-          '<strong>M1 A1 (a):</strong> Critical values $-2, \\frac{4}{3}$ $\\implies x < -2$ or $x > \\frac{4}{3}$<br><strong>B1 (b):</strong> $-3 < x < 3$<br><strong>M1 A1 (b):</strong> Overlap gives $-3 < x < -2$ or $\\frac{4}{3} < x < 3$.'
-        ]
-      },
-      {
-        id: 'Q8', skill: 'q-s3', skillName: 'Factor & Remainder', tier: 'Exam', calc: 'ClassWiz', marks: 6, mode: 'self',
-        prompt: 'The polynomial $f(x) = x^3 + ax^2 + bx + 6$ has $(x - 1)$ as a factor. When $f(x)$ is divided by $(x + 1)$, the remainder is $8$.<br>(a) Find the values of $a$ and $b$.<br>(b) Hence factorise $f(x)$ completely.',
-        rescue: [
-          'Use Factor Theorem: $f(1) = 0 \\implies 1 + a + b + 6 = 0 \\implies a + b = -7$.',
-          'Use Remainder Theorem: $f(-1) = 8 \\implies -1 + a - b + 6 = 8 \\implies a - b = 3$.',
-          'Solve simultaneously: adding gives $2a = -4 \\implies a = -2$, so $b = -5$. Then divide $x^3 - 2x^2 - 5x + 6$ by $(x - 1)$.',
-          '<strong>M1:</strong> Forming $a + b = -7$ and $a - b = 3$<br><strong>A1 A1:</strong> $a = -2,\\; b = -5$<br><strong>M1:</strong> Dividing by $(x-1)$ to get $x^2 - x - 6$<br><strong>M1 A1:</strong> $f(x) = (x - 1)(x - 3)(x + 2)$.'
-        ]
-      },
-      {
-        id: 'Q9', skill: 'q-s3', skillName: 'Factor & Remainder', tier: 'Exam', calc: 'ClassWiz', marks: 4, mode: 'auto', ansType: 'set', ans: ['-2', '-1.5', '2'],
+        id: 'Q9', lessonNum: 3, lessonPos: 2, label: 'Q3.2', skill: 'q-s3', skillName: 'Lesson 3 · Factor & Remainder',
+        tier: 'Exam', calc: 'ClassWiz', marks: 4, mode: 'auto', ansType: 'set', ans: ['-2', '-1.5', '2'],
         prompt: 'Solve the cubic equation $2x^3 + 3x^2 - 8x - 12 = 0$, showing full algebraic factorisation on paper. *(Enter the 3 roots separated by commas, e.g. -2, -3/2, 2)*',
         rescue: [
           'Test factors of $12$: try $x = 2$ (or spot grouping: $x^2(2x+3) - 4(2x+3)$!).',
@@ -791,27 +938,118 @@
         ]
       },
       {
-        id: 'Q10', skill: 'q-s4', skillName: 'Cubic Inequalities', tier: 'Exam', calc: 'No Calc', marks: 3, mode: 'auto', ansType: 'interval', ans: ['x<=2'],
+        id: 'Q8', lessonNum: 3, lessonPos: 3, label: 'Q3.3', skill: 'q-s3', skillName: 'Lesson 3 · Factor & Remainder',
+        tier: 'Exam', calc: 'ClassWiz', marks: 6, mode: 'self',
+        prompt: 'The polynomial $f(x) = x^3 + ax^2 + bx + 6$ has $(x - 1)$ as a factor. When $f(x)$ is divided by $(x + 1)$, the remainder is $8$.<br>(a) Find the values of $a$ and $b$.<br>(b) Hence factorise $f(x)$ completely.',
+        rescue: [
+          'Use Factor Theorem: $f(1) = 0 \\implies 1 + a + b + 6 = 0 \\implies a + b = -7$.',
+          'Use Remainder Theorem: $f(-1) = 8 \\implies -1 + a - b + 6 = 8 \\implies a - b = 3$.',
+          'Solve simultaneously: adding gives $2a = -4 \\implies a = -2$, so $b = -5$. Then divide $x^3 - 2x^2 - 5x + 6$ by $(x - 1)$.',
+          '<strong>M1:</strong> Forming $a + b = -7$ and $a - b = 3$<br><strong>A1 A1:</strong> $a = -2,\\; b = -5$<br><strong>M1:</strong> Dividing by $(x-1)$ to get $x^2 - x - 6$<br><strong>M1 A1:</strong> $f(x) = (x - 1)(x - 3)(x + 2)$.'
+        ]
+      },
+      {
+        id: 'Q14', lessonNum: 3, lessonPos: 4, label: 'Q3.4', skill: 'q-s3', skillName: 'Lesson 3 · Factor & Remainder',
+        tier: 'Stretch', calc: 'No Calc', marks: 5, mode: 'self',
+        prompt: 'Let $f(x) = 2x^3 - 3x^2 + x - 6$.<br>(a) Show that $(x - 2)$ is a factor of $f(x)$.<br>(b) Hence prove that $f(x) = 0$ has <strong>only one</strong> real root.',
+        rescue: [
+          'Part (a): Evaluate $f(2) = 2(8) - 3(4) + 2 - 6 = 0$.',
+          'Part (b): Divide $f(x)$ by $(x - 2)$ to write $f(x) = (x - 2)(2x^2 + x + 3)$.',
+          'Apply the discriminant from Lesson 1 to the quadratic factor $2x^2 + x + 3 = 0$.',
+          '<strong>B1 (a):</strong> $f(2) = 16 - 12 + 2 - 6 = 0 \\implies (x-2)$ is a factor<br><strong>M1 A1 (b):</strong> $f(x) = (x - 2)(2x^2 + x + 3)$<br><strong>M1 A1 (b):</strong> $\\Delta = 1^2 - 4(2)(3) = -23 < 0$, so quadratic has no real roots $\\implies x = 2$ is the only real root.'
+        ]
+      },
+
+      /* --- Lesson 4: Cubic Sketches & Inequalities (4 Qs: Q4, Q10, Q20, Q15) --- */
+      {
+        id: 'Q4', lessonNum: 4, lessonPos: 1, label: 'Q4.1', skill: 'q-s4', skillName: 'Lesson 4 · Cubic Inequalities',
+        tier: 'Bridge', calc: 'No Calc', marks: 3, mode: 'self',
+        prompt: 'Sketch the curve $y = x(x - 3)(x + 2)$ and hence solve $x(x - 3)(x + 2) \\le 0$.',
+        rescue: [
+          'Identify the three $x$-intercepts: $x = -2, 0, 3$.',
+          'Expanding gives $+x^3$, so the cubic rises from bottom-left, crosses at $-2$, dips below between $0$ and $3$, and rises right.',
+          'Shade where the curve is on or below the $x$-axis ($\\le 0$).',
+          '<strong>B1:</strong> Positive cubic sketch crossing at $-2, 0, 3$<br><strong>A1:</strong> $x \\le -2$<br><strong>A1:</strong> $0 \\le x \\le 3$ (Answer: $x \\le -2$ or $0 \\le x \\le 3$).' +
+          makeCubicSketchSvg({
+            fn: x => x * (x - 3) * (x + 2),
+            xMin: -2.65, xMax: 3.55, yScale: 4.2,
+            roots: [{ x: -2, label: '−2', inclusive: true }, { x: 0, label: '0', inclusive: true }, { x: 3, label: '3', inclusive: true }],
+            bands: [[-2.65, -2], [0, 3]],
+            caption: 'x ≤ −2  or  0 ≤ x ≤ 3'
+          })
+        ]
+      },
+      {
+        id: 'Q10', lessonNum: 4, lessonPos: 2, label: 'Q4.2', skill: 'q-s4', skillName: 'Lesson 4 · Cubic Inequalities',
+        tier: 'Exam', calc: 'No Calc', marks: 3, mode: 'auto', ansType: 'interval', ans: ['x<=2'],
         prompt: 'Using a sketch first, solve $(2 - x)(x + 1)^2 \\ge 0$. *(Watch the leading sign AND the bounce point!)*',
         rescue: [
           'Expand the leading term: $(-x)(x^2) = -x^3$ (a <strong>negative</strong> cubic: starts high on the left, drops right).',
-          'Roots: crosses at $x = 2$, bounces at $x = -1$.',
-          'On the left of $2$, the curve is $\\ge 0$ everywhere (touching $0$ at $x = -1$, which IS allowed by $\\ge 0$!).',
-          '<strong>B1:</strong> Negative cubic sketch bouncing at $-1$ and crossing at $2$<br><strong>M1:</strong> Recognising $x = -1$ satisfies $\\ge 0$<br><strong>A1:</strong> $x \\le 2$.'
+          'Roots: bounces at $x = -1$ and crosses at $x = 2$.',
+          'To the left of $2$, the curve stays $\\ge 0$ everywhere (touching $0$ at $x = -1$, which IS allowed by $\\ge 0$!).',
+          '<strong>B1:</strong> Negative cubic sketch bouncing at $-1$ and crossing at $2$<br><strong>M1:</strong> Recognising $x = -1$ satisfies $\\ge 0$<br><strong>A1:</strong> $x \\le 2$.' +
+          makeCubicSketchSvg({
+            fn: x => (2 - x) * Math.pow(x + 1, 2),
+            xMin: -2.05, xMax: 2.75, yScale: 7.5,
+            roots: [{ x: -1, label: '−1 (bounce)', inclusive: true }, { x: 2, label: '2', inclusive: true }],
+            bands: [[-2.05, 2]],
+            caption: 'x ≤ 2  (bounce at −1 included)'
+          })
         ]
       },
       {
-        id: 'Q11', skill: 'q-s5', skillName: 'Simultaneous & Tangency', tier: 'Exam', calc: 'No Calc', marks: 5, mode: 'self',
-        prompt: 'The line $y = mx - 5$ is a tangent to the curve $y = x^2 - 4x + 4$.<br>(a) Find the two possible values of $m$.<br>(b) Find the coordinates of the point of contact for each value of $m$.',
+        id: 'Q20', lessonNum: 4, lessonPos: 3, label: 'Q4.3', skill: 'q-s4', skillName: 'Lesson 4 · Cubic Inequalities',
+        tier: 'Exam', calc: 'No Calc', marks: 4, mode: 'auto', ansType: 'interval', ans: ['x=-2orx>=3', 'x>=3orx=-2'],
+        prompt: 'Using a sketch first, solve $(x - 3)(x + 2)^2 \\ge 0$. *(Careful: check what happens at the bounce point $x = -2$! Type e.g. x = -2 or x >= 3)*',
         rescue: [
-          'Equate $x^2 - 4x + 4 = mx - 5 \\implies x^2 - (4 + m)x + 9 = 0$.',
-          'Tangency $\\implies \\Delta = 0$: $(4 + m)^2 - 4(1)(9) = 0 \\implies (4 + m)^2 = 36$.',
-          '$4 + m = \\pm 6 \\implies m = 2$ or $m = -10$. Substitute each $m$ back into the quadratic to find the repeated root $x$.',
-          '<strong>M1:</strong> $x^2 - (4+m)x + 9 = 0$<br><strong>M1 A1:</strong> $(4+m)^2 - 36 = 0 \\implies m = -10,\\; 2$<br><strong>A1 A1:</strong> $m = 2 \\Rightarrow (3, 1)$; $\\; m = -10 \\Rightarrow (-3, 25)$.'
+          'Leading term is $+x^3$ (positive cubic: enters from bottom-left, exits top-right).',
+          'Roots: repeated root at $x = -2$ (bounces from below!) and single root at $x = 3$ (crosses above).',
+          'The curve is above the axis for $x \\ge 3$, AND touches $y = 0$ at $x = -2$. Since the inequality is $\\ge 0$, $x = -2$ is an isolated valid solution!',
+          '<strong>B1:</strong> Positive cubic sketch bouncing below at $x = -2$ and crossing at $x = 3$<br><strong>A1:</strong> $x \\ge 3$<br><strong>B1 A1:</strong> Spots isolated bounce-point equality $x = -2 \\implies x = -2 \\text{ or } x \\ge 3$.' +
+          makeCubicSketchSvg({
+            fn: x => (x - 3) * Math.pow(x + 2, 2),
+            xMin: -3.0, xMax: 3.65, yScale: 1.55,
+            roots: [{ x: -2, label: '−2 (=0!)', inclusive: true, labelDy: -10 }, { x: 3, label: '3', inclusive: true }],
+            bands: [[3, 3.65]],
+            isolatedX: -2,
+            caption: 'x = −2  or  x ≥ 3'
+          })
         ]
       },
       {
-        id: 'Q12', skill: 'q-s5', skillName: 'Simultaneous & Tangency', tier: 'Exam', calc: 'No Calc', marks: 5, mode: 'self',
+        id: 'Q15', lessonNum: 4, lessonPos: 4, label: 'Q4.4', skill: 'q-s4', skillName: 'Lesson 4 · Cubic Inequalities',
+        tier: 'Stretch', calc: 'ClassWiz', marks: 5, mode: 'auto', ansType: 'interval', ans: ['-1<x<2orx>3', 'x>3or-1<x<2'],
+        prompt: 'Factorise $x^3 - 4x^2 + x + 6$ completely, and hence use a sketch to solve $x^3 - 4x^2 + x + 6 > 0$. *(Type e.g. -1 < x < 2 or x > 3)*',
+        rescue: [
+          'Test $x = -1$: $(-1)^3 - 4(-1)^2 + (-1) + 6 = -1 - 4 - 1 + 6 = 0 \\implies (x + 1)$ is a factor.',
+          'Divide by $(x + 1)$ to get $(x + 1)(x^2 - 5x + 6) = (x + 1)(x - 2)(x - 3)$.',
+          'Sketch the positive cubic crossing at $-1, 2, 3$ and shade strictly above the $x$-axis ($> 0$).',
+          '<strong>M1:</strong> Finding first factor via Factor Theorem<br><strong>M1 A1:</strong> $(x + 1)(x - 2)(x - 3)$<br><strong>M1:</strong> Positive cubic sketch<br><strong>A1:</strong> $-1 < x < 2 \\text{ or } x > 3$.' +
+          makeCubicSketchSvg({
+            fn: x => (x + 1) * (x - 2) * (x - 3),
+            xMin: -1.65, xMax: 3.65, yScale: 4.5,
+            roots: [{ x: -1, label: '−1', inclusive: false }, { x: 2, label: '2', inclusive: false }, { x: 3, label: '3', inclusive: false }],
+            bands: [[-1, 2], [3, 3.65]],
+            caption: '−1 < x < 2  or  x > 3'
+          })
+        ]
+      },
+
+      /* --- Lesson 5: Simultaneous Equations & Tangency (4 Qs: Q5, Q12, Q11, Q16) --- */
+      {
+        id: 'Q5', lessonNum: 5, lessonPos: 1, label: 'Q5.1', skill: 'q-s5', skillName: 'Lesson 5 · Simultaneous & Tangency',
+        tier: 'Bridge', calc: 'ClassWiz', marks: 4, mode: 'self',
+        prompt: 'Find the coordinates of the two points of intersection of $y = x + 3$ and $y = x^2 - 3x - 2$.',
+        rescue: [
+          'Set the two expressions for $y$ equal: $x^2 - 3x - 2 = x + 3$.',
+          'Rearrange to $= 0$: $x^2 - 4x - 5 = 0$.',
+          'Factorise $(x - 5)(x + 1) = 0 \\implies x = -1, 5$. Now find $y = x + 3$ for each.',
+          '<strong>M1:</strong> $x^2 - 4x - 5 = 0$<br><strong>M1:</strong> $(x-5)(x+1)=0 \\implies x = -1, 5$<br><strong>A1, A1:</strong> $(-1, 2)$ and $(5, 8)$.'
+        ]
+      },
+      {
+        id: 'Q12', lessonNum: 5, lessonPos: 2, label: 'Q5.2', skill: 'q-s5', skillName: 'Lesson 5 · Simultaneous & Tangency',
+        tier: 'Exam', calc: 'No Calc', marks: 5, mode: 'self',
         prompt: 'Solve the simultaneous equations:<br>$$x + 2y = 5 \\qquad \\text{and} \\qquad x^2 + xy + y^2 = 7$$',
         rescue: [
           'Rearrange the linear equation to avoid fractions: $x = 5 - 2y$.',
@@ -821,43 +1059,26 @@
         ]
       },
       {
-        id: 'Q13', skill: 'q-s1', skillName: 'Discriminant', tier: 'Stretch', calc: 'No Calc', marks: 4, mode: 'self',
-        prompt: 'Show that the equation $(k - 1)x^2 + 2kx + (k + 2) = 0$ has real roots if and only if $k \\le 2$. *(Don\'t forget to check the special case $k = 1$!)*',
+        id: 'Q11', lessonNum: 5, lessonPos: 3, label: 'Q5.3', skill: 'q-s5', skillName: 'Lesson 5 · Simultaneous & Tangency',
+        tier: 'Exam', calc: 'No Calc', marks: 5, mode: 'self',
+        prompt: 'The line $y = mx - 5$ is a tangent to the curve $y = x^2 - 4x + 4$.<br>(a) Find the two possible values of $m$.<br>(b) Find the coordinates of the point of contact for each value of $m$.',
         rescue: [
-          'For $k \\ne 1$, the equation is quadratic. Compute $\\Delta = (2k)^2 - 4(k - 1)(k + 2)$.',
-          'Notice the $4k^2$ terms cancel! $\\Delta = 4k^2 - 4(k^2 + k - 2) = 4(2 - k)$.',
-          'Real roots $\\implies \\Delta \\ge 0 \\implies 2 - k \\ge 0 \\implies k \\le 2$. Now check $k = 1$ separately!',
-          '<strong>M1:</strong> $\\Delta = 4k^2 - 4(k^2 + k - 2)$<br><strong>A1:</strong> Simplifies to $4(2 - k) \\ge 0 \\implies k \\le 2$ (for $k \\ne 1$)<br><strong>B1:</strong> Explicitly checks $k = 1 \\implies 2x + 3 = 0$, which has real root $x = -\\frac{3}{2}$<br><strong>A1:</strong> Concludes real roots for all $k \\le 2$.'
+          'Equate $x^2 - 4x + 4 = mx - 5 \\implies x^2 - (4 + m)x + 9 = 0$.',
+          'Tangency $\\implies \\Delta = 0$: $(4 + m)^2 - 4(1)(9) = 0 \\implies (4 + m)^2 = 36$.',
+          '$4 + m = \\pm 6 \\implies m = 2$ or $m = -10$. Substitute each $m$ back into the quadratic to find the repeated root $x$.',
+          '<strong>M1:</strong> $x^2 - (4+m)x + 9 = 0$<br><strong>M1 A1:</strong> $(4+m)^2 - 36 = 0 \\implies m = -10,\\; 2$<br><strong>A1 A1:</strong> $m = 2 \\Rightarrow (3, 1)$; $\\; m = -10 \\Rightarrow (-3, 25)$.'
         ]
       },
       {
-        id: 'Q14', skill: 'q-s3', skillName: 'Factor & Remainder', tier: 'Stretch', calc: 'No Calc', marks: 5, mode: 'self',
-        prompt: 'Let $f(x) = 2x^3 - 3x^2 + x - 6$.<br>(a) Show that $(x - 2)$ is a factor of $f(x)$.<br>(b) Hence prove that $f(x) = 0$ has <strong>only one</strong> real root.',
-        rescue: [
-          'Part (a): Evaluate $f(2) = 2(8) - 3(4) + 2 - 6 = 0$.',
-          'Part (b): Divide $f(x)$ by $(x - 2)$ to write $f(x) = (x - 2)(2x^2 + x + 3)$.',
-          'Apply the discriminant to the quadratic factor $2x^2 + x + 3 = 0$.',
-          '<strong>B1 (a):</strong> $f(2) = 16 - 12 + 2 - 6 = 0 \\implies (x-2)$ is a factor<br><strong>M1 A1 (b):</strong> $f(x) = (x - 2)(2x^2 + x + 3)$<br><strong>M1 A1 (b):</strong> $\\Delta = 1^2 - 4(2)(3) = -23 < 0$, so quadratic has no real roots $\\implies x = 2$ is the only real root.'
-        ]
-      },
-      {
-        id: 'Q15', skill: 'q-s4', skillName: 'Cubic Inequalities', tier: 'Stretch', calc: 'ClassWiz', marks: 5, mode: 'auto', ansType: 'interval', ans: ['-1<x<2orx>3', 'x>3or-1<x<2'],
-        prompt: 'Factorise $x^3 - 4x^2 + x + 6$ completely, and hence use a sketch to solve $x^3 - 4x^2 + x + 6 > 0$. *(Type e.g. -1 < x < 2 or x > 3)*',
-        rescue: [
-          'Test $x = -1$: $(-1)^3 - 4(-1)^2 + (-1) + 6 = -1 - 4 - 1 + 6 = 0 \\implies (x + 1)$ is a factor.',
-          'Divide by $(x + 1)$ to get $(x + 1)(x^2 - 5x + 6) = (x + 1)(x - 2)(x - 3)$.',
-          'Sketch the positive cubic crossing at $-1, 2, 3$ and shade above the $x$-axis ($> 0$).',
-          '<strong>M1:</strong> Finding first factor via Factor Theorem<br><strong>M1 A1:</strong> $(x + 1)(x - 2)(x - 3)$<br><strong>M1:</strong> Positive cubic sketch<br><strong>A1:</strong> $-1 < x < 2 \\text{ or } x > 3$.'
-        ]
-      },
-      {
-        id: 'Q16', skill: 'q-s5', skillName: 'Simultaneous & Tangency', tier: 'Stretch', calc: 'No Calc', marks: 4, mode: 'auto', ansType: 'interval', ans: ['-4<k<8'],
+        id: 'Q16', lessonNum: 5, lessonPos: 4, label: 'Q5.4', skill: 'q-s5', skillName: 'Lesson 5 · Simultaneous & Tangency',
+        tier: 'Stretch', calc: 'No Calc', marks: 4, mode: 'auto', ansType: 'interval', ans: ['-4<k<8'],
         prompt: 'Find the set of values of $k$ for which the line $y = kx - 2$ does <strong>not</strong> intersect the curve $y = x^2 + 2x + 7$.',
         rescue: [
           'Equate $x^2 + 2x + 7 = kx - 2 \\implies x^2 + (2 - k)x + 9 = 0$.',
           'No intersection $\\implies \\Delta < 0$: $(2 - k)^2 - 4(1)(9) < 0$.',
-          'Difference of two squares (or expand): $k^2 - 4k - 32 < 0 \\implies (k - 8)(k + 4) < 0$. Sketch First!',
-          '<strong>M1:</strong> $x^2 + (2-k)x + 9 = 0$<br><strong>M1:</strong> $(2-k)^2 - 36 < 0 \\implies (k-8)(k+4) < 0$<br><strong>M1:</strong> Sketch shows region between roots<br><strong>A1:</strong> $-4 < k < 8$.'
+          'Expand: $k^2 - 4k - 32 < 0 \\implies (k - 8)(k + 4) < 0$. Sketch First!',
+          '<strong>M1:</strong> $x^2 + (2-k)x + 9 = 0$<br><strong>M1:</strong> $(2-k)^2 - 36 < 0 \\implies (k-8)(k+4) < 0$<br><strong>M1:</strong> Sketch shows region between roots<br><strong>A1:</strong> $-4 < k < 8$.' +
+          makeQuadSketchSvg('−4', '8', 'inner', false, 'k', '−4 < k < 8')
         ]
       }
     ];
@@ -912,7 +1133,19 @@
       }
     ];
 
-    /* ==================== ANSWER CHECKING HELPERS ==================== */
+    /* ==================== PROGRESS & ANSWER HELPERS ==================== */
+    function getLessonStats(lessonId) {
+      const qs = QUESTIONS.filter(q => q.skill === lessonId);
+      const nailed = qs.filter(q => state.questions[q.id] === 'nailed').length;
+      const stuck = qs.filter(q => state.questions[q.id] === 'stuck').length;
+      const lesson = LESSONS.find(l => l.id === lessonId);
+      const coreVid = lesson.videos.find(v => v.core);
+      const coreWatched = !!(coreVid && state.videosWatched[coreVid.id]);
+      const skillTicked = !!state.skills[lessonId];
+      const isComplete = skillTicked || nailed === qs.length;
+      return { nailed, total: qs.length, stuck, coreWatched, skillTicked, isComplete };
+    }
+
     function parseFracOrNum(s) {
       const clean = s.replace(/\s+/g, '').replace('−', '-');
       if (/^-?\d+\/-?\d+$/.test(clean)) {
@@ -981,154 +1214,449 @@
       }
     }
 
-    /* ==================== RENDER TAB 1: WATCH & LEARN ==================== */
-    function renderLearn() {
-      const ov = document.getElementById('chk-vid-overview');
-      if (ov) ov.checked = !!state.videosWatched['vid-overview'];
+    /* ==================== RENDER TOP TABS & HEADER COUNTS ==================== */
+    function renderTabsAndCounts() {
+      let totalNailed = 0;
+      QUESTIONS.forEach(q => { if (state.questions[q.id] === 'nailed') totalNailed++; });
+      const lessonsDone = LESSONS.filter(l => getLessonStats(l.id).isComplete).length;
+      const cpMarks = Object.values((state.checkpoint && state.checkpoint.marks) || {}).filter(Boolean).length;
 
-      const container = document.getElementById('skills-learn-container');
-      container.innerHTML = LEARN_SKILLS.map(sk => {
-        const isOpen = !!openSkills[sk.id];
-        const checked = !!state.skills[sk.id];
-        const vidsDone = sk.videos.filter(v => !!state.videosWatched[v.id]).length;
+      document.getElementById('header-lessons-pill').textContent = `${lessonsDone}/5 Lessons`;
+      document.getElementById('header-nailed-pill').textContent = `${totalNailed}/${QUESTIONS.length} Nailed`;
+
+      const bar = document.getElementById('lesson-tabs-bar');
+      const lessonBtns = LESSONS.map(l => {
+        const st = getLessonStats(l.id);
+        const isActive = activeStage === l.id;
+        const cls = isActive ? 'lesson-tab lesson-tab-active' : (st.isComplete ? 'lesson-tab lesson-tab-done' : 'lesson-tab lesson-tab-idle');
+        const numBadge = (!isActive && st.isComplete) ? '&#10003;' : l.num;
         return `
-          <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-            <div onclick="openSkills['${sk.id}']=!openSkills['${sk.id}']; renderLearn();" class="p-4 sm:p-5 cursor-pointer hover:bg-slate-50/70 flex flex-wrap items-center justify-between gap-3 transition">
-              <div class="flex items-center gap-3">
-                <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleSkill('${sk.id}')" class="h-4 w-4 rounded border-slate-300 text-indigo-600" title="Tick when you understand this skill" />
-                <div>
-                  <h3 class="text-sm sm:text-base font-bold ${checked ? 'text-emerald-700' : 'text-slate-900'}">${sk.title}</h3>
-                  <div class="text-xs text-slate-500">${vidsDone}/${sk.videos.length} videos ticked ${checked ? '&middot; <span class="text-emerald-600 font-semibold">Skill ticked &#10003;</span>' : ''}</div>
-                </div>
-              </div>
-              <span class="text-xs font-semibold text-indigo-600">${isOpen ? 'Collapse ▲' : 'Open notes &amp; videos ▼'}</span>
-            </div>
+          <button onclick="switchLesson('${l.id}', true)" class="${cls}">
+            <span class="tab-num shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold">${numBadge}</span>
+            <span class="min-w-0">
+              <span class="block text-xs font-bold leading-tight truncate">${l.shortTitle}</span>
+              <span class="tab-sub block text-[10px] leading-tight mt-0.5 truncate">${l.estTime} &middot; ${st.nailed}/${st.total} Qs</span>
+            </span>
+          </button>`;
+      }).join('');
 
-            ${isOpen ? `
-              <div class="border-t border-slate-100 p-4 sm:p-5 space-y-4 bg-slate-50/30">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
-                  <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-                    <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Your IGCSE Starting Point</div>
-                    <p class="text-slate-700 leading-relaxed">${sk.igcse}</p>
+      const revActive = activeStage === 'review';
+      const revBtn = `
+        <button onclick="switchLesson('review', true)" class="${revActive ? 'lesson-tab lesson-tab-active' : 'lesson-tab lesson-tab-idle'}">
+          <span class="tab-num shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold">&#9733;</span>
+          <span class="min-w-0">
+            <span class="block text-xs font-bold leading-tight truncate">Mixed &amp; Check</span>
+            <span class="tab-sub block text-[10px] leading-tight mt-0.5 truncate">Shuffle &middot; ${cpMarks}/22m</span>
+          </span>
+        </button>`;
+
+      bar.innerHTML = lessonBtns + revBtn;
+    }
+
+    /* ==================== QUESTION CARD BUILDER (SHARED BY LESSON & MIXED BANK) ==================== */
+    function buildQuestionCard(q, context) {
+      const st = state.questions[q.id] || null;
+      const rLvl = rescueLevel[q.id] || 0;
+      const tierColors = {
+        Bridge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Exam: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        Stretch: 'bg-amber-50 text-amber-800 border-amber-200'
+      };
+      const calcBadge = q.calc === 'No Calc'
+        ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">No Calc (Exact)</span>'
+        : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">ClassWiz Check Allowed</span>';
+
+      const statusBtn = (val, label, activeCls) => `
+        <button onclick="setQStatus('${q.id}','${val}','${context}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${st === val ? activeCls : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}">${label}</button>`;
+
+      const inputId = `inp-${context}-${q.id}`;
+      const fbId = `fb-${context}-${q.id}`;
+      const ladderLabels = ['1. Starting Nudge', '2. Key Method / Setup', '3. Halfway Check', '4. Full M1/A1/B1 Mark Scheme'];
+      const rerenderFn = context === 'lesson' ? 'renderActiveLesson()' : 'renderMixedPractice()';
+      const displayTitle = context === 'lesson' ? `${q.label}` : (examMode ? q.id : `${q.label} (${q.id})`);
+
+      return `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-sm text-slate-900">${displayTitle}</span>
+              ${(context === 'mixed' && !examMode) ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${q.skillName}</span>` : ''}
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${tierColors[q.tier]}">${q.tier}</span>
+              ${calcBadge}
+              <span class="text-xs font-semibold text-slate-500">[${q.marks} marks]</span>
+            </div>
+            <button onclick="resetQuestion('${q.id}','${context}')" class="text-xs text-slate-400 hover:text-slate-700">Reset</button>
+          </div>
+
+          <div class="text-sm text-slate-900 leading-relaxed">${q.prompt}</div>
+
+          ${q.mode === 'auto' ? `
+            <div class="space-y-2 bg-slate-50/70 border border-slate-200 rounded-xl p-3.5">
+              <div class="flex flex-wrap gap-1">
+                ${['<', '>', '<=', '>=', '=', '/', ' or '].map(s => `<button type="button" onclick="insertSym('${inputId}','${s}')" class="px-2 py-0.5 text-xs font-mono bg-white border border-slate-300 rounded hover:bg-slate-100">${s.trim() || 'or'}</button>`).join('')}
+              </div>
+              <div class="flex gap-2">
+                <input id="${inputId}" oninput="updatePreview('${inputId}')" type="text" placeholder="Type answer to auto-check..." class="flex-1 text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                <button onclick="checkPracticeAuto('${q.id}','${context}')" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Check</button>
+              </div>
+              <div id="${inputId}-preview" class="text-xs px-2 py-1 bg-white border border-slate-200 rounded-lg min-h-[26px] flex items-center text-slate-600"><span class="text-slate-400">Live preview appears here...</span></div>
+              <div id="${fbId}" class="text-xs"></div>
+            </div>
+          ` : `
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600">
+              <strong>Self-Marked Paper Working:</strong> Write your full working &amp; sketch on paper, then reveal Step 4 of the Rescue Ladder below to check your <strong>M1 / A1 / B1</strong> marks.
+            </div>
+          `}
+
+          <!-- 4-Step Rescue Ladder -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-slate-500">4-Step Rescue Ladder:</span>
+              ${rLvl < 4 ? `<button onclick="rescueLevel['${q.id}']=${rLvl + 1}; ${rerenderFn};" class="px-3 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold">Reveal ${ladderLabels[rLvl]}</button>` : ''}
+              ${rLvl < 4 ? `<button onclick="rescueLevel['${q.id}']=4; ${rerenderFn};" class="px-2.5 py-1 rounded-lg text-xs text-slate-500 hover:text-slate-800 underline">Jump to Mark Scheme</button>` : ''}
+            </div>
+            ${rLvl > 0 ? `
+              <div class="space-y-1.5">
+                ${q.rescue.slice(0, rLvl).map((txt, idx) => `
+                  <div class="rounded-xl p-3 text-xs leading-relaxed ${idx === 3 ? 'bg-emerald-50/70 border border-emerald-200 text-slate-800' : 'bg-amber-50/50 border border-amber-200 text-slate-700'}">
+                    <div class="font-bold mb-0.5 ${idx === 3 ? 'text-emerald-800' : 'text-amber-900'}">${ladderLabels[idx]}</div>
+                    <div>${txt}</div>
                   </div>
-                  <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-3.5">
-                    <div class="text-[11px] font-bold uppercase tracking-wide text-indigo-700 mb-1">What's New (Additional Maths)</div>
-                    <p class="text-slate-800 leading-relaxed">${sk.newStep}</p>
-                  </div>
-                </div>
-                <div class="bg-rose-50/60 border border-rose-200 rounded-xl p-3 text-xs text-rose-900">
-                  <strong>&#9888;&#65039; Common Exam Trap:</strong> ${sk.trap}
-                </div>
-                ${sk.svg ? `<div>${sk.svg}</div>` : ''}
-                <div class="space-y-2">
-                  <div class="text-xs font-bold uppercase tracking-wide text-slate-500">Curated Video Lessons (Tick as you watch)</div>
-                  <div class="space-y-2">
-                    ${sk.videos.map(v => `
-                      <div class="flex items-center justify-between gap-3 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs">
-                        <label class="flex items-center gap-2.5 cursor-pointer flex-1">
-                          <input type="checkbox" ${state.videosWatched[v.id] ? 'checked' : ''} onchange="toggleVideo('${v.id}')" class="h-4 w-4 rounded border-slate-300 text-indigo-600" />
-                          <span>
-                            <span class="font-bold text-indigo-700">${v.channel}:</span>
-                            <span class="${state.videosWatched[v.id] ? 'line-through text-slate-400' : 'text-slate-800'}">${v.title}</span>
-                          </span>
-                        </label>
-                        <a href="${v.url}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 font-semibold text-slate-700 transition">Watch &#8599;</a>
-                      </div>
-                    `).join('')}
-                  </div>
-                </div>
+                `).join('')}
               </div>
             ` : ''}
-          </div>`;
-      }).join('');
+          </div>
+
+          <!-- Status Toggle Row -->
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs text-slate-400">How did that feel? (Click again to clear)</span>
+            <div class="flex flex-wrap gap-1.5">
+              ${statusBtn('nailed', '&#10003; Nailed it', 'bg-emerald-100 border-emerald-400 text-emerald-900')}
+              ${statusBtn('hint', 'Needed a hint', 'bg-amber-100 border-amber-400 text-amber-900')}
+              ${statusBtn('stuck', 'Stuck', 'bg-rose-100 border-rose-400 text-rose-900')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    /* ==================== RENDER ACTIVE MINI-LESSON (LESSONS 1 TO 5) ==================== */
+    function renderActiveLesson() {
+      const lesson = LESSONS.find(l => l.id === activeStage);
+      if (!lesson) return;
+
+      const st = getLessonStats(lesson.id);
+      const coreVid = lesson.videos.find(v => v.core);
+      const extraVids = lesson.videos.filter(v => !v.core);
+      const anyExtraWatched = extraVids.some(v => !!state.videosWatched[v.id]);
+      const extrasOpen = openExtras[lesson.id] !== undefined ? openExtras[lesson.id] : anyExtraWatched;
+
+      // Spot the trap state
+      const chosenTrap = state.trapsChecked[lesson.id];
+      const trapAnswered = chosenTrap !== undefined && chosenTrap !== null;
+
+      // Guided I Do / You Do state
+      const p = lesson.guided;
+      const shownSteps = guidedSteps[p.id] || 0;
+      const ydId = 'yd-' + p.id;
+      const ydDone = !!state.youdoDone[p.id];
+
+      // Lesson Practice questions
+      const lessonQs = QUESTIONS.filter(q => q.skill === lesson.id);
+
+      // Previous / Next navigation
+      const prevLesson = LESSONS.find(l => l.num === lesson.num - 1);
+      const nextLesson = LESSONS.find(l => l.num === lesson.num + 1);
+
+      const container = document.getElementById('view-lesson');
+      container.innerHTML = `
+        <!-- 1. Lesson Header & IGCSE Bridge Notes -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-indigo-100 text-indigo-800">Mini-Lesson ${lesson.num} of 5</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">&#9201; ${lesson.estTime}</span>
+                ${st.isComplete ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">&#10003; Lesson Complete</span>' : ''}
+              </div>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">${lesson.title}</h2>
+            </div>
+            <label class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border cursor-pointer transition ${st.skillTicked ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'}">
+              <input type="checkbox" ${st.skillTicked ? 'checked' : ''} onchange="toggleSkill('${lesson.id}')" class="h-4 w-4 rounded border-slate-300 text-emerald-600" />
+              <span class="text-xs font-semibold">${st.skillTicked ? 'Skill Confident ✓' : 'Tick when skill clicks'}</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Your IGCSE Starting Point</div>
+              <p class="text-slate-700 leading-relaxed">${lesson.igcse}</p>
+            </div>
+            <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-indigo-700 mb-1">The New Step (Additional Maths)</div>
+              <p class="text-slate-800 leading-relaxed">${lesson.newStep}</p>
+            </div>
+          </div>
+
+          ${lesson.svg ? `<div>${lesson.svg}</div>` : ''}
+        </div>
+
+        <!-- 2. Watch: 1 Core Video + Optional Extras (with Exact Durations) -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wide text-indigo-700">Step 1 &middot; Watch</span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">Short Video Lesson</h3>
+            </div>
+            <span class="text-xs text-slate-500">1 short core watch &middot; extras optional</span>
+          </div>
+
+          <!-- Recommended Core Video -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-indigo-50/60 border-2 border-indigo-200 rounded-xl p-3.5">
+            <label class="flex items-start sm:items-center gap-3 cursor-pointer flex-1">
+              <input type="checkbox" ${state.videosWatched[coreVid.id] ? 'checked' : ''} onchange="toggleVideo('${coreVid.id}')" class="mt-0.5 sm:mt-0 h-4 w-4 rounded border-indigo-300 text-indigo-600" />
+              <div class="space-y-0.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-indigo-600 text-white">Start Here &middot; Core Watch</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-indigo-200 text-indigo-800">&#9201; ${coreVid.duration}</span>
+                  <span class="text-xs font-bold text-indigo-800">${coreVid.channel}</span>
+                </div>
+                <div class="text-xs sm:text-sm font-medium ${state.videosWatched[coreVid.id] ? 'line-through text-slate-400' : 'text-slate-900'}">${coreVid.title}</div>
+              </div>
+            </label>
+            <a href="${coreVid.url}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold text-center shadow-sm transition">
+              Watch (${coreVid.duration}) &#8599;
+            </a>
+          </div>
+
+          <!-- Collapsible Optional Extra Videos -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <button type="button" onclick="openExtras['${lesson.id}'] = !${extrasOpen}; renderActiveLesson();" class="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left text-xs font-semibold text-slate-600 transition">
+              <span>Need another explanation or extra examples? (${extraVids.length} optional videos)</span>
+              <span class="text-indigo-600">${extrasOpen ? 'Hide ▲' : 'Show optional videos ▼'}</span>
+            </button>
+            ${extrasOpen ? `
+              <div class="p-3 space-y-2 bg-white border-t border-slate-100">
+                ${extraVids.map(v => `
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-slate-50/70 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs">
+                    <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+                      <input type="checkbox" ${state.videosWatched[v.id] ? 'checked' : ''} onchange="toggleVideo('${v.id}')" class="h-4 w-4 rounded border-slate-300 text-indigo-600" />
+                      <span>
+                        <span class="inline-block px-1.5 py-0.5 mr-1 rounded bg-slate-200/80 text-slate-700 font-semibold text-[11px]">&#9201; ${v.duration}</span>
+                        <span class="font-bold text-slate-700">${v.channel}:</span>
+                        <span class="${state.videosWatched[v.id] ? 'line-through text-slate-400' : 'text-slate-800'}">${v.title}</span>
+                      </span>
+                    </label>
+                    <a href="${v.url}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-300 hover:text-indigo-700 font-semibold text-slate-700 text-center transition">
+                      Watch (${v.duration}) &#8599;
+                    </a>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- 3. Interactive "Spot the Trap" Micro-Check -->
+        <div class="bg-rose-50/60 border border-rose-200 rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold uppercase tracking-wide text-rose-800">&#9888;&#65039; Common Exam Trap &amp; 10-Second Quick-Check</div>
+            ${trapAnswered ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">&#10003; Checked</span>' : '<span class="text-[11px] text-rose-700 font-medium">Tap an answer to check</span>'}
+          </div>
+          <p class="text-xs text-rose-950 leading-relaxed"><strong>Key Rule:</strong> ${lesson.trap.warning}</p>
+          <div class="bg-white border border-rose-200/90 rounded-xl p-3.5 space-y-2.5">
+            <div class="text-xs sm:text-sm font-semibold text-slate-900">${lesson.trap.question}</div>
+            <div class="grid grid-cols-1 ${lesson.trap.options.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-2">
+              ${lesson.trap.options.map((opt, idx) => {
+                const isChosen = chosenTrap === idx;
+                let btnCls = 'bg-slate-50 hover:bg-indigo-50 border-slate-200 text-slate-800';
+                if (trapAnswered) {
+                  if (opt.correct) btnCls = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold';
+                  else if (isChosen) btnCls = 'bg-rose-50 border-rose-400 text-rose-900';
+                  else btnCls = 'bg-slate-50 border-slate-200 text-slate-400';
+                }
+                return `<button type="button" onclick="answerTrap('${lesson.id}', ${idx})" class="text-left px-3 py-2 rounded-lg border text-xs transition ${btnCls}">${opt.correct && trapAnswered ? '&#10003; ' : ''}${opt.label}</button>`;
+              }).join('')}
+            </div>
+            ${trapAnswered ? `
+              <div class="rounded-lg p-2.5 text-xs leading-relaxed ${lesson.trap.options[chosenTrap].correct ? 'bg-emerald-50 text-emerald-950 border border-emerald-200' : 'bg-amber-50 text-amber-950 border border-amber-200'}">
+                <strong>${lesson.trap.options[chosenTrap].correct ? 'Spot on!' : 'Careful — that is the classic trap!'}</strong> ${lesson.trap.explanation}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- 4. Guided "I Do / You Do" Pair for This Lesson -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wide text-indigo-700">Step 2 &middot; Guided Example</span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">Walk Through "I Do", Then Try "You Do"</h3>
+            </div>
+            ${ydDone ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">&#10003; Twin Problem Solved</span>' : '<span class="text-xs text-slate-500">Reveal one step at a time</span>'}
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+            <!-- I Do -->
+            <div class="p-5 space-y-3">
+              <div class="inline-block text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">I Do (Worked Example)</div>
+              <p class="text-sm font-medium text-slate-900">${p.idoQ}</p>
+              <div class="space-y-2">
+                ${p.idoSteps.slice(0, shownSteps).map((stObj, idx) => `
+                  <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">
+                    <div class="font-semibold text-slate-900">Step ${idx + 1}: ${stObj.math}</div>
+                    <div class="text-indigo-700"><em>Why?</em> ${stObj.why}</div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                ${shownSteps < p.idoSteps.length ? `<button onclick="guidedSteps['${p.id}']=${shownSteps + 1}; renderActiveLesson();" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Reveal Step ${shownSteps + 1} / ${p.idoSteps.length}</button>` : ''}
+                ${shownSteps < p.idoSteps.length ? `<button onclick="guidedSteps['${p.id}']=${p.idoSteps.length}; renderActiveLesson();" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-600 hover:bg-slate-50">Show All</button>` : ''}
+                ${shownSteps > 0 ? `<button onclick="guidedSteps['${p.id}']=0; renderActiveLesson();" class="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-slate-700">Reset Steps</button>` : ''}
+              </div>
+            </div>
+
+            <!-- You Do -->
+            <div class="p-5 space-y-3 bg-slate-50/30">
+              <div class="inline-block text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">You Do (Twin Problem)</div>
+              <p class="text-sm font-medium text-slate-900">${p.youdoQ}</p>
+              <div class="space-y-2">
+                <div class="flex flex-wrap gap-1">
+                  ${['<', '>', '<=', '>=', '/', ' or '].map(s => `<button type="button" onclick="insertSym('${ydId}','${s}')" class="px-2 py-0.5 text-xs font-mono bg-white border border-slate-300 rounded hover:bg-slate-100">${s.trim() || 'or'}</button>`).join('')}
+                </div>
+                <div class="flex gap-2">
+                  <input id="${ydId}" oninput="updatePreview('${ydId}')" type="text" placeholder="Type your answer..." class="flex-1 text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                  <button onclick="checkGuided('${lesson.id}')" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Check</button>
+                </div>
+                <div id="${ydId}-preview" class="text-xs px-2 py-1 bg-white border border-slate-200 rounded-lg min-h-[28px] flex items-center text-slate-600"><span class="text-slate-400">Live preview appears here...</span></div>
+                <div id="${ydId}-feedback" class="text-xs">${ydDone ? '<span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">&#10003; Solved earlier — nice work!</span>' : ''}</div>
+                <div class="flex gap-3 text-xs pt-1">
+                  <button onclick="document.getElementById('${ydId}-hint').classList.toggle('hidden')" class="text-amber-700 hover:underline font-medium">Need a hint?</button>
+                  <button onclick="document.getElementById('${ydId}-ans').classList.toggle('hidden')" class="text-slate-500 hover:underline">Reveal answer</button>
+                </div>
+                <div id="${ydId}-hint" class="hidden bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-xs text-amber-900">${p.youdoHint}</div>
+                <div id="${ydId}-ans" class="hidden bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 text-xs text-emerald-900"><strong>Answer:</strong> ${p.youdoDisplay}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Lesson Practice (4 Progressive Questions: Bridge -> Exam -> Stretch) -->
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wide text-indigo-700">Step 3 &middot; Lesson ${lesson.num} Practice</span>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">Practise This Skill (${st.nailed} of ${st.total} Nailed)</h3>
+              <p class="text-xs text-slate-500">Ramps smoothly from Bridge warm-up to Exam standard and 1 Stretch challenge.</p>
+            </div>
+            <button onclick="jumpToAIForLesson('${lesson.id}')" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-semibold transition">
+              &#10024; Generate More Lesson ${lesson.num} Qs &rarr;
+            </button>
+          </div>
+          <div class="space-y-4">
+            ${lessonQs.map(q => buildQuestionCard(q, 'lesson')).join('')}
+          </div>
+        </div>
+
+        <!-- 6. Lesson Milestone & Natural Pause Cue -->
+        <div class="rounded-2xl p-5 shadow-md text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${st.isComplete ? 'bg-emerald-600' : 'bg-indigo-600'}">
+          <div class="space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider ${st.isComplete ? 'text-emerald-100' : 'text-indigo-200'}">
+              ${st.isComplete ? `&#127881; Lesson ${lesson.num} Complete &middot; Great Stopping Point!` : `End of Lesson ${lesson.num} of 5 &middot; ${st.nailed}/${st.total} Practice Qs Nailed`}
+            </div>
+            <h3 class="text-base sm:text-lg font-bold">
+              ${st.isComplete
+                ? 'Nice work! Take a well-earned break here, or move on whenever you feel ready.'
+                : 'Natural pause point — tick the skill above once it clicks, or take a break anytime.'}
+            </h3>
+            <p class="text-xs ${st.isComplete ? 'text-emerald-50' : 'text-indigo-100'}">
+              ${nextLesson
+                ? `Up next when you return: ${nextLesson.title} (${nextLesson.estTime}).`
+                : 'Up next: Stage 6 Mixed Exam Shuffle, AI Prompt Generator &amp; the untimed 22-mark Mini Checkpoint.'}
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            ${prevLesson ? `
+              <button onclick="switchLesson('${prevLesson.id}', true)" class="px-3.5 py-2.5 rounded-xl bg-black/15 hover:bg-black/25 text-white text-xs font-semibold transition">
+                &larr; Lesson ${prevLesson.num}
+              </button>` : ''}
+            ${nextLesson ? `
+              <button onclick="switchLesson('${nextLesson.id}', true)" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 ${st.isComplete ? 'text-emerald-800' : 'text-indigo-700'} text-xs sm:text-sm font-bold shadow-sm transition">
+                Continue to Lesson ${nextLesson.num}: ${nextLesson.shortTitle} &rarr;
+              </button>` : `
+              <button onclick="switchLesson('review', true)" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 ${st.isComplete ? 'text-emerald-800' : 'text-indigo-700'} text-xs sm:text-sm font-bold shadow-sm transition">
+                Go to Mixed Review &amp; Checkpoint &rarr;
+              </button>`}
+          </div>
+        </div>
+      `;
+
       renderMath(container);
     }
 
+    /* ==================== INTERACTION HANDLERS ==================== */
     function toggleSkill(id) {
       state.skills[id] = !state.skills[id];
       saveState();
-      updateHeaderCounts();
-      renderLearn();
+      renderTabsAndCounts();
+      if (activeStage !== 'review') renderActiveLesson();
     }
 
     function toggleVideo(id) {
       state.videosWatched[id] = !state.videosWatched[id];
       saveState();
-      renderLearn();
+      if (activeStage !== 'review') renderActiveLesson();
     }
 
-    /* ==================== RENDER TAB 2: GUIDED I DO / YOU DO ==================== */
-    function renderGuided() {
-      const container = document.getElementById('guided-container');
-      container.innerHTML = GUIDED_PAIRS.map(p => {
-        const shown = guidedSteps[p.id] || 0;
-        const inputId = 'yd-' + p.id;
-        return `
-          <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-            <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wide text-indigo-700">${p.skill}</span>
-              <span class="text-[11px] text-slate-500">Work step-by-step, then try the twin</span>
-            </div>
-            <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
-              <!-- I Do -->
-              <div class="p-5 space-y-3">
-                <div class="inline-block text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">I Do (Worked Example)</div>
-                <p class="text-sm font-medium text-slate-900">${p.idoQ}</p>
-                <div class="space-y-2">
-                  ${p.idoSteps.slice(0, shown).map((st, idx) => `
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">
-                      <div class="font-semibold text-slate-900">Step ${idx + 1}: ${st.math}</div>
-                      <div class="text-indigo-700"><em>Why?</em> ${st.why}</div>
-                    </div>
-                  `).join('')}
-                </div>
-                <div class="flex flex-wrap gap-2 pt-1">
-                  ${shown < p.idoSteps.length ? `<button onclick="guidedSteps['${p.id}']=${shown + 1}; renderGuided();" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Reveal Step ${shown + 1} / ${p.idoSteps.length}</button>` : ''}
-                  ${shown < p.idoSteps.length ? `<button onclick="guidedSteps['${p.id}']=${p.idoSteps.length}; renderGuided();" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-600 hover:bg-slate-50">Show All</button>` : ''}
-                  ${shown > 0 ? `<button onclick="guidedSteps['${p.id}']=0; renderGuided();" class="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-slate-700">Reset Steps</button>` : ''}
-                </div>
-              </div>
-
-              <!-- You Do -->
-              <div class="p-5 space-y-3 bg-slate-50/30">
-                <div class="inline-block text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">You Do (Twin Problem)</div>
-                <p class="text-sm font-medium text-slate-900">${p.youdoQ}</p>
-                <div class="space-y-2">
-                  <div class="flex flex-wrap gap-1">
-                    ${['<', '>', '<=', '>=', '/', ' or '].map(s => `<button type="button" onclick="insertSym('${inputId}','${s}')" class="px-2 py-0.5 text-xs font-mono bg-white border border-slate-300 rounded hover:bg-slate-100">${s.trim() || 'or'}</button>`).join('')}
-                  </div>
-                  <div class="flex gap-2">
-                    <input id="${inputId}" oninput="updatePreview('${inputId}')" type="text" placeholder="Type your answer..." class="flex-1 text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
-                    <button onclick="checkGuided('${p.id}')" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Check</button>
-                  </div>
-                  <div id="${inputId}-preview" class="text-xs px-2 py-1 bg-white border border-slate-200 rounded-lg min-h-[28px] flex items-center text-slate-600"><span class="text-slate-400">Live preview appears here...</span></div>
-                  <div id="${inputId}-feedback" class="text-xs"></div>
-                  <div class="flex gap-3 text-xs pt-1">
-                    <button onclick="document.getElementById('${inputId}-hint').classList.toggle('hidden')" class="text-amber-700 hover:underline font-medium">Need a hint?</button>
-                    <button onclick="document.getElementById('${inputId}-ans').classList.toggle('hidden')" class="text-slate-500 hover:underline">Reveal answer</button>
-                  </div>
-                  <div id="${inputId}-hint" class="hidden bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-xs text-amber-900">${p.youdoHint}</div>
-                  <div id="${inputId}-ans" class="hidden bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 text-xs text-emerald-900"><strong>Answer:</strong> ${p.youdoDisplay}</div>
-                </div>
-              </div>
-            </div>
-          </div>`;
-      }).join('');
-      renderMath(container);
+    function answerTrap(lessonId, choiceIdx) {
+      state.trapsChecked[lessonId] = choiceIdx;
+      saveState();
+      renderActiveLesson();
     }
 
-    function checkGuided(gid) {
-      const p = GUIDED_PAIRS.find(x => x.id === gid);
-      const val = document.getElementById('yd-' + gid).value;
-      const fb = document.getElementById('yd-' + gid + '-feedback');
+    function checkGuided(lessonId) {
+      const lesson = LESSONS.find(l => l.id === lessonId);
+      const p = lesson.guided;
+      const val = document.getElementById('yd-' + p.id).value;
+      const fb = document.getElementById('yd-' + p.id + '-feedback');
       const ok = checkAnswerValue(p.youdoType, p.youdoAns, val);
-      fb.innerHTML = ok
-        ? '<span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">&#10003; Spot on! Well done.</span>'
-        : '<span class="inline-block px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Not quite yet &mdash; check signs, inequality direction, or try the hint.</span>';
+      if (ok) {
+        state.youdoDone[p.id] = true;
+        saveState();
+        fb.innerHTML = '<span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">&#10003; Spot on! Ready for the 4 practice questions below.</span>';
+      } else {
+        fb.innerHTML = '<span class="inline-block px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Not quite yet &mdash; check signs, inequality direction, or try the hint.</span>';
+      }
     }
 
-    /* ==================== RENDER TAB 3: PRACTICE BANK ==================== */
-    function getFilteredQuestions() {
+    function setQStatus(qid, status, context) {
+      state.questions[qid] = (state.questions[qid] === status) ? null : status;
+      saveState();
+      renderTabsAndCounts();
+      if (context === 'lesson') renderActiveLesson();
+      else renderMixedPractice();
+    }
+
+    function resetQuestion(qid, context) {
+      rescueLevel[qid] = 0;
+      const inp = document.getElementById(`inp-${context}-${qid}`);
+      if (inp) inp.value = '';
+      if (context === 'lesson') renderActiveLesson();
+      else renderMixedPractice();
+    }
+
+    function checkPracticeAuto(qid, context) {
+      const q = QUESTIONS.find(x => x.id === qid);
+      const val = document.getElementById(`inp-${context}-${qid}`).value;
+      const fb = document.getElementById(`fb-${context}-${qid}`);
+      const ok = checkAnswerValue(q.ansType, q.ans, val);
+      if (ok) {
+        fb.innerHTML = '<span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">&#10003; Correct! Click "Nailed it" below to log your progress.</span>';
+      } else {
+        fb.innerHTML = '<span class="inline-block px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Not quite &mdash; check your sketch/signs, or open Step 1 of the Rescue Ladder.</span>';
+      }
+    }
+
+    /* ==================== RENDER STAGE 6: MIXED PRACTICE BANK ==================== */
+    function getFilteredMixedQuestions() {
       const fSkill = document.getElementById('filter-skill').value;
       const fTier = document.getElementById('filter-tier').value;
       const fCalc = document.getElementById('filter-calc').value;
@@ -1150,6 +1678,7 @@
       examMode = !examMode;
       if (examMode) {
         shuffledOrder = QUESTIONS.map(q => q.id).sort(() => Math.random() - 0.5);
+        if (viewMode === 'compact') setViewMode('focus', true);
       }
       const btn = document.getElementById('btn-exam-mode');
       btn.textContent = examMode ? '🎲 Exam Shuffle: ON' : '🎲 Exam Shuffle: OFF';
@@ -1157,126 +1686,22 @@
         ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-indigo-300 bg-indigo-50 text-indigo-700 transition'
         : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition';
       focusIndex = 0;
-      renderPractice();
+      renderMixedPractice();
     }
 
-    function setViewMode(m) {
+    function setViewMode(m, skipRender) {
       viewMode = m;
       ['focus', 'expanded', 'compact'].forEach(v => {
-        const el = document.getElementById('view-' + v);
-        el.className = 'px-2.5 py-1 rounded-md font-semibold ' + (v === m ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600');
+        const el = document.getElementById('view-mode-' + v);
+        if (el) el.className = 'px-2.5 py-1 rounded-md font-semibold ' + (v === m ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600');
       });
-      renderPractice();
+      if (!skipRender) renderMixedPractice();
     }
 
-    function setQStatus(qid, status) {
-      state.questions[qid] = (state.questions[qid] === status) ? null : status;
-      saveState();
-      updateHeaderCounts();
-      renderPractice();
-    }
-
-    function resetQuestion(qid) {
-      rescueLevel[qid] = 0;
-      const inp = document.getElementById('inp-' + qid);
-      if (inp) inp.value = '';
-      renderPractice();
-    }
-
-    function checkPracticeAuto(qid) {
-      const q = QUESTIONS.find(x => x.id === qid);
-      const val = document.getElementById('inp-' + qid).value;
-      const fb = document.getElementById('fb-' + qid);
-      const ok = checkAnswerValue(q.ansType, q.ans, val);
-      if (ok) {
-        fb.innerHTML = '<span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">&#10003; Correct! Click "Nailed it" below to log your progress.</span>';
-      } else {
-        fb.innerHTML = '<span class="inline-block px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Not quite &mdash; check your sketch/signs, or open Step 1 of the Rescue Ladder.</span>';
-      }
-    }
-
-    function buildQuestionCard(q) {
-      const st = state.questions[q.id] || null;
-      const rLvl = rescueLevel[q.id] || 0;
-      const tierColors = { Bridge: 'bg-emerald-50 text-emerald-700 border-emerald-200', Exam: 'bg-indigo-50 text-indigo-700 border-indigo-200', Stretch: 'bg-amber-50 text-amber-800 border-amber-200' };
-      const calcBadge = q.calc === 'No Calc'
-        ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">No Calc (Exact)</span>'
-        : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">ClassWiz Check Allowed</span>';
-
-      const statusBtn = (val, label, activeCls) => `
-        <button onclick="setQStatus('${q.id}','${val}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${st === val ? activeCls : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}">${label}</button>`;
-
-      const inputId = 'inp-' + q.id;
-      const ladderLabels = ['1. Starting Nudge', '2. Key Method / Setup', '3. Halfway Check', '4. Full M1/A1/B1 Mark Scheme'];
-
-      return `
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-bold text-sm text-slate-900">${q.id}</span>
-              ${!examMode ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${q.skillName}</span>` : ''}
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${tierColors[q.tier]}">${q.tier}</span>
-              ${calcBadge}
-              <span class="text-xs font-semibold text-slate-500">[${q.marks} marks]</span>
-            </div>
-            <button onclick="resetQuestion('${q.id}')" class="text-xs text-slate-400 hover:text-slate-700">Reset</button>
-          </div>
-
-          <div class="text-sm text-slate-900 leading-relaxed">${q.prompt}</div>
-
-          ${q.mode === 'auto' ? `
-            <div class="space-y-2 bg-slate-50/70 border border-slate-200 rounded-xl p-3.5">
-              <div class="flex flex-wrap gap-1">
-                ${['<', '>', '<=', '>=', '/', ' or '].map(s => `<button type="button" onclick="insertSym('${inputId}','${s}')" class="px-2 py-0.5 text-xs font-mono bg-white border border-slate-300 rounded hover:bg-slate-100">${s.trim() || 'or'}</button>`).join('')}
-              </div>
-              <div class="flex gap-2">
-                <input id="${inputId}" oninput="updatePreview('${inputId}')" type="text" placeholder="Type answer to auto-check..." class="flex-1 text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
-                <button onclick="checkPracticeAuto('${q.id}')" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Check</button>
-              </div>
-              <div id="${inputId}-preview" class="text-xs px-2 py-1 bg-white border border-slate-200 rounded-lg min-h-[26px] flex items-center text-slate-600"><span class="text-slate-400">Live preview appears here...</span></div>
-              <div id="fb-${q.id}" class="text-xs"></div>
-            </div>
-          ` : `
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600">
-              <strong>Self-Marked Exam Mode:</strong> Write your full working &amp; sketch on paper, then reveal Step 4 of the Rescue Ladder below to check your <strong>M1 / A1 / B1</strong> marks.
-            </div>
-          `}
-
-          <!-- 4-Step Rescue Ladder -->
-          <div class="space-y-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-bold text-slate-500">4-Step Rescue Ladder:</span>
-              ${rLvl < 4 ? `<button onclick="rescueLevel['${q.id}']=${rLvl + 1}; renderPractice();" class="px-3 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold">Reveal ${ladderLabels[rLvl]}</button>` : ''}
-              ${rLvl < 4 ? `<button onclick="rescueLevel['${q.id}']=4; renderPractice();" class="px-2.5 py-1 rounded-lg text-xs text-slate-500 hover:text-slate-800 underline">Jump to Mark Scheme</button>` : ''}
-            </div>
-            ${rLvl > 0 ? `
-              <div class="space-y-1.5">
-                ${q.rescue.slice(0, rLvl).map((txt, idx) => `
-                  <div class="rounded-xl p-3 text-xs leading-relaxed ${idx === 3 ? 'bg-emerald-50/70 border border-emerald-200 text-slate-800' : 'bg-amber-50/50 border border-amber-200 text-slate-700'}">
-                    <div class="font-bold mb-0.5 ${idx === 3 ? 'text-emerald-800' : 'text-amber-900'}">${ladderLabels[idx]}</div>
-                    <div>${txt}</div>
-                  </div>
-                `).join('')}
-              </div>
-            ` : ''}
-          </div>
-
-          <!-- True Toggle Status Row -->
-          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs text-slate-400">How did that feel? (Click again to clear)</span>
-            <div class="flex flex-wrap gap-1.5">
-              ${statusBtn('nailed', '&#10003; Nailed it', 'bg-emerald-100 border-emerald-400 text-emerald-900')}
-              ${statusBtn('hint', 'Needed a hint', 'bg-amber-100 border-amber-400 text-amber-900')}
-              ${statusBtn('stuck', 'Stuck', 'bg-rose-100 border-rose-400 text-rose-900')}
-            </div>
-          </div>
-        </div>`;
-    }
-
-    function renderPractice() {
-      const list = getFilteredQuestions();
+    function renderMixedPractice() {
+      const list = getFilteredMixedQuestions();
       document.getElementById('practice-count-label').textContent = `Showing ${list.length} of ${QUESTIONS.length} questions`;
-      const container = document.getElementById('practice-container');
+      const container = document.getElementById('mixed-practice-container');
 
       if (!list.length) {
         container.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">No questions match those filters. Try resetting a filter above!</div>';
@@ -1288,11 +1713,11 @@
         const q = list[focusIndex];
         container.innerHTML = `
           <div class="flex items-center justify-between bg-slate-100 rounded-xl px-4 py-2 text-xs font-semibold text-slate-700">
-            <button onclick="focusIndex = (focusIndex - 1 + ${list.length}) % ${list.length}; renderPractice();" class="px-3 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50">&larr; Previous</button>
-            <span>Question ${focusIndex + 1} of ${list.length} (${q.id})</span>
-            <button onclick="focusIndex = (focusIndex + 1) % ${list.length}; renderPractice();" class="px-3 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50">Next &rarr;</button>
+            <button onclick="focusIndex = (focusIndex - 1 + ${list.length}) % ${list.length}; renderMixedPractice();" class="px-3 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50">&larr; Previous</button>
+            <span>Question ${focusIndex + 1} of ${list.length} (${examMode ? q.id : q.label})</span>
+            <button onclick="focusIndex = (focusIndex + 1) % ${list.length}; renderMixedPractice();" class="px-3 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50">Next &rarr;</button>
           </div>
-          ${buildQuestionCard(q)}`;
+          ${buildQuestionCard(q, 'mixed')}`;
       } else if (viewMode === 'compact') {
         container.innerHTML = `
           <div class="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100 overflow-hidden shadow-sm">
@@ -1305,7 +1730,7 @@
               return `
                 <div onclick="focusIndex=${idx}; setViewMode('focus');" class="px-4 py-3 hover:bg-slate-50 cursor-pointer flex items-center justify-between gap-3 text-xs">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="font-bold text-slate-900 shrink-0">${q.id}</span>
+                    <span class="font-bold text-slate-900 shrink-0">${examMode ? q.id : q.label}</span>
                     ${!examMode ? `<span class="text-slate-500 shrink-0">${q.skillName}</span>` : ''}
                     <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${q.tier}</span>
                     <span class="text-slate-700 truncate">${q.prompt.replace(/<[^>]+>/g, ' ')}</span>
@@ -1315,32 +1740,37 @@
             }).join('')}
           </div>`;
       } else {
-        container.innerHTML = list.map(buildQuestionCard).join('');
+        container.innerHTML = list.map(q => buildQuestionCard(q, 'mixed')).join('');
       }
       renderMath(container);
     }
 
     /* ==================== AI EXTRA PRACTICE PROMPT GENERATOR ==================== */
+    function selectAllAILessons() {
+      document.querySelectorAll('#ai-skill-checks input[type="checkbox"]').forEach(b => { b.checked = true; });
+      updateAIPrompt();
+    }
+
     function autoFillWeakTopics() {
       const weakSet = new Set();
       QUESTIONS.forEach(q => {
         const st = state.questions[q.id];
         if (st === 'stuck' || st === 'hint') weakSet.add(q.skill);
       });
-      LEARN_SKILLS.forEach(sk => {
-        if (!state.skills[sk.id]) weakSet.add(sk.id);
+      LESSONS.forEach(l => {
+        if (!getLessonStats(l.id).isComplete) weakSet.add(l.id);
       });
       const boxes = document.querySelectorAll('#ai-skill-checks input[type="checkbox"]');
       boxes.forEach(b => {
         b.checked = weakSet.size ? weakSet.has(b.dataset.sid) : true;
       });
       updateAIPrompt();
-      showToast('Auto-filled using your Stuck/Hint questions & unticked skills!');
+      showToast('Auto-filled using your Stuck/Hint questions & incomplete lessons!');
     }
 
     function updateAIPrompt() {
       const selected = Array.from(document.querySelectorAll('#ai-skill-checks input:checked')).map(b => b.value);
-      const topicsText = selected.length ? selected.join('; ') : 'Quadratics, Inequalities & Polynomials (all sub-topics)';
+      const topicsText = selected.length ? selected.join('; ') : 'Quadratics, Inequalities & Polynomials (all 5 sub-topics)';
       const tier = document.getElementById('ai-tier').value;
       const calc = document.getElementById('ai-calc').value;
       const count = document.getElementById('ai-count').value;
@@ -1374,11 +1804,20 @@
     }
 
     function jumpToAIGenerator() {
-      switchTab('practice');
+      switchLesson('review', false);
       setTimeout(() => document.getElementById('ai-generator-card').scrollIntoView({ behavior: 'smooth' }), 60);
     }
 
-    /* ==================== RENDER TAB 4: UNTIMED CHECKPOINT ==================== */
+    function jumpToAIForLesson(lessonId) {
+      document.querySelectorAll('#ai-skill-checks input[type="checkbox"]').forEach(b => {
+        b.checked = (b.dataset.sid === lessonId);
+      });
+      switchLesson('review', false);
+      updateAIPrompt();
+      setTimeout(() => document.getElementById('ai-generator-card').scrollIntoView({ behavior: 'smooth' }), 60);
+    }
+
+    /* ==================== RENDER UNTIMED CHECKPOINT ==================== */
     function renderCheckpoint() {
       const marksObj = (state.checkpoint && state.checkpoint.marks) || {};
       const totalTicked = Object.values(marksObj).filter(Boolean).length;
@@ -1425,11 +1864,11 @@
       if (!state.checkpoint.marks) state.checkpoint.marks = {};
       state.checkpoint.marks[mid] = !state.checkpoint.marks[mid];
       saveState();
-      updateHeaderCounts();
+      renderTabsAndCounts();
       renderCheckpoint();
     }
 
-    /* ==================== TABS, SUMMARY & MODALS ==================== */
+    /* ==================== STAGE SWITCHING, HASH ROUTING & MODALS ==================== */
     function syncStickyOffset() {
       const hdr = document.getElementById('site-header');
       const bar = document.getElementById('practice-filter-bar');
@@ -1438,35 +1877,30 @@
       }
     }
 
-    function switchTab(tab, scrollTop = false) {
-      currentTab = tab;
-      ['learn', 'guided', 'practice', 'checkpoint'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-        document.getElementById('tab-btn-' + t).className = 'step-tab ' + (t === tab ? 'step-tab-active' : 'step-tab-idle');
-      });
-      if (tab === 'learn') renderLearn();
-      if (tab === 'guided') renderGuided();
-      if (tab === 'practice') { renderPractice(); updateAIPrompt(); syncStickyOffset(); }
-      if (tab === 'checkpoint') renderCheckpoint();
-      updateHeaderCounts();
+    function switchLesson(stage, scrollTop = false) {
+      activeStage = stage;
+      const isReview = stage === 'review';
+      document.getElementById('view-lesson').classList.toggle('hidden', isReview);
+      document.getElementById('view-review').classList.toggle('hidden', !isReview);
+
+      renderTabsAndCounts();
+      if (isReview) {
+        renderMixedPractice();
+        updateAIPrompt();
+        renderCheckpoint();
+        syncStickyOffset();
+      } else {
+        renderActiveLesson();
+      }
+
+      const hashMap = { 'q-s1': '#lesson-1', 'q-s2': '#lesson-2', 'q-s3': '#lesson-3', 'q-s4': '#lesson-4', 'q-s5': '#lesson-5', 'review': '#review' };
+      if (history.replaceState && hashMap[stage]) {
+        history.replaceState(null, '', hashMap[stage]);
+      }
+
       if (scrollTop) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
-    }
-
-    function updateHeaderCounts() {
-      let nailed = 0;
-      QUESTIONS.forEach(q => { if (state.questions[q.id] === 'nailed') nailed++; });
-      const skillsTicked = LEARN_SKILLS.filter(s => !!state.skills[s.id]).length;
-      const cpMarks = Object.values((state.checkpoint && state.checkpoint.marks) || {}).filter(Boolean).length;
-
-      document.getElementById('header-nailed-pill').textContent = `${nailed}/16 Nailed`;
-      const subLearn = document.getElementById('tab-sub-learn');
-      const subPrac = document.getElementById('tab-sub-practice');
-      const subCp = document.getElementById('tab-sub-checkpoint');
-      if (subLearn) subLearn.textContent = `${skillsTicked}/5 skills · Videos`;
-      if (subPrac) subPrac.textContent = `${nailed}/16 nailed · Rescue hints`;
-      if (subCp) subCp.textContent = `${cpMarks}/22 marks · Self-mark`;
     }
 
     function copyTopicSummary() {
@@ -1475,14 +1909,20 @@
         const s = state.questions[q.id];
         if (s === 'nailed') nailed++;
         else if (s === 'hint') hint++;
-        else if (s === 'stuck') stuckIds.push(q.id);
+        else if (s === 'stuck') stuckIds.push(`${q.label} (${q.id})`);
       });
       const cpScore = Object.values((state.checkpoint && state.checkpoint.marks) || {}).filter(Boolean).length;
-      const skillsTicked = LEARN_SKILLS.filter(s => !!state.skills[s.id]).length;
+      const lessonsDone = LESSONS.filter(l => getLessonStats(l.id).isComplete).length;
+      const perLesson = LESSONS.map(l => {
+        const st = getLessonStats(l.id);
+        return `  - Lesson ${l.num} (${l.shortTitle}): ${st.nailed}/${st.total} Qs nailed${st.skillTicked ? ' [Skill ticked]' : ''}`;
+      }).join('\n');
+
       const summary = [
         'Additional Maths Foundations — Quadratics, Inequalities & Polynomials Summary',
-        `Skills ticked: ${skillsTicked}/5`,
-        `Practice Bank: ${nailed}/16 Nailed | ${hint} Needed a hint | ${stuckIds.length} Stuck`,
+        `Mini-Lessons completed: ${lessonsDone}/5`,
+        perLesson,
+        `Practice Bank Total: ${nailed}/${QUESTIONS.length} Nailed | ${hint} Needed a hint | ${stuckIds.length} Stuck`,
         `Flagged Stuck Questions: ${stuckIds.length ? stuckIds.join(', ') : 'None'}`,
         `Untimed Mini Checkpoint: ${cpScore}/22 marks`
       ].join('\n');
@@ -1502,22 +1942,37 @@
       window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
     }
 
+    function applyHashRoute() {
+      const h = location.hash;
+      const lessonMatch = h.match(/^#lesson-([1-5])$/);
+      if (lessonMatch) {
+        switchLesson('q-s' + lessonMatch[1], false);
+      } else if (h === '#practice-stuck') {
+        document.getElementById('filter-status').value = 'stuck';
+        setViewMode('expanded', true);
+        switchLesson('review', false);
+      } else if (h === '#checkpoint') {
+        switchLesson('review', false);
+        setTimeout(() => document.getElementById('checkpoint-anchor').scrollIntoView({ behavior: 'smooth' }), 60);
+      } else if (h === '#ai') {
+        switchLesson('review', false);
+        setTimeout(() => document.getElementById('ai-generator-card').scrollIntoView({ behavior: 'smooth' }), 60);
+      } else if (h === '#review' || h === '#practice') {
+        switchLesson('review', false);
+      } else {
+        // Default to first incomplete lesson, or Lesson 1
+        const firstIncomplete = LESSONS.find(l => !getLessonStats(l.id).isComplete);
+        switchLesson(firstIncomplete ? firstIncomplete.id : 'q-s1', false);
+      }
+    }
+
     window.addEventListener('resize', syncStickyOffset);
+    window.addEventListener('hashchange', applyHashRoute);
     document.addEventListener('DOMContentLoaded', () => {
       syncStickyOffset();
-      updateHeaderCounts();
-      setViewMode('expanded');
+      setViewMode('compact', true);
       updateAIPrompt();
-      if (location.hash === '#practice-stuck') {
-        document.getElementById('filter-status').value = 'stuck';
-        switchTab('practice');
-      } else if (location.hash === '#practice') {
-        switchTab('practice');
-      } else if (location.hash === '#checkpoint') {
-        switchTab('checkpoint');
-      } else {
-        switchTab('learn');
-      }
+      applyHashRoute();
       renderMath(document.body);
     });
   </script>

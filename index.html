@@ -73,16 +73,16 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
-            <div class="font-semibold text-slate-900 mb-0.5">1. Watch &amp; Bridge</div>
-            <p class="text-slate-600">See how each new idea connects directly to IGCSE Extended Maths, then watch short curated lessons.</p>
+            <div class="font-semibold text-slate-900 mb-0.5">1. One Mini-Lesson at a Time</div>
+            <p class="text-slate-600">Topics are split into ~20&ndash;25 min sub-topic lessons: IGCSE bridge notes, 1 short core video (with length), and a quick Spot-the-Trap check.</p>
           </div>
           <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
-            <div class="font-semibold text-slate-900 mb-0.5">2. Guided "I Do / You Do"</div>
-            <p class="text-slate-600">Walk through a step-by-step worked example with "Why?" notes, then try an instant-checked twin problem.</p>
+            <div class="font-semibold text-slate-900 mb-0.5">2. Guided Pair + 4 Lesson Qs</div>
+            <p class="text-slate-600">Walk through a step-by-step "I Do / You Do" example, then immediately practise 4 progressive questions on just that skill before pausing.</p>
           </div>
           <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
-            <div class="font-semibold text-slate-900 mb-0.5">3. Practice &amp; Ask AI</div>
-            <p class="text-slate-600">Work from Bridge to Exam problems with 4-step hints, plus a built-in AI prompt generator if you want extra practice.</p>
+            <div class="font-semibold text-slate-900 mb-0.5">3. Mixed Shuffle, AI &amp; Checkpoint</div>
+            <p class="text-slate-600">Finish with Mixed Exam Shuffle (to practise choosing methods), the AI extra-practice prompt builder, and an untimed Checkpoint.</p>
           </div>
         </div>
       </div>
@@ -94,24 +94,24 @@
     <!-- Live Readiness Summary Strip -->
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div class="bg-white border border-slate-200 rounded-xl p-4">
-        <div class="text-xs font-medium text-slate-500">Live Topic Skills</div>
+        <div class="text-xs font-medium text-slate-500">Mini-Lessons Done</div>
         <div class="mt-1 flex items-baseline gap-1.5">
           <span id="stat-skills" class="text-2xl font-bold text-slate-900">0</span>
-          <span class="text-xs text-slate-500">/ 5 ticked</span>
+          <span class="text-xs text-slate-500">/ 5 lessons</span>
         </div>
       </div>
       <div class="bg-white border border-slate-200 rounded-xl p-4">
         <div class="text-xs font-medium text-slate-500">Practice Nailed</div>
         <div class="mt-1 flex items-baseline gap-1.5">
           <span id="stat-nailed" class="text-2xl font-bold text-emerald-600">0</span>
-          <span class="text-xs text-slate-500">/ 16 questions</span>
+          <span class="text-xs text-slate-500">/ 20 questions</span>
         </div>
       </div>
       <div class="bg-white border border-slate-200 rounded-xl p-4">
-        <div class="text-xs font-medium text-slate-500">Videos Watched</div>
+        <div class="text-xs font-medium text-slate-500">Core Videos Watched</div>
         <div class="mt-1 flex items-baseline gap-1.5">
           <span id="stat-videos" class="text-2xl font-bold text-indigo-600">0</span>
-          <span class="text-xs text-slate-500">/ 16 lessons</span>
+          <span id="stat-videos-sub" class="text-xs text-slate-500">/ 5 core</span>
         </div>
       </div>
       <div class="bg-white border border-slate-200 rounded-xl p-4">
@@ -239,15 +239,15 @@
         status: 'live',
         href: 'topic-quadratics.html',
         title: 'Quadratics, Inequalities & Polynomials',
-        bridgeTag: 'Builds on: Quadratic Formula, Factorising & Straight Lines',
-        totalQuestions: 16,
-        totalVideos: 16,
+        bridgeTag: '5 Bite-Sized Lessons (~20–25m each) · Builds on Quadratic Formula, Factorising & Lines',
+        totalQuestions: 20,
+        totalCoreVideos: 5,
         skills: [
-          { id: 'q-s1', label: 'Discriminant (b² − 4ac) & nature of roots' },
-          { id: 'q-s2', label: 'Quadratic inequalities using Sketch First' },
-          { id: 'q-s3', label: 'Factor & Remainder Theorems + polynomial division' },
-          { id: 'q-s4', label: 'Cubic sketches (including repeated-root bounce) & cubic inequalities' },
-          { id: 'q-s5', label: 'Non-linear simultaneous equations & line-curve tangency' }
+          { id: 'q-s1', num: 1, hash: '#lesson-1', time: '~20m', coreVid: 'vid-q1', qIds: ['Q1', 'Q17', 'Q6', 'Q13'], label: 'Discriminant (b² − 4ac) & nature of roots' },
+          { id: 'q-s2', num: 2, hash: '#lesson-2', time: '~20m', coreVid: 'vid-q4', qIds: ['Q2', 'Q18', 'Q7', 'Q19'], label: 'Quadratic inequalities using Sketch First' },
+          { id: 'q-s3', num: 3, hash: '#lesson-3', time: '~25m', coreVid: 'vid-q7', qIds: ['Q3', 'Q9', 'Q8', 'Q14'], label: 'Factor & Remainder Theorems + polynomial division' },
+          { id: 'q-s4', num: 4, hash: '#lesson-4', time: '~25m', coreVid: 'vid-q12', qIds: ['Q4', 'Q10', 'Q20', 'Q15'], label: 'Cubic sketches (repeated-root bounce) & cubic inequalities' },
+          { id: 'q-s5', num: 5, hash: '#lesson-5', time: '~25m', coreVid: 'vid-q14', qIds: ['Q5', 'Q12', 'Q11', 'Q16'], label: 'Non-linear simultaneous equations & line-curve tangency' }
         ]
       },
       {
@@ -371,67 +371,78 @@
     }
 
     function getQuadraticsStats() {
+      const qTopic = TOPICS[0];
       let nailed = 0, hint = 0, stuck = 0;
       const stuckIds = [];
-      for (let i = 1; i <= 16; i++) {
-        const qid = 'Q' + i;
-        const st = state.questions[qid];
-        if (st === 'nailed') nailed++;
-        else if (st === 'hint') hint++;
-        else if (st === 'stuck') { stuck++; stuckIds.push(qid); }
-      }
-      const qTopic = TOPICS[0];
-      const skillsTicked = qTopic.skills.filter(s => !!state.skills[s.id]).length;
-      const videosCount = Object.keys(state.videosWatched || {}).filter(k => k.startsWith('vid-') && state.videosWatched[k]).length;
+      const lessonProgress = qTopic.skills.map(s => {
+        let lNailed = 0;
+        s.qIds.forEach((qid, idx) => {
+          const st = state.questions[qid];
+          const label = `Q${s.num}.${idx + 1}`;
+          if (st === 'nailed') { nailed++; lNailed++; }
+          else if (st === 'hint') hint++;
+          else if (st === 'stuck') { stuck++; stuckIds.push(`${label} (${qid})`); }
+        });
+        const ticked = !!state.skills[s.id];
+        const done = ticked || lNailed === s.qIds.length;
+        return { ...s, lNailed, total: s.qIds.length, ticked, done };
+      });
+      const lessonsDone = lessonProgress.filter(l => l.done).length;
+      const skillsTicked = lessonProgress.filter(l => l.ticked).length;
+      const coreSet = new Set(qTopic.skills.map(s => s.coreVid));
+      const allWatched = Object.keys(state.videosWatched || {}).filter(k => k.startsWith('vid-q') && state.videosWatched[k]);
+      const coreVideosCount = allWatched.filter(k => coreSet.has(k)).length;
+      const extraVideosCount = allWatched.filter(k => !coreSet.has(k)).length;
       const cpMarks = Object.values((state.checkpoint && state.checkpoint.marks) || {}).filter(Boolean).length;
-      return { nailed, hint, stuck, stuckIds, skillsTicked, videosCount, cpMarks };
+      return { nailed, hint, stuck, stuckIds, skillsTicked, lessonsDone, lessonProgress, coreVideosCount, extraVideosCount, cpMarks };
     }
 
     function renderSmartBanner(stats) {
       const banner = document.getElementById('smart-banner');
+      const nextLesson = stats.lessonProgress.find(l => !l.done);
       if (stats.stuck > 0) {
         banner.className = 'rounded-2xl border border-rose-200 bg-rose-50/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm';
         banner.innerHTML = `
           <div>
             <div class="text-xs font-bold uppercase tracking-wide text-rose-700">Suggested Next Step</div>
             <p class="text-sm font-semibold text-slate-900 mt-0.5">You have ${stats.stuck} question${stats.stuck > 1 ? 's' : ''} flagged as Stuck (${stats.stuckIds.join(', ')}).</p>
-            <p class="text-xs text-slate-600 mt-0.5">Revisit those with the 4-step Rescue Ladder, or copy your progress summary to ask your teacher.</p>
+            <p class="text-xs text-slate-600 mt-0.5">Revisit those with the 4-step Rescue Ladder &amp; model sketches, or copy your progress summary to ask your teacher.</p>
           </div>
           <a href="topic-quadratics.html#practice-stuck" class="shrink-0 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold text-center transition">
             Review Stuck Questions &rarr;
           </a>`;
-      } else if (stats.videosCount === 0 && stats.nailed === 0) {
+      } else if (stats.coreVideosCount === 0 && stats.nailed === 0 && stats.lessonsDone === 0) {
         banner.className = 'rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm';
         banner.innerHTML = `
           <div>
-            <div class="text-xs font-bold uppercase tracking-wide text-indigo-700">Ready When You Are</div>
-            <p class="text-sm font-semibold text-slate-900 mt-0.5">Start with Quadratics, Inequalities &amp; Polynomials</p>
-            <p class="text-xs text-slate-600 mt-0.5">Begin on the Watch &amp; Learn tab to see how the Discriminant connects straight to the Quadratic Formula you already know.</p>
+            <div class="text-xs font-bold uppercase tracking-wide text-indigo-700">Ready When You Are &middot; ~20 Mins</div>
+            <p class="text-sm font-semibold text-slate-900 mt-0.5">Start Mini-Lesson 1: The Discriminant &amp; Nature of Roots</p>
+            <p class="text-xs text-slate-600 mt-0.5">One manageable skill at a time: IGCSE bridge notes, a 7-minute core video, 1 worked example pair, and 4 practice questions.</p>
           </div>
-          <a href="topic-quadratics.html" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold text-center transition">
-            Open Quadratics &rarr;
+          <a href="topic-quadratics.html#lesson-1" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold text-center transition">
+            Start Lesson 1 &rarr;
           </a>`;
-      } else if (stats.nailed < 16) {
+      } else if (nextLesson) {
         banner.className = 'rounded-2xl border border-amber-200 bg-amber-50/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm';
         banner.innerHTML = `
           <div>
-            <div class="text-xs font-bold uppercase tracking-wide text-amber-800">Nice Momentum</div>
-            <p class="text-sm font-semibold text-slate-900 mt-0.5">You've nailed ${stats.nailed} of 16 practice questions in Quadratics &amp; Polynomials.</p>
-            <p class="text-xs text-slate-600 mt-0.5">Pick up where you left off, try an "I Do / You Do" pair, or use the AI Extra Practice generator whenever you want fresh questions.</p>
+            <div class="text-xs font-bold uppercase tracking-wide text-amber-800">Nice Momentum &middot; ${stats.lessonsDone}/5 Lessons Done</div>
+            <p class="text-sm font-semibold text-slate-900 mt-0.5">Up next: Lesson ${nextLesson.num} &mdash; ${nextLesson.label} (${nextLesson.time})</p>
+            <p class="text-xs text-slate-600 mt-0.5">You've nailed ${stats.nailed} of 20 practice questions so far. Pick up right in Lesson ${nextLesson.num} whenever you're ready.</p>
           </div>
-          <a href="topic-quadratics.html#practice" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold text-center transition">
-            Continue Practice &rarr;
+          <a href="topic-quadratics.html${nextLesson.hash}" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold text-center transition">
+            Open Lesson ${nextLesson.num} &rarr;
           </a>`;
       } else {
         banner.className = 'rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm';
         banner.innerHTML = `
           <div>
-            <div class="text-xs font-bold uppercase tracking-wide text-emerald-700">Topic Complete!</div>
-            <p class="text-sm font-semibold text-slate-900 mt-0.5">All 16 Quadratics &amp; Polynomials questions nailed!</p>
-            <p class="text-xs text-slate-600 mt-0.5">Try the untimed 22-mark Mini Checkpoint or generate custom Stretch questions with the AI Extra Practice tool.</p>
+            <div class="text-xs font-bold uppercase tracking-wide text-emerald-700">All 5 Mini-Lessons Complete!</div>
+            <p class="text-sm font-semibold text-slate-900 mt-0.5">Ready for Mixed Exam Shuffle or the 22-Mark Mini Checkpoint?</p>
+            <p class="text-xs text-slate-600 mt-0.5">Test choosing the right method across mixed sub-topics, or generate custom Stretch questions with AI.</p>
           </div>
           <a href="topic-quadratics.html#checkpoint" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold text-center transition">
-            Open Mini Checkpoint &rarr;
+            Open Final Review &amp; Checkpoint &rarr;
           </a>`;
       }
     }
@@ -440,19 +451,37 @@
       const conf = state.confidence[topic.id] || null;
       const isOpen = !!expandedCards[topic.id];
       const pct = Math.round((stats.nailed / topic.totalQuestions) * 100);
+      const nextLesson = stats.lessonProgress.find(l => !l.done);
+      const primaryHref = nextLesson ? `${topic.href}${nextLesson.hash}` : `${topic.href}#review`;
+      const primaryLabel = stats.nailed === 0 && stats.lessonsDone === 0
+        ? 'Start Lesson 1 &rarr;'
+        : (nextLesson ? `Continue Lesson ${nextLesson.num} &rarr;` : 'Mixed Review &rarr;');
 
       const pill = (lvl, label, activeClasses) => {
         const active = conf === lvl;
         return `<button onclick="event.stopPropagation(); setConfidence('${topic.id}', '${lvl}')" class="px-2.5 py-1 rounded-full text-xs font-semibold border transition ${active ? activeClasses : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'}">${label}</button>`;
       };
 
-      const skillsHtml = topic.skills.map(s => {
-        const checked = !!state.skills[s.id];
+      const skillsHtml = stats.lessonProgress.map(s => {
+        const qPillCls = s.done
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+          : (s.lNailed > 0 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-slate-100 text-slate-600 border-slate-200');
         return `
-          <label class="flex items-start gap-2.5 py-1.5 px-2 rounded-lg hover:bg-slate-50 cursor-pointer">
-            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSkill('${s.id}')" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-            <span class="text-xs sm:text-sm ${checked ? 'line-through text-slate-400' : 'text-slate-700'}">${s.label}</span>
-          </label>`;
+          <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 py-2 px-3 rounded-xl bg-white border border-slate-200/80 hover:border-indigo-200 transition">
+            <label class="flex items-start gap-2.5 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" ${s.ticked ? 'checked' : ''} onchange="toggleSkill('${s.id}')" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" title="Tick when confident in this lesson" />
+              <span class="text-xs sm:text-sm leading-snug ${s.ticked ? 'line-through text-slate-400' : 'text-slate-800'}">
+                <strong class="text-slate-900">Lesson ${s.num}:</strong> ${s.label}
+              </span>
+            </label>
+            <div class="flex items-center gap-1.5 shrink-0 ml-6 sm:ml-0">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">&#9201; ${s.time}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${qPillCls}">${s.done ? '&#10003; ' : ''}${s.lNailed}/${s.total} Qs</span>
+              <a href="${topic.href}${s.hash}" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+                Lesson ${s.num} &rarr;
+              </a>
+            </div>
+          </div>`;
       }).join('');
 
       return `
@@ -473,8 +502,8 @@
                   ${pill('amber', 'Getting There', 'bg-amber-100 border-amber-300 text-amber-800')}
                   ${pill('green', 'Confident', 'bg-emerald-100 border-emerald-300 text-emerald-800')}
                 </div>
-                <a href="${topic.href}" onclick="event.stopPropagation()" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-                  Open Topic &rarr;
+                <a href="${primaryHref}" onclick="event.stopPropagation()" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                  ${primaryLabel}
                 </a>
               </div>
             </div>
@@ -485,20 +514,27 @@
                 <div class="w-full max-w-xs h-2 bg-slate-100 rounded-full overflow-hidden">
                   <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:${pct}%"></div>
                 </div>
-                <span class="font-semibold text-slate-700 whitespace-nowrap">${stats.nailed}/${topic.totalQuestions} Nailed</span>
+                <span class="font-semibold text-slate-700 whitespace-nowrap">${stats.lessonsDone}/5 Lessons</span>
                 <span class="text-slate-400">&middot;</span>
-                <span class="whitespace-nowrap">${stats.skillsTicked}/${topic.skills.length} Skills</span>
+                <span class="whitespace-nowrap">${stats.nailed}/${topic.totalQuestions} Qs Nailed</span>
                 <span class="text-slate-400 hidden sm:inline">&middot;</span>
-                <span class="hidden sm:inline whitespace-nowrap">${stats.videosCount} Videos watched</span>
+                <span class="hidden sm:inline whitespace-nowrap">${stats.coreVideosCount}/5 Core videos</span>
               </div>
-              <span class="text-indigo-600 font-medium">${isOpen ? 'Hide micro-skills ▲' : 'Show micro-skills ▼'}</span>
+              <span class="text-indigo-600 font-medium">${isOpen ? 'Hide 5 mini-lessons ▲' : 'Show 5 mini-lessons ▼'}</span>
             </div>
           </div>
 
           ${isOpen ? `
-            <div class="border-t border-slate-100 px-4 sm:px-5 py-3.5 bg-slate-50/40">
-              <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Micro-Skills Checklist (syncs with topic page)</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">${skillsHtml}</div>
+            <div class="border-t border-slate-100 px-4 sm:px-5 py-4 bg-slate-50/50 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">5 Bite-Sized Mini-Lessons (click any lesson to jump straight in)</div>
+                <div class="flex items-center gap-2 text-xs font-semibold">
+                  <a href="${topic.href}#review" class="text-indigo-600 hover:underline">&#127922; Mixed Shuffle</a>
+                  <span class="text-slate-300">&middot;</span>
+                  <a href="${topic.href}#checkpoint" class="text-emerald-700 hover:underline">&#9989; 22m Checkpoint (${stats.cpMarks}/22)</a>
+                </div>
+              </div>
+              <div class="space-y-1.5">${skillsHtml}</div>
             </div>
           ` : ''}
         </div>`;
@@ -532,9 +568,10 @@
     function render() {
       const stats = getQuadraticsStats();
       document.getElementById('quickstart-strip').classList.toggle('hidden', !!state.dismissedQuickStart);
-      document.getElementById('stat-skills').textContent = stats.skillsTicked;
+      document.getElementById('stat-skills').textContent = stats.lessonsDone;
       document.getElementById('stat-nailed').textContent = stats.nailed;
-      document.getElementById('stat-videos').textContent = stats.videosCount;
+      document.getElementById('stat-videos').textContent = stats.coreVideosCount;
+      document.getElementById('stat-videos-sub').textContent = stats.extraVideosCount > 0 ? `/ 5 core (+${stats.extraVideosCount} extra)` : '/ 5 core';
       const stuckEl = document.getElementById('stat-stuck');
       stuckEl.textContent = stats.stuck;
       stuckEl.className = 'text-2xl font-bold ' + (stats.stuck > 0 ? 'text-rose-600' : 'text-slate-900');
@@ -552,19 +589,20 @@
     function copyTeacherReport() {
       const stats = getQuadraticsStats();
       const confMap = { red: 'Need Help', amber: 'Getting There', green: 'Confident' };
-      const qTopic = TOPICS[0];
-      const unticked = qTopic.skills.filter(s => !state.skills[s.id]).map(s => '- ' + s.label);
+      const lessonLines = stats.lessonProgress.map(s =>
+        `  - Lesson ${s.num} (${s.label}): ${s.lNailed}/${s.total} Qs nailed${s.ticked ? ' [Skill ticked]' : ''}`
+      );
       const lines = [
         'Additional Maths Foundations — Progress Summary',
         '========================================',
         'Topic 1: Quadratics, Inequalities & Polynomials',
         'Confidence: ' + (confMap[state.confidence.quadratics] || 'Not rated yet'),
-        `Skills ticked: ${stats.skillsTicked}/${qTopic.skills.length}`,
-        `Videos watched: ${stats.videosCount}`,
-        `Practice Bank: ${stats.nailed}/16 Nailed | ${stats.hint} Needed a hint | ${stats.stuck} Stuck`,
+        `Mini-Lessons completed: ${stats.lessonsDone}/5`,
+        ...lessonLines,
+        `Videos watched: ${stats.coreVideosCount}/5 core${stats.extraVideosCount ? ` (+${stats.extraVideosCount} optional extras)` : ''}`,
+        `Practice Bank Total: ${stats.nailed}/20 Nailed | ${stats.hint} Needed a hint | ${stats.stuck} Stuck`,
         `Untimed Mini Checkpoint: ${stats.cpMarks}/22 marks ticked`,
-        stats.stuckIds.length ? ('Flagged Stuck Questions: ' + stats.stuckIds.join(', ')) : 'Flagged Stuck Questions: None',
-        unticked.length ? ('\nSkills still to build:\n' + unticked.join('\n')) : '\nAll Quadratics micro-skills ticked!'
+        stats.stuckIds.length ? ('Flagged Stuck Questions: ' + stats.stuckIds.join(', ')) : 'Flagged Stuck Questions: None'
       ];
       navigator.clipboard.writeText(lines.join('\n')).then(() => {
         showToast('Progress summary copied! Ready to paste into email or Google Classroom.');
