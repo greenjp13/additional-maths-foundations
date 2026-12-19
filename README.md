@@ -10,6 +10,8 @@ Static revision site for Additional Maths Foundations, following the same plain-
 
 Two topics are live; the remaining topics are listed on the dashboard as “Coming Soon”.
 
+Preferred video channels for future topic content are recorded in [`CHANNELS.md`](CHANNELS.md).
+
 ## Development notes
 
 - No build step: pages are plain HTML/CSS/JS using Tailwind CDN and KaTeX.
