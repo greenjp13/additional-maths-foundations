@@ -400,7 +400,8 @@
           <div class="text-xs font-bold uppercase tracking-wide text-indigo-800">Must Memorise (Modulus &amp; Sketch First)</div>
           <p><strong>Piecewise Definition:</strong> $|u| = u$ if $u \ge 0$, and $|u| = -u$ if $u < 0$. Note $|u| \ge 0$ always!</p>
           <p><strong>Graph of $y = |f(x)|$:</strong> Keep everything on or above the $x$-axis unchanged; reflect everything below the $x$-axis upwards ($y \mapsto -y$).</p>
-          <p><strong>Modulus Equations &amp; Inequalities:</strong> <strong>Sketch First!</strong> Label the $+$ branch and $-$ branch, check that any solution to $|A| = B$ satisfies $B \ge 0$, and note $|A| = |B| \iff A^2 = B^2$ (valid only when both sides are non-negative).</p>
+          <p><strong>Modulus Equations &amp; Inequalities:</strong> <strong>Sketch First!</strong> Label the $+$ branch and $-$ branch. For $|A| = B$, reject any candidate with $B < 0$ (the modulus is always $\ge 0$). Note $|A| = |B| \iff A^2 = B^2$; if you square $|A| = B$, you must still require $B \ge 0$.</p>
+          <p><strong>Standard Results (for $b > 0$):</strong> $|x - a| = b \iff x = a \pm b$; &nbsp; $|x - a| < b \iff a - b < x < a + b$; &nbsp; $|x - a| > b \iff x < a - b \text{ or } x > a + b$.</p>
         </div>
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
           <div class="text-xs font-bold uppercase tracking-wide text-slate-800">&#129518; Casio ClassWiz Quick-Tips (Checking Only!)</div>
@@ -605,8 +606,8 @@
         <!-- Left: Linear V-graph y = |2x - 4| -->
         <line x1="16" y1="84" x2="196" y2="84" stroke="#94a3b8" stroke-width="1.3"/>
         <line x1="48" y1="14" x2="48" y2="104" stroke="#94a3b8" stroke-width="1.2"/>
-        <!-- Dotted negative tail -->
-        <line x1="112" y1="84" x2="140" y2="110" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <!-- Dotted original below the x-axis (y = 2x - 4 for x < 2) -->
+        <line x1="112" y1="84" x2="86" y2="110" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 3"/>
         <!-- Solid V branches -->
         <polyline points="32,10 112,84 188,14" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round"/>
         <circle cx="112" cy="84" r="3.8" fill="#10b981"/>
@@ -753,7 +754,7 @@
 
     // Mark-scheme SVG helper: Two-graph modulus equation/inequality comparison
     function makeModComparisonSvg(opts) {
-      const { fn1, fn2, xMin, xMax, yMin, yMax, hits, bands, caption } = opts;
+      const { fn1, fn2, xMin, xMax, yMin, yMax, hits, bands, points, caption } = opts;
       const WL = 20, WR = 280, WT = 12, WB = 88;
       const mx = x => WL + ((x - xMin) / (xMax - xMin)) * (WR - WL);
       const my = y => Math.max(8, Math.min(92, WB - ((y - yMin) / (yMax - yMin)) * (WB - WT)));
@@ -773,6 +774,10 @@
         <circle cx="${mx(h.x).toFixed(1)}" cy="${my(h.y).toFixed(1)}" r="3.6" fill="${h.inclusive ? '#059669' : '#ffffff'}" stroke="#059669" stroke-width="2"/>
         <text x="${mx(h.x).toFixed(1)}" y="${Number(y0) + 12}" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f172a">${h.label}</text>
       `).join('');
+      const pointsHtml = (points || []).map(p => `
+        <circle cx="${mx(p.x).toFixed(1)}" cy="${my(p.y).toFixed(1)}" r="3" fill="${p.color || '#0f172a'}"/>
+        <text x="${(mx(p.x) + (p.dx || 0)).toFixed(1)}" y="${(my(p.y) + (p.dy !== undefined ? p.dy : -6)).toFixed(1)}" text-anchor="${p.anchor || 'middle'}" font-size="8" font-weight="700" fill="${p.color || '#0f172a'}">${p.label}</text>
+      `).join('');
       return `
         <div class="mt-2">
           <svg viewBox="0 0 300 110" class="w-full max-w-xs bg-white rounded-xl border border-emerald-200 p-1.5">
@@ -781,6 +786,7 @@
             <polyline points="${pts1.join(' ')}" fill="none" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round"/>
             <polyline points="${pts2.join(' ')}" fill="none" stroke="#d97706" stroke-width="2.1" stroke-linejoin="round"/>
             ${hitsHtml}
+            ${pointsHtml}
             <text x="150" y="104" text-anchor="middle" font-size="9" font-weight="700" fill="#047857">Model Sketch: ${caption}</text>
           </svg>
         </div>`;
@@ -798,9 +804,9 @@
         newStep: 'The <strong>domain</strong> is the set of allowed inputs ($x$); the <strong>range</strong> is the set of resulting outputs ($f(x)$). On a restricted domain $a \\le x \\le b$, <strong>always sketch first</strong> to check whether a turning point lies <em>inside</em> the interval! A function is <strong>one-to-one</strong> if no horizontal line cuts its graph more than once.',
         svg: SVG_DOMAIN_RANGE,
         videos: [
-          { id: 'vid-f1', core: true, duration: '5:52', channel: 'TLMaths', title: 'Restricting the Domain & Finding the Resulting Range (B8-05)', url: 'https://www.youtube.com/watch?v=856Jmr6OixI' },
+          { id: 'vid-f1', core: true, duration: '5:51', channel: 'TLMaths', title: 'Restricting the Domain & Finding the Resulting Range (B8-05)', url: 'https://www.youtube.com/watch?v=856Jmr6OixI' },
           { id: 'vid-f2', core: false, duration: '8:41', channel: 'TLMaths', title: 'One-to-One, Many-to-One & Function Mappings (B8-04)', url: 'https://www.youtube.com/watch?v=abB9rWbOdUw' },
-          { id: 'vid-f3', core: false, duration: '14:34', channel: 'TLMaths', title: 'Worked Examples of Finding the Domain and Range (B8-03)', url: 'https://www.youtube.com/watch?v=Ty4P3mJ5h8g' }
+          { id: 'vid-f3', core: false, duration: '14:33', channel: 'TLMaths', title: 'Worked Examples of Finding the Domain and Range (B8-03)', url: 'https://www.youtube.com/watch?v=Ty4P3mJ5h8g' }
         ],
         trap: {
           warning: 'Never find the range on a restricted domain $a \\le x \\le b$ by plugging in ONLY the endpoints $f(a)$ and $f(b)$! If the curve turns around inside the interval, the true minimum or maximum happens at the vertex.',
@@ -837,9 +843,9 @@
         newStep: 'Read $fg(x)$ from <strong>right to left</strong>: $g$ acts first, then $f$ acts on $g(x)$. For $fg$ to exist across $g$\'s domain, every output of $g$ must be a legal input for $f$: $\\text{Range}(g) \\subseteq \\text{Domain}(f)$. To find the range of $fg(x)$, feed $\\text{Range}(g)$ into $f$!',
         svg: SVG_COMPOSITE_FLOW,
         videos: [
-          { id: 'vid-f4', core: true, duration: '5:51', channel: 'TLMaths', title: 'The Domain & Existence of a Composite Function (B8-10)', url: 'https://www.youtube.com/watch?v=O_vTJGFGWd4' },
+          { id: 'vid-f4', core: true, duration: '5:50', channel: 'TLMaths', title: 'The Domain & Existence of a Composite Function (B8-10)', url: 'https://www.youtube.com/watch?v=O_vTJGFGWd4' },
           { id: 'vid-f5', core: false, duration: '3:52', channel: 'TLMaths', title: 'Introducing Composite Functions fg(x) (B8-08)', url: 'https://www.youtube.com/watch?v=6IWs2zwBIEc' },
-          { id: 'vid-f6', core: false, duration: '7:23', channel: 'TLMaths', title: 'Worked Examples of Composite Functions (B8-09)', url: 'https://www.youtube.com/watch?v=zzXcnOBzbxg' }
+          { id: 'vid-f6', core: false, duration: '7:22', channel: 'TLMaths', title: 'Worked Examples of Composite Functions (B8-09)', url: 'https://www.youtube.com/watch?v=zzXcnOBzbxg' }
         ],
         trap: {
           warning: 'Do not confuse $f^2(x)$ with $[f(x)]^2$: in function notation, $f^2(x)$ ALWAYS means the self-composite $f(f(x))$! Also check $\\text{Range}(g) \\subseteq \\text{Domain}(f)$ before assuming $fg(x)$ exists.',
@@ -915,8 +921,8 @@
         newStep: 'The modulus $|u|$ keeps non-negative values unchanged and flips negative values positive. To sketch $y = |f(x)|$: (1) lightly sketch $y = f(x)$, (2) keep everything with $y \\ge 0$ unchanged, and (3) <strong>reflect any portion below the $x$-axis upwards</strong> across the $x$-axis (turning a minimum $(h, -k)$ into a reflected local peak $(h, +k)$!).',
         svg: SVG_MODULUS_GRAPHS,
         videos: [
-          { id: 'vid-f10', core: true, duration: '5:28', channel: 'TLMaths', title: 'Sketching the Modulus of Functions y = |f(x)| (B7-16)', url: 'https://www.youtube.com/watch?v=B2mui1CLUAU' },
-          { id: 'vid-f11', core: false, duration: '7:23', channel: 'TLMaths', title: 'Finding the Range of Modulus Functions (B8-06)', url: 'https://www.youtube.com/watch?v=ZDgaoO6IoPw' },
+          { id: 'vid-f10', core: true, duration: '5:27', channel: 'TLMaths', title: 'Sketching the Modulus of Functions y = |f(x)| (B7-16)', url: 'https://www.youtube.com/watch?v=B2mui1CLUAU' },
+          { id: 'vid-f11', core: false, duration: '7:22', channel: 'TLMaths', title: 'Finding the Range of Modulus Functions (B8-06)', url: 'https://www.youtube.com/watch?v=ZDgaoO6IoPw' },
           { id: 'vid-f12', core: false, duration: '10:24', channel: 'TLMaths', title: 'Sketching the Modulus of a Linear Function (B7-06)', url: 'https://www.youtube.com/watch?v=OWWtZ1vT0Ik' }
         ],
         trap: {
@@ -1214,6 +1220,7 @@
             xDomMin: -2.2, xDomMax: 6.2, xViewMin: -2.8, xViewMax: 6.8, yViewMin: -1.5, yViewMax: 12.5,
             points: [
               { x: -1, y: 0, label: '−1', dx: -4, dy: 11 },
+              { x: 0, y: 5, label: '(0, 5)', dx: -15, dy: -4 },
               { x: 2, y: 9, label: 'peak (2, 9)', dx: 0, dy: -6, color: '#059669' },
               { x: 5, y: 0, label: '5', dx: 4, dy: 11 }
             ],
@@ -1240,6 +1247,13 @@
               { x: 3 + Math.sqrt(8), y: 4, label: '', inclusive: true }
             ],
             bands: [],
+            points: [
+              { x: 0, y: 5, label: '(0, 5)', dx: 4, dy: -4, anchor: 'start' },
+              { x: 1, y: 0, label: '(1, 0)', dx: 0, dy: 11 },
+              { x: 3, y: 4, label: 'peak (3, 4)', dx: 0, dy: -6, color: '#059669' },
+              { x: 5, y: 0, label: '(5, 0)', dx: 0, dy: 11 },
+              { x: 6, y: 5, label: '(6, 5)', dx: -4, dy: -4, anchor: 'end' }
+            ],
             caption: 'Endpoints reach 5 > peak 4 → Range [0, 5], 3 hits at y = 4'
           })
         ]
