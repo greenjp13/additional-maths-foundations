@@ -8,7 +8,6 @@ When choosing core or optional videos for a topic, use these channels first:
 
 ## Selection guidance
 
-- Prefer these channels when a suitable, concise video exists.
-- Mix across them where it improves the lesson rather than relying on a single channel for every video.
-- Still verify each video's exact URL, title, and duration live before adding it to a topic page.
+- Just pick the best video for the teaching point — no need to mix across channels.
+- Prefer these channels when they have the best fit, and verify each video's exact URL, title, and duration live before adding it to a topic page.
 - Only use another channel if none of the preferred channels covers the point clearly.
